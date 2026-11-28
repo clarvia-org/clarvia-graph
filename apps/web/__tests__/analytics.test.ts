@@ -13,6 +13,7 @@ import {
   trackDonationComplete,
   trackGuideShareCopy,
   trackMembershipComplete,
+  trackMembershipSepaExpand,
   trackOfficialSourceClick,
   trackPageView,
 } from "@/lib/analytics";
@@ -199,7 +200,7 @@ describe("Google Ads / GA4 helpers", () => {
       expect(gtag.mock.calls.some((call) => call[1] === "conversion")).toBe(false);
     });
 
-    it("fires secondary Google Ads checkout conversion strictly for associate_membership", () => {
+    it("fires primary Google Ads checkout conversion strictly for associate_membership", () => {
       void trackBeginCheckout({
         value: 40,
         frequency: "monthly",
@@ -254,7 +255,48 @@ describe("Google Ads / GA4 helpers", () => {
       ).resolves.toBeUndefined();
     });
 
-    it("fires purchase and primary Google Ads conversion for completed associate membership", () => {
+    it("fires membership_sepa_expand and primary Google Ads checkout conversion co-goal", () => {
+      trackMembershipSepaExpand({
+        value: 480,
+        currency: "eur",
+        language: "lb",
+      });
+      expect(gtag).toHaveBeenCalledWith("event", "membership_sepa_expand", {
+        currency: "EUR",
+        value: 480,
+        item_category: "associate_membership",
+        landing_variant: "membership",
+        payment_method: "sepa",
+        language: "lb",
+      });
+      expect(gtag).toHaveBeenCalledWith("event", "conversion", {
+        send_to: DEFAULT_ADS_MEMBERSHIP_CHECKOUT_CONVERSION,
+        currency: "EUR",
+        value: 480,
+      });
+      expect(gtag.mock.calls.some((call) => call[1] === "begin_checkout")).toBe(false);
+      expect(gtag.mock.calls.some((call) => call[1] === "purchase")).toBe(false);
+    });
+
+    it("allows overriding membership checkout conversion on SEPA expand and omits non-finite value", () => {
+      vi.stubEnv(
+        "NEXT_PUBLIC_GOOGLE_ADS_MEMBERSHIP_CHECKOUT_CONVERSION",
+        "AW-999/customcheckout"
+      );
+      trackMembershipSepaExpand({ value: Number.NaN });
+      expect(gtag).toHaveBeenCalledWith("event", "membership_sepa_expand", {
+        currency: "EUR",
+        item_category: "associate_membership",
+        landing_variant: "membership",
+        payment_method: "sepa",
+      });
+      expect(gtag).toHaveBeenCalledWith("event", "conversion", {
+        send_to: "AW-999/customcheckout",
+        currency: "EUR",
+      });
+    });
+
+    it("fires purchase and secondary Google Ads paid conversion for completed associate membership", () => {
       trackMembershipComplete({
         value: 480,
         currency: "eur",

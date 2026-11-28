@@ -162,6 +162,34 @@ export function trackBeginCheckout(params: {
   });
 }
 
+export function trackMembershipSepaExpand(params?: {
+  value?: number;
+  currency?: string;
+  language?: string;
+}): void {
+  const currency = (params?.currency || "EUR").toUpperCase();
+  const value =
+    typeof params?.value === "number" && Number.isFinite(params.value)
+      ? params.value
+      : undefined;
+  trackEvent("membership_sepa_expand", {
+    currency,
+    ...(value !== undefined ? { value } : {}),
+    item_category: "associate_membership",
+    landing_variant: "membership",
+    payment_method: "sepa",
+    ...(params?.language ? { language: params.language } : {}),
+  });
+  const sendTo = adsMembershipCheckoutConversionSendTo();
+  if (sendTo) {
+    trackEvent("conversion", {
+      send_to: sendTo,
+      currency,
+      ...(value !== undefined ? { value } : {}),
+    });
+  }
+}
+
 export function trackDonationComplete(params: {
   value?: number | null;
   currency?: string | null;

@@ -595,6 +595,22 @@ describe("/api/donate associate_membership branch", () => {
       "utf8",
     );
     expect(formSource).toContain("await trackBeginCheckout(");
+
+    const pageSource = fs.readFileSync(
+      path.join(
+        __dirname,
+        "..",
+        "src",
+        "features",
+        "membership",
+        "AssociateMembershipPage.tsx",
+      ),
+      "utf8",
+    );
+    expect(pageSource).toContain("trackMembershipSepaExpand");
+    expect(pageSource).toContain("onToggle");
+    expect(pageSource).toContain("sepaTrackedRef");
+    expect(pageSource).toContain("adsLanguageCode(lang)");
   });
 
   it("uses POST Luxembourg bank details and comfort note without legacy Paysera references", () => {
