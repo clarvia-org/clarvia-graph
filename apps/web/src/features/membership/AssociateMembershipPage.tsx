@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { headlineStyle } from "@/app/[lang]/data";
 import FooterSection from "@/app/[lang]/sections/FooterSection";
@@ -13,7 +13,8 @@ import {
   FOUNDING_COHORT_YEARS,
   type MemberKind,
 } from "@/content/associate-members";
-import { type Lang, l } from "@/lib/i18n";
+import { trackMembershipSepaExpand } from "@/lib/analytics";
+import { type Lang, adsLanguageCode, l } from "@/lib/i18n";
 import CohortShowcase from "./CohortShowcase";
 import MembershipForm from "./MembershipForm";
 import MembershipSuccessKit from "./MembershipSuccessKit";
@@ -117,6 +118,7 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
   const [previewName, setPreviewName] = useState("");
   const [previewPublish, setPreviewPublish] = useState(false);
   const [previewKind, setPreviewKind] = useState<MemberKind>("individual");
+  const sepaTrackedRef = useRef(false);
 
   const proofStats = getMembershipProofStats(lang);
   const benefits = getMembershipBenefits(lang);
@@ -295,7 +297,19 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               </div>
             </div>
 
-            <details className="glass-panel p-4 border border-white/65">
+            <details
+              className="glass-panel p-4 border border-white/65"
+              onToggle={(e) => {
+                if (e.currentTarget.open && !sepaTrackedRef.current) {
+                  sepaTrackedRef.current = true;
+                  trackMembershipSepaExpand({
+                    value: ASSOCIATE_ANNUAL_EUR,
+                    currency: "EUR",
+                    language: adsLanguageCode(lang),
+                  });
+                }
+              }}
+            >
               <summary className="disclosure-summary text-sm font-medium text-calm-blue-700 hover:text-calm-blue-900">
                 <DisclosureChevron />
                 <span>
