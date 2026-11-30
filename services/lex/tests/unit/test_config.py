@@ -32,7 +32,7 @@ def test_defaults_match_blueprint() -> None:
     assert settings.max_body_chars == 100_000
     assert settings.max_thread_chars == 120_000
     assert settings.pipeline_version == "single-pass-v1"
-    assert settings.max_output_tokens == 12000
+    assert settings.max_output_tokens == 16000
     assert settings.max_llm_calls_per_message == 2
     assert settings.resolved_lex_aliases == frozenset()
     with_aliases = build_settings(lex_aliases="info@clarvia.org, Support@Clarvia.org")

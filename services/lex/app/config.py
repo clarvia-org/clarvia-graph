@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     lex_mailbox: str = "lex@clarvia.org"
     openai_model: str = "gpt-6-luna"
     openai_api_key: str = ""
-    max_output_tokens: int = 12000
+    max_output_tokens: int = 16000
     prompt_version: str = "lex-v1"
     prompt_path: str = Field(
         default="runtime-private/prompts/lex-prompt.txt",
