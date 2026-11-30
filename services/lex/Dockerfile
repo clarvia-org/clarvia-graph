@@ -27,7 +27,7 @@ RUN useradd --create-home --uid 10001 lex \
 USER lex
 
 ENV LEX_PROMPT_PATH=/app/runtime-private/prompts/lex-prompt.txt \
-    MAX_OUTPUT_TOKENS=12000 \
+    MAX_OUTPUT_TOKENS=16000 \
     GCP_REGION=europe-west1 \
     OPENAI_MODEL=gpt-6-luna \
     PROCESSING_MODE=disabled

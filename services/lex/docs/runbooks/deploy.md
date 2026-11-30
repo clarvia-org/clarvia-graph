@@ -11,7 +11,7 @@ Actions, Workload Identity Federation, or Terraform.
   - `runtime-private/prompts/lex-prompt.txt` (the live send-path prompt)
   - Optional operator file: `runtime-private/deploy/env.production.yaml`
 - Production generation: `LEX_GENERATION_PIPELINE=single_pass`,
-  `MAX_OUTPUT_TOKENS=12000`, prompt path `lex-prompt.txt` (see ADR 0007)
+  `MAX_OUTPUT_TOKENS=16000`, prompt path `lex-prompt.txt` (see ADR 0007)
 - Secret Manager secrets already provisioned (names only):
   - `lex-openai-api-key` → Cloud Run env `OPENAI_API_KEY`
   - `lex-hmac-secret` → Cloud Run env `HMAC_SECRET`
