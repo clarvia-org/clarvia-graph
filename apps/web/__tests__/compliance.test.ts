@@ -350,6 +350,7 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
       "utf8",
     );
     expect(askFormSrc).toContain("handleTurnstileVerify");
+    expect(askFormSrc).toContain("errorIsBotCheckRef");
     expect(askFormSrc).toContain("token === null");
   });
 });

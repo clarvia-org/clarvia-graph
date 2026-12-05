@@ -175,7 +175,12 @@ export default function AskEntryClient({
               router.push(`/ask/sent?lang=${locale}`);
             }}
           />
-          <div id="cookie-consent-slot" className="max-w-2xl mx-auto mt-4" />
+          <div
+            id="cookie-consent-slot"
+            dir="ltr"
+            lang={siteLang === "lu" ? "lb" : siteLang}
+            className="max-w-2xl mx-auto mt-4"
+          />
           <p className="text-sm text-calm-blue-500 max-w-2xl mx-auto mt-6 leading-relaxed">
             {askCopy(locale, "operator_line")}{" "}
             <Link href={`/${siteLang}/how-it-works`} className="underline hover:text-calm-blue-800">

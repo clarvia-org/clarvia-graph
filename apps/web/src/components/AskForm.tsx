@@ -58,6 +58,7 @@ export default function AskForm({
   const emailRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const errorIsBotCheckRef = useRef(false);
 
   useEffect(() => {
     if (!fillQuestionRef) return;
@@ -110,7 +111,8 @@ export default function AskForm({
 
   const handleTurnstileVerify = useCallback((next: string | null) => {
     setToken(next);
-    if (next) {
+    if (next && errorIsBotCheckRef.current) {
+      errorIsBotCheckRef.current = false;
       setErrorMsg("");
       setStatus((prev) => (prev === "error" ? "idle" : prev));
     }
@@ -141,6 +143,7 @@ export default function AskForm({
     }
 
     if (!token) {
+      errorIsBotCheckRef.current = true;
       setErrorMsg(copy.error("Bot check failed"));
       setStatus("error");
       if (token === null) {
@@ -150,6 +153,7 @@ export default function AskForm({
       return;
     }
 
+    errorIsBotCheckRef.current = false;
     setStatus("sending");
     setErrorMsg("");
     try {
@@ -179,6 +183,7 @@ export default function AskForm({
       onSuccess();
     } catch (err: unknown) {
       const raw = err instanceof Error ? err.message : "Something went wrong.";
+      errorIsBotCheckRef.current = raw === "Bot check failed";
       setErrorMsg(copy.error(raw));
       setStatus("error");
       setToken("");
