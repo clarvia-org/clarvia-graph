@@ -5,29 +5,12 @@ import {
   LEGACY_GUIDANCE_REDIRECTS,
   RESEARCH_REDIRECTS,
 } from "./src/lib/i18n";
-
-const securityHeaders = [
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=31536000; includeSubDomains",
-  },
-  {
-    key: "Referrer-Policy",
-    value: "strict-origin-when-cross-origin",
-  },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
-  },
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'self' https://*.google.com https://*.googleusercontent.com",
-  },
-];
+import {
+  API_NO_STORE_HEADER_LIST,
+  SECURITY_HEADERS,
+  STATIC_CDN_CACHE_HEADER,
+  STATIC_CDN_CACHE_SOURCE,
+} from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -45,18 +28,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source:
-          "/((?!api(?:/|$)|ask(?:/|$)|[a-z]{2}/ask(?:/|$)|[a-z]{2}/checklist(?:/|$)|_next/static|_next/image).*)",
-        headers: [
-          {
-            key: "CDN-Cache-Control",
-            value: "public, s-maxage=604800, stale-while-revalidate=2592000",
-          },
-        ],
+        source: STATIC_CDN_CACHE_SOURCE,
+        headers: [STATIC_CDN_CACHE_HEADER],
+      },
+      {
+        source: "/api/:path*",
+        headers: [...API_NO_STORE_HEADER_LIST],
       },
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [...SECURITY_HEADERS],
       },
     ];
   },

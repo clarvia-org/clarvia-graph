@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AskForm from "@/components/AskForm";
 import CookieConsent from "@/components/CookieConsent";
+import CookieSettingsTrigger from "@/components/CookieSettingsTrigger";
 import { LinkedInLogoLink } from "@/components/LinkedInLink";
+import { l } from "@/lib/i18n";
 import { headlineStyle } from "@/app/[lang]/data";
 import {
   ASK_LOCALES,
@@ -173,7 +175,12 @@ export default function AskEntryClient({
               router.push(`/ask/sent?lang=${locale}`);
             }}
           />
-          <div id="cookie-consent-slot" className="max-w-2xl mx-auto mt-4" />
+          <div
+            id="cookie-consent-slot"
+            dir="ltr"
+            lang={siteLang === "lu" ? "lb" : siteLang}
+            className="max-w-2xl mx-auto mt-4"
+          />
           <p className="text-sm text-calm-blue-500 max-w-2xl mx-auto mt-6 leading-relaxed">
             {askCopy(locale, "operator_line")}{" "}
             <Link href={`/${siteLang}/how-it-works`} className="underline hover:text-calm-blue-800">
@@ -187,18 +194,38 @@ export default function AskEntryClient({
         </section>
       </main>
 
-      <footer className="py-8 px-4 text-center text-sm text-calm-blue-500">
-        <p>Clarvia ASBL · RCS Luxembourg F15680</p>
-        <p className="mt-2">
-          <Link href={`/${siteLang}/partners`} className="underline hover:text-calm-blue-800">
+      <footer
+        className="py-8 px-4 text-center text-sm text-calm-blue-500"
+        dir="ltr"
+        lang={siteLang === "lu" ? "lb" : siteLang}
+      >
+        <p>Clarvia ASBL · RCS Luxembourg F15680 · 46, Rue de la Lavande · 1923 Luxembourg</p>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <Link href={`/${siteLang}/partners`} lang={locale} className="underline hover:text-calm-blue-800">
             {askCopy(locale, "partners_link")}
           </Link>
+          <span aria-hidden="true">·</span>
+          <Link href={`/${siteLang}/legal`} className="underline hover:text-calm-blue-800">
+            {l(siteLang, "Legal Notice", "Mentions légales", "Impressum", "Rechtlech Hiwäiser")}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href={`/${siteLang}/privacy`} lang={locale} className="underline hover:text-calm-blue-800">
+            {askCopy(locale, "privacy")}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href={`/${siteLang}/accessibility`} className="underline hover:text-calm-blue-800">
+            {l(siteLang, "Accessibility", "Accessibilité", "Barrierefreiheit", "Zougänglechkeet")}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <CookieSettingsTrigger lang={siteLang} />
         </p>
         <p className="mt-2">
           <LinkedInLogoLink />
         </p>
       </footer>
-      <CookieConsent lang={siteLang} />
+      <div dir="ltr" lang={siteLang === "lu" ? "lb" : siteLang}>
+        <CookieConsent lang={siteLang} />
+      </div>
     </div>
   );
 }

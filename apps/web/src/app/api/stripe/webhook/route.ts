@@ -27,6 +27,7 @@ import { getStripe } from "@/lib/stripe";
 import { db } from "@/lib/donation-engine/db";
 import { ingestWebhookEvent } from "@/lib/donation-engine/webhook-inbox";
 import { kickAutomation } from "@/lib/donation-engine/job-queue";
+import { withNoStoreHeaders } from "@/lib/security-headers";
 
 export const runtime = "nodejs";
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
   if (!stripe || !secret) {
     return NextResponse.json(
       { error: "Webhook unavailable" },
-      { status: 503 },
+      { status: 503, headers: withNoStoreHeaders() },
     );
   }
 
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
   if (!signature) {
     return NextResponse.json(
       { error: "Missing signature" },
-      { status: 400 },
+      { status: 400, headers: withNoStoreHeaders() },
     );
   }
 
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Invalid signature" },
-      { status: 400 },
+      { status: 400, headers: withNoStoreHeaders() },
     );
   }
 
@@ -93,16 +94,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({
-      received: true,
-      duplicate: result.duplicate,
-    });
+    return NextResponse.json(
+      {
+        received: true,
+        duplicate: result.duplicate,
+      },
+      { headers: withNoStoreHeaders() },
+    );
   } catch (error) {
     // Log the error for operational visibility but do not leak internals.
     console.error("[stripe-webhook] Durable ingestion failed:", error);
     return NextResponse.json(
       { error: "Durable ingestion failed" },
-      { status: 500 },
+      { status: 500, headers: withNoStoreHeaders() },
     );
   }
 }

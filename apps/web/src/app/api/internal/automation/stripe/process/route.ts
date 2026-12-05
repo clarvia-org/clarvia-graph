@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStripe } from "@/lib/stripe";
 import { verifyInternalAuth } from "@/lib/donation-engine/internal-auth";
+import { withNoStoreHeaders } from "@/lib/security-headers";
 import {
   JobValidationError,
   processStripeAutomationJob,
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
   if (!auth.valid) {
     return NextResponse.json(
       { error: auth.error ?? "Unauthorized" },
-      { status: 401 },
+      { status: 401, headers: withNoStoreHeaders() },
     );
   }
 
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request body" },
-      { status: 400 },
+      { status: 400, headers: withNoStoreHeaders() },
     );
   }
 
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
   if (!stripe) {
     return NextResponse.json(
       { error: "Stripe is not configured" },
-      { status: 503 },
+      { status: 503, headers: withNoStoreHeaders() },
     );
   }
 
@@ -59,22 +60,25 @@ export async function POST(req: NextRequest) {
       stripe,
     );
 
-    return NextResponse.json({
-      ok: true,
-      ...result,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        ...result,
+      },
+      { headers: withNoStoreHeaders() },
+    );
   } catch (error) {
     if (error instanceof JobValidationError) {
       return NextResponse.json(
         { error: error.message, code: error.code },
-        { status: error.httpStatus },
+        { status: error.httpStatus, headers: withNoStoreHeaders() },
       );
     }
 
     console.error("[internal/stripe/process] Processing failed:", error);
     return NextResponse.json(
       { error: "Processing failed" },
-      { status: 500 },
+      { status: 500, headers: withNoStoreHeaders() },
     );
   }
 }

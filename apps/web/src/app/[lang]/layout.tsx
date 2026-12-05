@@ -69,7 +69,7 @@ export default async function LangLayout({
     <>
       <script
         dangerouslySetInnerHTML={{
-          __html: `document.documentElement.lang="${lang === "lu" ? "lb" : lang}"`,
+          __html: `document.documentElement.lang=${JSON.stringify(lang === "lu" ? "lb" : lang)}`,
         }}
       />
       <script

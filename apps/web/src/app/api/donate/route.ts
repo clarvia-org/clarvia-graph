@@ -7,6 +7,7 @@ import {
 } from "@/content/associate-members";
 import { isLang, type Lang } from "@/lib/i18n";
 import { rateLimit } from "@/lib/rate-limit";
+import { withNoStoreHeaders } from "@/lib/security-headers";
 import { getStripe } from "@/lib/stripe";
 
 const limiter = rateLimit("donate", 10, 60_000);
@@ -140,13 +141,13 @@ export async function POST(req: NextRequest) {
   const ip = extractClientIp(req);
   const { allowed, retryAfterMs } = limiter(ip);
   if (!allowed) {
-    return Response.json(
+    return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       {
         status: 429,
-        headers: retryAfterMs
-          ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-          : undefined,
+        headers: withNoStoreHeaders(
+          retryAfterMs ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined,
+        ),
       },
     );
   }
@@ -155,7 +156,7 @@ export async function POST(req: NextRequest) {
   if (!stripe) {
     return NextResponse.json(
       { error: "Stripe is not configured. Please try bank transfer." },
-      { status: 503 },
+      { status: 503, headers: withNoStoreHeaders() },
     );
   }
 
@@ -184,7 +185,10 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400, headers: withNoStoreHeaders() },
+    );
   }
 
   const lang: Lang = body.lang && isLang(body.lang) ? body.lang : "en";
@@ -198,14 +202,14 @@ export async function POST(req: NextRequest) {
     if (body.type !== "monthly" && body.type !== "annual") {
       return NextResponse.json(
         { error: "Invalid membership billing interval." },
-        { status: 400 },
+        { status: 400, headers: withNoStoreHeaders() },
       );
     }
 
     if (body.ambassadorAgreed !== true) {
       return NextResponse.json(
         { error: "Ambassador charter agreement is required." },
-        { status: 400 },
+        { status: 400, headers: withNoStoreHeaders() },
       );
     }
 
@@ -218,7 +222,7 @@ export async function POST(req: NextRequest) {
               ? "Please enter the company name or designated contact (2 to 120 characters)."
               : "Please enter your full name (2 to 120 characters).",
         },
-        { status: 400 },
+        { status: 400, headers: withNoStoreHeaders() },
       );
     }
 
@@ -232,7 +236,7 @@ export async function POST(req: NextRequest) {
             error:
               "Please enter a valid LinkedIn URL (linkedin.com/in/... or linkedin.com/company/...).",
           },
-          { status: 400 },
+          { status: 400, headers: withNoStoreHeaders() },
         );
       }
     }
@@ -309,16 +313,16 @@ export async function POST(req: NextRequest) {
         );
         return NextResponse.json(
           { error: "Could not create payment session. Please try bank transfer." },
-          { status: 500 },
+          { status: 500, headers: withNoStoreHeaders() },
         );
       }
 
-      return NextResponse.json({ url: session.url });
+      return NextResponse.json({ url: session.url }, { headers: withNoStoreHeaders() });
     } catch (err) {
       console.error("Stripe membership session creation failed:", err);
       return NextResponse.json(
         { error: "Could not create payment session. Please try bank transfer." },
-        { status: 500 },
+        { status: 500, headers: withNoStoreHeaders() },
       );
     }
   }
@@ -328,7 +332,10 @@ export async function POST(req: NextRequest) {
   const type = body.type === "monthly" ? "monthly" : "onetime";
 
   if (!amount || typeof amount !== "number" || amount < 1 || amount > 100000) {
-    return NextResponse.json({ error: "Invalid amount." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid amount." },
+      { status: 400, headers: withNoStoreHeaders() },
+    );
   }
 
   const amountCents = Math.round(amount * 100);
@@ -391,10 +398,10 @@ export async function POST(req: NextRequest) {
         );
         return NextResponse.json(
           { error: "Could not create payment session. Please try bank transfer." },
-          { status: 500 },
+          { status: 500, headers: withNoStoreHeaders() },
         );
       }
-      return NextResponse.json({ url: session.url });
+      return NextResponse.json({ url: session.url }, { headers: withNoStoreHeaders() });
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -425,15 +432,15 @@ export async function POST(req: NextRequest) {
       );
       return NextResponse.json(
         { error: "Could not create payment session. Please try bank transfer." },
-        { status: 500 },
+        { status: 500, headers: withNoStoreHeaders() },
       );
     }
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: session.url }, { headers: withNoStoreHeaders() });
   } catch (err) {
     console.error("Stripe session creation failed:", err);
     return NextResponse.json(
       { error: "Could not create payment session. Please try bank transfer." },
-      { status: 500 },
+      { status: 500, headers: withNoStoreHeaders() },
     );
   }
 }
@@ -447,13 +454,13 @@ export async function GET(req: NextRequest) {
   const ip = extractClientIp(req);
   const { allowed, retryAfterMs } = verifyLimiter(ip);
   if (!allowed) {
-    return Response.json(
+    return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       {
         status: 429,
-        headers: retryAfterMs
-          ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-          : undefined,
+        headers: withNoStoreHeaders(
+          retryAfterMs ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined,
+        ),
       },
     );
   }
@@ -462,7 +469,7 @@ export async function GET(req: NextRequest) {
   if (!stripe) {
     return NextResponse.json(
       { error: "Stripe is not configured." },
-      { status: 503 },
+      { status: 503, headers: withNoStoreHeaders() },
     );
   }
 
@@ -472,32 +479,35 @@ export async function GET(req: NextRequest) {
   if (!sessionId || !sessionId.startsWith("cs_") || sessionId.length > 200) {
     return NextResponse.json(
       { error: "Missing or invalid session_id." },
-      { status: 400 },
+      { status: 400, headers: withNoStoreHeaders() },
     );
   }
 
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
-    return NextResponse.json({
-      id: session.id,
-      payment_status: session.payment_status,
-      status: session.status,
-      amount: session.amount_total ? session.amount_total / 100 : null,
-      currency: session.currency?.toUpperCase(),
-      program:
-        session.metadata?.program === "associate_membership"
-          ? "associate_membership"
-          : "donation",
-      billing_interval: session.metadata?.billing_interval ?? null,
-      created_date: session.created
-        ? new Date(session.created * 1000).toISOString().slice(0, 10)
-        : null,
-    });
+    return NextResponse.json(
+      {
+        id: session.id,
+        payment_status: session.payment_status,
+        status: session.status,
+        amount: session.amount_total ? session.amount_total / 100 : null,
+        currency: session.currency?.toUpperCase(),
+        program:
+          session.metadata?.program === "associate_membership"
+            ? "associate_membership"
+            : "donation",
+        billing_interval: session.metadata?.billing_interval ?? null,
+        created_date: session.created
+          ? new Date(session.created * 1000).toISOString().slice(0, 10)
+          : null,
+      },
+      { headers: withNoStoreHeaders() },
+    );
   } catch (err) {
     console.error("Failed to retrieve Stripe session:", err);
     return NextResponse.json(
       { error: "Invalid or expired session ID." },
-      { status: 400 },
+      { status: 400, headers: withNoStoreHeaders() },
     );
   }
 }

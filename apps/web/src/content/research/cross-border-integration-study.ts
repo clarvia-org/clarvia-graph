@@ -25,6 +25,9 @@ export const STUDY_AUTHORS_JSONLD = [
   },
   CLARVIA_CREATOR_ORG_JSONLD,
 ] as const;
+export const RESEARCH_DATASET_DISCLAIMER =
+  "Informational public-interest research dataset compiled by Clarvia ASBL from verified official sources. Not individualized legal, tax, medical, notarial, or succession advice; verify statutory deadlines and procedures directly with official authorities.";
+
 export const STUDY_1_PUBLISHED_DATE = "2026-11-18";
 export const STUDY_1_VERIFY_SNAPSHOT = "November 2026";
 export const STUDY_1_CANONICAL_URL =
@@ -1092,6 +1095,7 @@ export function serializeCrossBorderStudyJson(
       "Cross-Border Bereavement & Serious Illness Administrative Integration Index (2026)",
     publisher: "Clarvia ASBL (RCS Luxembourg F15680)",
     license: "CC-BY-4.0",
+    disclaimer: RESEARCH_DATASET_DISCLAIMER,
     publishedDate: study.publishedDate,
     verifySnapshot: study.verifySnapshot,
     canonicalUrl: STUDY_1_CANONICAL_URL,

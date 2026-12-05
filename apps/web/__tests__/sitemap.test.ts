@@ -15,8 +15,16 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1080);
+    expect(entries).toHaveLength(1088);
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
+    expect(urls).toContain("https://clarvia.org/en/legal");
+    expect(urls).toContain("https://clarvia.org/fr/legal");
+    expect(urls).toContain("https://clarvia.org/de/legal");
+    expect(urls).toContain("https://clarvia.org/lu/legal");
+    expect(urls).toContain("https://clarvia.org/en/accessibility");
+    expect(urls).toContain("https://clarvia.org/fr/accessibility");
+    expect(urls).toContain("https://clarvia.org/de/accessibility");
+    expect(urls).toContain("https://clarvia.org/lu/accessibility");
     expect(urls).toContain("https://clarvia.org/en/membership");
     expect(urls).toContain("https://clarvia.org/fr/membership");
     expect(urls).toContain("https://clarvia.org/de/membership");
