@@ -1,13 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
+import { z } from "zod";
+import { PRIVACY_POLICY_VERSION } from "@/lib/consent";
+import { isPlausibleEmail } from "@/lib/email";
+import { LANGUAGES, type Lang } from "@/lib/i18n";
 import { rateLimit } from "@/lib/rate-limit";
+import { withNoStoreHeaders } from "@/lib/security-headers";
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET || "";
 const DATA_DIR = path.join(process.cwd(), ".data");
 const CONTACT_FILE = path.join(DATA_DIR, "contact.json");
 
 const limiter = rateLimit("contact", 5, 60_000);
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name, email, and message are required").max(120),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Name, email, and message are required")
+    .max(254)
+    .refine((val) => isPlausibleEmail(val.toLowerCase()), "Valid email required"),
+  subject: z.string().trim().max(200).optional().default(""),
+  message: z.string().trim().min(1, "Name, email, and message are required").max(10_000),
+  locale: z.enum(LANGUAGES).optional().default("en"),
+  turnstileToken: z.string().max(4096).optional().default(""),
+});
 
 async function verifyTurnstile(token: string): Promise<boolean> {
   if (!TURNSTILE_SECRET) return true;
@@ -25,36 +44,54 @@ export async function POST(req: NextRequest) {
   const ip = forwarded?.split(",")[0]?.trim() || "unknown";
   const { allowed, retryAfterMs } = limiter(ip);
   if (!allowed) {
-    return Response.json(
+    return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       {
         status: 429,
-        headers: retryAfterMs
-          ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-          : undefined,
-      }
+        headers: withNoStoreHeaders(
+          retryAfterMs ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined,
+        ),
+      },
     );
   }
 
+  let rawBody: unknown;
   try {
-    const body = await req.json();
-    const { name, email, subject, message, turnstileToken } = body;
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400, headers: withNoStoreHeaders() },
+    );
+  }
 
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: "Name, email, and message are required" }, { status: 400 });
-    }
+  const parsed = contactSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]?.message || "Invalid contact submission";
+    return NextResponse.json(
+      { error: firstIssue },
+      { status: 400, headers: withNoStoreHeaders() },
+    );
+  }
 
-    if (typeof email !== "string" || !email.includes("@")) {
-      return NextResponse.json({ error: "Valid email required" }, { status: 400 });
-    }
+  const { name, email, subject, message, locale, turnstileToken } = parsed.data;
 
+  try {
     if (TURNSTILE_SECRET && !turnstileToken) {
-      return NextResponse.json({ error: "Bot check failed" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Bot check failed" },
+        { status: 400, headers: withNoStoreHeaders() },
+      );
     }
 
     if (TURNSTILE_SECRET) {
       const ok = await verifyTurnstile(turnstileToken);
-      if (!ok) return NextResponse.json({ error: "Bot check failed" }, { status: 403 });
+      if (!ok) {
+        return NextResponse.json(
+          { error: "Bot check failed" },
+          { status: 403, headers: withNoStoreHeaders() },
+        );
+      }
     }
 
     interface ContactEntry {
@@ -62,6 +99,9 @@ export async function POST(req: NextRequest) {
       email: string;
       subject: string;
       message: string;
+      locale: Lang;
+      legalBasis: "art_6_1_f_inquiry";
+      privacyPolicyVersion: string;
       date: string;
     }
 
@@ -71,21 +111,29 @@ export async function POST(req: NextRequest) {
     try {
       const raw = await fs.readFile(CONTACT_FILE, "utf-8");
       entries = JSON.parse(raw);
-    } catch { /* file doesn't exist yet */ }
+    } catch {
+      /* file doesn't exist yet */
+    }
 
     entries.push({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      subject: subject?.trim() || "",
-      message: message.trim(),
+      name,
+      email: email.toLowerCase(),
+      subject,
+      message,
+      locale,
+      legalBasis: "art_6_1_f_inquiry",
+      privacyPolicyVersion: PRIVACY_POLICY_VERSION,
       date: new Date().toISOString(),
     });
 
     await fs.writeFile(CONTACT_FILE, JSON.stringify(entries, null, 2));
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {
     console.error("Contact error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Server error" },
+      { status: 500, headers: withNoStoreHeaders() },
+    );
   }
 }

@@ -1,0 +1,410 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextRequest } from "next/server";
+import { describe, expect, it, vi } from "vitest";
+import nextConfig from "../next.config";
+import { POST as askPost } from "@/app/api/ask/route";
+import { POST as contactPost } from "@/app/api/contact/route";
+import { POST as feedbackPost } from "@/app/api/feedback/route";
+import { POST as internalStripePost } from "@/app/api/internal/automation/stripe/process/route";
+import LegalNoticePage from "@/app/[lang]/legal/page";
+import AccessibilityStatementPage from "@/app/[lang]/accessibility/page";
+import { privacyCookiePolicy } from "@/app/[lang]/privacy/privacy-data";
+import FooterSection from "@/app/[lang]/sections/FooterSection";
+import AskForm from "@/components/AskForm";
+import { ASK_SUBMITTED_STORAGE_KEY, GA_MEASUREMENT_ID } from "@/lib/analytics";
+import {
+  ASK_LOCALE_STORAGE_KEY,
+  ASK_MARKET_STORAGE_KEY,
+  ASK_REF_STORAGE_KEY,
+} from "@/lib/ask-entry";
+import { askFormCopy } from "@/lib/ask-entry-copy";
+import { CONSENT_STORAGE_KEY } from "@/lib/consent";
+import { LANGUAGES } from "@/lib/i18n";
+import {
+  API_NO_STORE_HEADERS,
+  CONTENT_SECURITY_POLICY,
+  STATIC_CDN_CACHE_SOURCE,
+} from "@/lib/security-headers";
+
+vi.mock("next/script", () => ({
+  default: () => null,
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/en",
+  useParams: () => ({ lang: "lu" }),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+const WEB_ROOT = path.resolve(__dirname, "..");
+
+function walkFiles(dir: string, exts: ReadonlySet<string>): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...walkFiles(full, exts));
+    } else if (exts.has(path.extname(entry.name).toLowerCase())) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe("Security headers, CSP, and CDN cache exclusions", () => {
+  it("ships hardened CSP, COOP, HSTS, Referrer-Policy, Permissions-Policy, and API no-store rules", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const globalRule = rules.find((r) => r.source === "/(.*)");
+    expect(globalRule).toBeDefined();
+
+    const headerMap = Object.fromEntries(
+      (globalRule?.headers ?? []).map((h) => [h.key.toLowerCase(), h.value]),
+    );
+
+    expect(headerMap["x-content-type-options"]).toBe("nosniff");
+    expect(headerMap["strict-transport-security"]).toContain("max-age=31536000");
+    expect(headerMap["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headerMap["permissions-policy"]).toContain("camera=()");
+    expect(headerMap["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
+
+    const csp = headerMap["content-security-policy"];
+    expect(csp).toBe(CONTENT_SECURITY_POLICY);
+    for (const directive of [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self'",
+      "img-src 'self' data:",
+      "connect-src 'self'",
+      "frame-src 'self'",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'self'",
+      "frame-ancestors 'self' https://*.google.com https://*.googleusercontent.com",
+      "upgrade-insecure-requests",
+    ]) {
+      expect(csp).toContain(directive);
+    }
+
+    const apiRule = rules.find((r) => r.source === "/api/:path*");
+    expect(apiRule).toBeDefined();
+    const apiHeaderMap = Object.fromEntries(
+      (apiRule?.headers ?? []).map((h) => [h.key.toLowerCase(), h.value]),
+    );
+    expect(apiHeaderMap["cache-control"]).toBe(API_NO_STORE_HEADERS["Cache-Control"]);
+    expect(apiHeaderMap["cdn-cache-control"]).toBe(API_NO_STORE_HEADERS["CDN-Cache-Control"]);
+  });
+
+  it("excludes localized form, dynamic, API, and well-known routes from 7-day CDN-Cache-Control", () => {
+    const matcher = new RegExp(`^${STATIC_CDN_CACHE_SOURCE}$`);
+
+    // Must NOT receive 7-day CDN cache
+    for (const excluded of [
+      "/api/contact",
+      "/api/ask",
+      "/api/donate",
+      "/ask",
+      "/ask/sent",
+      "/en/ask",
+      "/fr/ask/sent",
+      "/en/checklist",
+      "/de/checklist",
+      "/contact",
+      "/en/contact",
+      "/fr/contact",
+      "/de/contact",
+      "/lu/contact",
+      "/contribute",
+      "/en/contribute",
+      "/fr/contribute",
+      "/.well-known/security.txt",
+      "/.well-known/funding-manifest-urls",
+      "/_next/static/chunks/main.js",
+      "/_next/image",
+    ]) {
+      expect(matcher.test(excluded), `${excluded} should bypass 7d CDN cache`).toBe(false);
+    }
+
+    // SEO & Ad Grants static landing pages MUST keep 7-day CDN cache
+    for (const cached of [
+      "/en",
+      "/fr",
+      "/de/guidance",
+      "/en/guide/luxembourg-bereavement-checklist",
+      "/ar/guide/egypt-bereavement-checklist",
+      "/en/support",
+      "/en/membership",
+      "/en/legal",
+      "/en/privacy",
+      "/en/accessibility",
+      "/en/research",
+    ]) {
+      expect(matcher.test(cached), `${cached} should keep 7d CDN cache`).toBe(true);
+    }
+  });
+});
+
+describe("RFC 9116 security.txt", () => {
+  it("exists, is well-formed, uses approved contact channels, and is not expired", () => {
+    const filePath = path.join(WEB_ROOT, "public", ".well-known", "security.txt");
+    const text = fs.readFileSync(filePath, "utf8");
+
+    expect(text).toContain(
+      "Contact: https://github.com/clarvia-org/clarvia-graph/security/advisories/new",
+    );
+    expect(text).toContain("Contact: https://clarvia.org/en/contact");
+    expect(text).not.toMatch(/mailto:/i);
+    expect(text).toContain("Canonical: https://clarvia.org/.well-known/security.txt");
+    expect(text).toContain("Preferred-Languages:");
+    expect(text).toContain("Policy:");
+
+    const match = text.match(/^Expires:\s*(\S+)$/m);
+    expect(match).not.toBeNull();
+    const expiresMs = Date.parse(match![1]);
+    expect(Number.isNaN(expiresMs)).toBe(false);
+    expect(expiresMs).toBeGreaterThan(Date.now());
+  });
+});
+
+describe("Code-to-privacy-policy parity and consent consistency", () => {
+  it("documents every actual browser storage key, cookie, regional Consent Mode default, and GDPR basis in EN, FR, and DE", () => {
+    const requiredTokens = [
+      CONSENT_STORAGE_KEY,
+      ASK_LOCALE_STORAGE_KEY,
+      ASK_SUBMITTED_STORAGE_KEY,
+      ASK_REF_STORAGE_KEY,
+      ASK_MARKET_STORAGE_KEY,
+      "clarvia-donation-tracked-*",
+      GA_MEASUREMENT_ID,
+      "_ga",
+      "_ga_K67M5B4932",
+      "_gcl_au",
+      "_gcl_aw",
+      "Cloudflare",
+      "F15680",
+      "46, Rue de la Lavande",
+      "ad_personalization",
+    ];
+
+    for (const lang of ["en", "fr", "de"] as const) {
+      const policy = privacyCookiePolicy[lang];
+      const serialized = JSON.stringify(policy);
+
+      for (const token of requiredTokens) {
+        expect(serialized, `${lang} privacy policy missing ${token}`).toContain(token);
+      }
+
+      // Section 5 lawful-basis parity across all full locales (Art. 6(1)(a), 9(2)(a), and 6(1)(f))
+      const section5 = JSON.stringify(policy.sections[4]);
+      expect(section5, `${lang} sec. 5 missing Art. 6(1)(a)`).toMatch(
+        /6\(1\)\(a\)|6 Absatz 1 Buchstabe a/,
+      );
+      expect(section5, `${lang} sec. 5 missing Art. 9(2)(a)`).toMatch(
+        /9\(2\)\(a\)|9 Absatz 2 Buchstabe a/,
+      );
+      expect(section5, `${lang} sec. 5 missing Art. 6(1)(f)`).toMatch(
+        /6\(1\)\(f\)|6 Absatz 1 Buchstabe f/,
+      );
+
+      // Section 6 includes Art. 20 data portability
+      const section6 = JSON.stringify(policy.sections[5]);
+      expect(section6, `${lang} sec. 6 missing Art. 20 portability`).toMatch(
+        /Article 20|article 20|Artikel 20/,
+      );
+
+      // No direct email published in privacy policy (contact form channel only)
+      expect(serialized, `${lang} privacy policy should not publish direct email`).not.toMatch(
+        /@clarvia\./i,
+      );
+    }
+  });
+
+  it("keeps CookieConsent copy aligned across EN, FR, DE, and LU and exposes CookieSettingsTrigger on /ask", () => {
+    const cookieConsentSrc = fs.readFileSync(
+      path.join(WEB_ROOT, "src", "components", "CookieConsent.tsx"),
+      "utf8",
+    );
+    expect(cookieConsentSrc.match(/Google Ads/g)?.length ?? 0).toBeGreaterThanOrEqual(4);
+    expect(cookieConsentSrc.match(/remarketing/gi)?.length ?? 0).toBeGreaterThanOrEqual(4);
+
+    const askClientSrc = fs.readFileSync(
+      path.join(WEB_ROOT, "src", "app", "ask", "AskEntryClient.tsx"),
+      "utf8",
+    );
+    expect(askClientSrc).toContain("CookieSettingsTrigger");
+    expect(askClientSrc).toContain("/legal");
+    expect(askClientSrc).toContain("/accessibility");
+  });
+});
+
+describe("Legal, accessibility, privacy pages, and form ARIA", () => {
+  it("renders /legal and /accessibility across all 4 locales with statutory and EAA disclosures", async () => {
+    for (const lang of LANGUAGES) {
+      const legalEl = await LegalNoticePage({ params: Promise.resolve({ lang }) });
+      const legalHtml = renderToStaticMarkup(legalEl);
+      expect(legalHtml, `/${lang}/legal`).toContain("F15680");
+      expect(legalHtml, `/${lang}/legal`).toContain("46, Rue de la Lavande");
+      expect(legalHtml, `/${lang}/legal`).toContain("2024/1689");
+      expect(legalHtml, `/${lang}/legal`).toContain('dir="ltr"');
+      expect(legalHtml, `/${lang}/legal`).toContain(`/${lang}/privacy`);
+      expect(legalHtml, `/${lang}/legal`).toContain(`/${lang}/accessibility`);
+      expect(legalHtml, `/${lang}/legal`).not.toMatch(/mailto:/i);
+
+      const a11yEl = await AccessibilityStatementPage({ params: Promise.resolve({ lang }) });
+      const a11yHtml = renderToStaticMarkup(a11yEl);
+      expect(a11yHtml, `/${lang}/accessibility`).toContain("WCAG");
+      expect(a11yHtml, `/${lang}/accessibility`).toContain("2019/882");
+      expect(a11yHtml, `/${lang}/accessibility`).toContain("OSAPS");
+      expect(a11yHtml, `/${lang}/accessibility`).toContain('dir="ltr"');
+      expect(a11yHtml, `/${lang}/accessibility`).toContain(`/${lang}/legal`);
+    }
+  });
+
+  it("isolates French governing policy with a Luxembourgish summary on /lu/privacy", async () => {
+    const { default: PrivacyPage } = await import("@/app/[lang]/privacy/PrivacyPage");
+    const html = renderToStaticMarkup(createElement(PrivacyPage));
+    expect(html).toContain('lang="lb"');
+    expect(html).toContain('lang="fr" dir="ltr"');
+    expect(html).toContain("/lu/legal");
+    expect(html).toContain("/lu/accessibility");
+  });
+
+  it("links /legal, /privacy, and /accessibility in FooterSection for all 4 locales", () => {
+    for (const lang of LANGUAGES) {
+      const html = renderToStaticMarkup(createElement(FooterSection, { lang }));
+      expect(html, `footer ${lang}`).toContain(`href="/${lang}/legal"`);
+      expect(html, `footer ${lang}`).toContain(`href="/${lang}/privacy"`);
+      expect(html, `footer ${lang}`).toContain(`href="/${lang}/accessibility"`);
+    }
+  });
+
+  it("initializes AskForm required controls with aria-invalid=false and no premature aria-describedby error link", () => {
+    const html = renderToStaticMarkup(
+      createElement(AskForm, {
+        copy: askFormCopy("en"),
+        onSuccess: () => {},
+        locale: "en",
+      }),
+    );
+    expect(html).toContain('aria-live="polite"');
+    expect(html.match(/aria-invalid="false"/g)?.length).toBe(3);
+    expect(html).not.toContain('aria-invalid="true"');
+    expect(html).not.toContain("aria-describedby=");
+  });
+});
+
+describe("API validation and no-store cache headers", () => {
+  it("enforces Zod validation and no-store headers on /api/contact and /api/feedback", async () => {
+    const badContact = await contactPost(
+      new NextRequest("http://localhost:3000/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.1" },
+        body: JSON.stringify({ name: 12345, email: "bad-email", message: "" }),
+      }),
+    );
+    expect(badContact.status).toBe(400);
+    expect(badContact.headers.get("cache-control")).toBe("private, no-store");
+    expect(badContact.headers.get("cdn-cache-control")).toBe("no-store");
+
+    const badFeedback = await feedbackPost(
+      new NextRequest("http://localhost:3000/api/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.2" },
+        body: JSON.stringify({ hardest: "   ", wishExisted: "", email: "not-an-email" }),
+      }),
+    );
+    expect(badFeedback.status).toBe(400);
+    expect(badFeedback.headers.get("cache-control")).toBe("private, no-store");
+    expect(badFeedback.headers.get("cdn-cache-control")).toBe("no-store");
+  });
+
+  it("emits no-store headers on /api/ask and /api/internal/automation/stripe/process error responses", async () => {
+    const askRes = await askPost(
+      new NextRequest("http://localhost:3000/api/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.3" },
+        body: JSON.stringify({ email: "a@b.com", question: "too short", consent: false }),
+      }),
+    );
+    expect([400, 503]).toContain(askRes.status);
+    expect(askRes.headers.get("cache-control")).toBe("private, no-store");
+    expect(askRes.headers.get("cdn-cache-control")).toBe("no-store");
+
+    const internalRes = await internalStripePost(
+      new NextRequest("http://localhost:3000/api/internal/automation/stripe/process", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jobId: "11111111-1111-4111-8111-111111111111", worker: "test" }),
+      }),
+    );
+    expect(internalRes.status).toBe(401);
+    expect(internalRes.headers.get("cache-control")).toBe("private, no-store");
+    expect(internalRes.headers.get("cdn-cache-control")).toBe("no-store");
+  });
+});
+
+describe("Corpus, static brochures, and research dataset compliance", () => {
+  it("contains zero external Google Fonts links in brochures or src/", () => {
+    const brochures = fs
+      .readdirSync(path.join(WEB_ROOT, "public"))
+      .filter((name) => /^brochure.*\.html$/.test(name));
+    expect(brochures.length).toBeGreaterThanOrEqual(5);
+
+    for (const file of brochures) {
+      const content = fs.readFileSync(path.join(WEB_ROOT, "public", file), "utf8");
+      expect(content, file).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+    }
+
+    for (const file of walkFiles(path.join(WEB_ROOT, "src"), new Set([".ts", ".tsx", ".css"]))) {
+      const content = fs.readFileSync(file, "utf8");
+      expect(content, file).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+    }
+  });
+
+  it("blocks discontinued EU ODR links and unsubstantiated accuracy absolutes across all src/ and public/ content", () => {
+    const bannedPatterns: Array<{ label: string; regex: RegExp }> = [
+      { label: "discontinued EU ODR URL", regex: /ec\.europa\.eu\/consumers\/odr/i },
+      { label: "zero-hallucination absolute claim", regex: /\bzero[- ]hallucination\b/i },
+      { label: "100% accurate absolute claim", regex: /\b100%\s+accura/i },
+      { label: "never hallucinates absolute claim", regex: /\bnever\s+hallucinat/i },
+      { label: "informal anti-slop label", regex: /\banti[- ]slop\b/i },
+    ];
+
+    const files = [
+      ...walkFiles(path.join(WEB_ROOT, "src"), new Set([".ts", ".tsx", ".json"])),
+      ...walkFiles(path.join(WEB_ROOT, "public"), new Set([".json", ".txt", ".html"])),
+    ];
+    expect(files.length).toBeGreaterThan(600);
+
+    for (const file of files) {
+      const text = fs.readFileSync(file, "utf8");
+      for (const { label, regex } of bannedPatterns) {
+        expect(
+          regex.test(text),
+          `Found ${label} in ${path.relative(WEB_ROOT, file)}`,
+        ).toBe(false);
+      }
+    }
+  });
+
+  it("includes publisher, license, and informational disclaimer in all research JSON exports", () => {
+    const researchDir = path.join(WEB_ROOT, "public", "data", "research");
+    const jsonFiles = fs
+      .readdirSync(researchDir)
+      .filter((name) => name.endsWith(".json"));
+    expect(jsonFiles).toHaveLength(3);
+
+    for (const file of jsonFiles) {
+      const parsed = JSON.parse(
+        fs.readFileSync(path.join(researchDir, file), "utf8"),
+      ) as Record<string, unknown>;
+      expect(parsed.publisher, file).toBe("Clarvia ASBL (RCS Luxembourg F15680)");
+      expect(parsed.license, file).toBe("CC-BY-4.0");
+      expect(typeof parsed.disclaimer, file).toBe("string");
+      expect(String(parsed.disclaimer).length, file).toBeGreaterThan(40);
+    }
+  });
+});

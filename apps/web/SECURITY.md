@@ -12,9 +12,9 @@ Please do not report security vulnerabilities through public GitHub issues.
 
 If GitHub private vulnerability reporting is enabled, use that channel.
 
-If private vulnerability reporting is not available, report the issue privately to a Clarvia maintainer or organization owner.
+If private vulnerability reporting is not available, report the issue privately through our [contact form](https://clarvia.org/en/contact).
 
-A dedicated security reporting address will be published once available.
+Security disclosure metadata is published at `https://clarvia.org/.well-known/security.txt` (RFC 9116).
 
 ---
 
@@ -74,14 +74,14 @@ Please do not publicly disclose unresolved vulnerabilities before maintainers ha
 
 ### In-memory API rate limiting (`src/lib/rate-limit.ts`)
 
-**Status:** Accepted for the current single-instance Coolify/Hetzner deployment.
+**Status:** Accepted for the current single-instance Coolify/GCE deployment.
 
 `rateLimit()` uses a process-local `Map`. Limits are not shared across multiple Node processes or serverless instances.
 
 **Why accepted**
 
 - Production website currently runs as one long-lived container; per-process limits are global for that deployment.
-- Contact, subscribe, and feedback already use Cloudflare Turnstile as the primary bot control.
+- Ask Clarvia, contact, and feedback already use Cloudflare Turnstile as the primary bot control.
 - Donate only creates Stripe Checkout sessions; Stripe remains the payment gate.
 - A shared store (Redis/Upstash/Postgres) would add infra and ops cost without a current multi-instance need.
 

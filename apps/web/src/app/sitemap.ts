@@ -42,7 +42,9 @@ const localizedPages: SitemapPage[] = [
   { path: "membership", changeFrequency: "monthly", priority: 0.7, translated: true },
   { path: "support", changeFrequency: "weekly", priority: 0.7, translated: true },
   { path: "contact", changeFrequency: "monthly", priority: 0.6, translated: true },
+  { path: "legal", changeFrequency: "yearly", priority: 0.3, translated: true },
   { path: "privacy", changeFrequency: "yearly", priority: 0.2, translated: true },
+  { path: "accessibility", changeFrequency: "yearly", priority: 0.3, translated: true },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

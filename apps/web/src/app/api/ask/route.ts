@@ -3,6 +3,7 @@ import { parseAskLocale } from "@/lib/ask-entry";
 import { signPayload } from "@/lib/donation-engine/internal-auth";
 import { isPlausibleEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
+import { withNoStoreHeaders } from "@/lib/security-headers";
 
 export const CONSENT_TEXT_VERSION = "ask-consent-v1";
 export const MIN_QUESTION_CHARS = 20;
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
     console.error("Ask ingest is not configured (LEX_ASK_URL / LEX_WEBSITE_HMAC_SECRET).");
     return NextResponse.json(
       { error: "We're temporarily unable to take questions. Please try again shortly." },
-      { status: 503 }
+      { status: 503, headers: withNoStoreHeaders() }
     );
   }
 
@@ -67,37 +68,54 @@ export async function POST(req: NextRequest) {
     const locale = parseAskLocale(typeof body.locale === "string" ? body.locale : "") ?? "en";
 
     if (!consent) {
-      return NextResponse.json({ error: "Consent is required." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Consent is required." },
+        { status: 400, headers: withNoStoreHeaders() }
+      );
     }
     if (!isPlausibleEmail(email)) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400, headers: withNoStoreHeaders() }
+      );
     }
     if (question.length < MIN_QUESTION_CHARS) {
       return NextResponse.json(
         { error: "Please describe your situation in at least a sentence or two." },
-        { status: 400 }
+        { status: 400, headers: withNoStoreHeaders() }
       );
     }
     if (question.length > MAX_QUESTION_CHARS) {
-      return NextResponse.json({ error: "Please shorten your question a little." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please shorten your question a little." },
+        { status: 400, headers: withNoStoreHeaders() }
+      );
     }
     if (turnstileSecret && !turnstileToken) {
-      return NextResponse.json({ error: "Bot check failed" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Bot check failed" },
+        { status: 400, headers: withNoStoreHeaders() }
+      );
     }
     if (turnstileSecret) {
       const ok = await verifyTurnstile(turnstileSecret, turnstileToken);
-      if (!ok) return NextResponse.json({ error: "Bot check failed" }, { status: 403 });
+      if (!ok) {
+        return NextResponse.json(
+          { error: "Bot check failed" },
+          { status: 403, headers: withNoStoreHeaders() }
+        );
+      }
     }
 
     const { allowed, retryAfterMs } = limiter(ip);
     if (!allowed) {
-      return Response.json(
+      return NextResponse.json(
         { error: "Please wait a bit before asking again." },
         {
           status: 429,
-          headers: retryAfterMs
-            ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-            : undefined,
+          headers: withNoStoreHeaders(
+            retryAfterMs ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined
+          ),
         }
       );
     }
@@ -133,13 +151,13 @@ export async function POST(req: NextRequest) {
     });
 
     if (lexRes.status === 202) {
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
     }
 
     if (lexRes.status === 503) {
       return NextResponse.json(
         { error: "We're temporarily unable to take questions. Please try again shortly." },
-        { status: 503 }
+        { status: 503, headers: withNoStoreHeaders() }
       );
     }
 
@@ -152,24 +170,27 @@ export async function POST(req: NextRequest) {
         /* ignore */
       }
       if (code === "consent_required") {
-        return NextResponse.json({ error: "Consent is required." }, { status: 400 });
+        return NextResponse.json(
+          { error: "Consent is required." },
+          { status: 400, headers: withNoStoreHeaders() }
+        );
       }
       return NextResponse.json(
         { error: "Please check your question and email, then try again." },
-        { status: 400 }
+        { status: 400, headers: withNoStoreHeaders() }
       );
     }
 
     console.error("Lex ask ingest failed", { status: lexRes.status });
     return NextResponse.json(
       { error: "We're temporarily unable to take questions. Please try again shortly." },
-      { status: 503 }
+      { status: 503, headers: withNoStoreHeaders() }
     );
   } catch (err: unknown) {
     console.error("Ask error:", err);
     return NextResponse.json(
       { error: "We're temporarily unable to take questions. Please try again shortly." },
-      { status: 500 }
+      { status: 500, headers: withNoStoreHeaders() }
     );
   }
 }

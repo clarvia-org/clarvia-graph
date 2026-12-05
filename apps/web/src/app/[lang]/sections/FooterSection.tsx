@@ -69,6 +69,16 @@ export default function FooterSection({ lang }: { lang: Lang }) {
       title: tr(lang, "Trust and openness"),
       links: [
         {
+          href: `/${lang}/legal`,
+          label: l(
+            lang,
+            "Legal Notice",
+            "Mentions légales",
+            "Impressum",
+            "Rechtlech Hiwäiser",
+          ),
+        },
+        {
           href: `/${lang}/privacy`,
           label: l(
             lang,
@@ -76,6 +86,16 @@ export default function FooterSection({ lang }: { lang: Lang }) {
             "Politique de confidentialité",
             "Datenschutzerklärung",
             "Dateschutzerklärung",
+          ),
+        },
+        {
+          href: `/${lang}/accessibility`,
+          label: l(
+            lang,
+            "Accessibility",
+            "Accessibilité",
+            "Barrierefreiheit",
+            "Zougänglechkeet",
           ),
         },
         {
