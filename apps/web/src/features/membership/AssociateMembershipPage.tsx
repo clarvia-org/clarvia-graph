@@ -23,6 +23,7 @@ import {
   getMembershipBenefits,
   getMembershipFaqs,
   getMembershipProofStats,
+  getMembershipTransparencySection,
   type MembershipAudienceCard,
   type MembershipBenefitItem,
 } from "./membership-copy";
@@ -123,6 +124,7 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
   const proofStats = getMembershipProofStats(lang);
   const benefits = getMembershipBenefits(lang);
   const audienceSection = getMembershipAudienceSection(lang);
+  const transparencySection = getMembershipTransparencySection(lang);
   const faqs = getMembershipFaqs(lang);
 
   return (
@@ -155,19 +157,19 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               >
                 {l(
                   lang,
-                  "Become an Associate Member & Mission Ambassador",
-                  "Devenir membre adhérent et ambassadeur de la mission",
-                  "Fördermitglied & Botschafter werden",
-                  "Assoziéierte Member & Ambassadeur ginn",
+                  "Support an Independent Charity Organization & Global Nonprofit",
+                  "Soutenir une association humanitaire, don et mécénat d'entreprise",
+                  "Seriöse Spendenorganisation & gemeinnützigen Verein unterstützen",
+                  "Gemeinnëtzeg Organisatioun ënnerstëtzen & assoziéierte Member ginn",
                 )}
               </h1>
 
               <p className="text-lg text-calm-blue-700 leading-relaxed font-semibold text-pretty">
                 {l(
                   lang,
-                  `Clarvia is an independent nonprofit organization providing 1,000+ free, official-source guides for families navigating serious illness and post-loss administration across 196 countries and 14 languages. Professionals, philanthropists, and socially responsible companies join our Founding Cohort (€${ASSOCIATE_MONTHLY_EUR}/month or €${ASSOCIATE_ANNUAL_EUR}/year) to keep this public resource 100% free and ad-free worldwide.`,
-                  `Clarvia est une association à but non lucratif indépendante qui met à disposition plus de 1 000 guides gratuits et sourcés pour accompagner les familles face à la maladie grave et aux démarches après un décès dans 196 pays et 14 langues. Professionnels, philanthropes et entreprises engagées rejoignent notre cohorte fondatrice (${ASSOCIATE_MONTHLY_EUR} €/mois ou ${ASSOCIATE_ANNUAL_EUR} €/an) pour pérenniser cette ressource d'intérêt général sans publicité.`,
-                  `Clarvia ist ein unabhängiger gemeinnütziger Verein, der über 1.000 kostenlose, amtlich belegte Leitfäden für Familien bei schwerer Krankheit und im Trauerfall in 196 Ländern und 14 Sprachen bereitstellt. Fachleute, Fördernde und verantwortungsvolle Unternehmen unterstützen den Verein in unserer Gründerkohorte (${ASSOCIATE_MONTHLY_EUR} €/Monat oder ${ASSOCIATE_ANNUAL_EUR} €/Jahr), damit dieses Angebot weltweit zu 100 % kostenlos und werbefrei bleibt.`,
+                  `Clarvia stands among independent charity organizations and humanitarian organizations providing 1,000+ free, official-source guides for families facing serious illness and bereavement across 196 countries. Support a charity built on open data: individuals and companies join our Founding Cohort (€${ASSOCIATE_MONTHLY_EUR}/month or €${ASSOCIATE_ANNUAL_EUR}/year) through personal Associate Membership, corporate giving programs, or nonprofit sponsorship to keep this resource 100% free and ad-free.`,
+                  `Clarvia agit parmi les associations humanitaires et organisations d'intérêt général en mettant à disposition plus de 1 000 guides gratuits et sourcés pour accompagner les familles face à la maladie grave et au deuil dans 196 pays. Aider une association et soutenir une association reste simple : particuliers et entreprises rejoignent notre cohorte par une adhésion association, un don association ou un mécénat entreprise (40 €/mois ou 480 €/an) pour pérenniser ce service sans publicité.`,
+                  `Clarvia zählt zu den unabhängigen gemeinnützigen Organisationen und stellt über 1.000 kostenlose, amtlich belegte Leitfäden für Familien bei schwerer Krankheit und im Trauerfall in 196 Ländern bereit. Wenn Privatpersonen oder Unternehmen spenden und soziale Projekte fördern möchten, bietet unsere Fördermitgliedschaft (${ASSOCIATE_MONTHLY_EUR} €/Monat oder ${ASSOCIATE_ANNUAL_EUR} €/Jahr) eine seriöse Spendenorganisation mit voller Transparenz und 100 % werbefreiem Zugang.`,
                   `Clarvia ass eng onofhängeg gemeinnëtzeg Organisatioun, déi iwwer 1.000 gratis, op offiziellen Quelle baséiert Guiden fir Familljen bei schwéierer Krankheet an no engem Doudesfall an 196 Länner a 14 Sproochen ubitt. Fachleit, Philanthropen a verantwortungsvoll Entreprisen trieden eiser Grënnerkohort (${ASSOCIATE_MONTHLY_EUR} €/Mount oder ${ASSOCIATE_ANNUAL_EUR} €/Joer) bäi, fir dës Ressource weltwäit zu 100 % gratis an ouni Reklamm ze halen.`,
                 )}
               </p>
@@ -175,9 +177,9 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               <p className="text-base text-calm-blue-600 leading-relaxed text-pretty">
                 {l(
                   lang,
-                  "Unlike serving as a charity trustee or voting nonprofit board member, Associate Membership carries zero fiduciary liability, zero committee meetings, and zero time quotas. Your role is self-directed: list Clarvia on your personal or company LinkedIn page, share an optional welcome-kit post, or point colleagues, HR teams, and families to clarvia.org when it matters.",
-                  "Contrairement à un mandat d'administrateur avec droit de vote, cet engagement associatif n'implique aucune responsabilité fiduciaire, aucune réunion de comité ni quota de temps. Votre rôle reste libre : mentionner Clarvia sur votre profil LinkedIn personnel ou d'entreprise, partager un message facultatif du kit d'accueil, ou orienter collègues, équipes RH et familles vers clarvia.org.",
-                  "Anders als ein stimmberechtigtes Vorstandsmandat ist diese Fördermitgliedschaft mit keinerlei Organ- oder Vorstandshaftung, keinen Gremiensitzungen und keinen Zeitpflichten verbunden. Sie gestalten Ihre Rolle frei: Nennen Sie Clarvia auf Ihrem persönlichen LinkedIn-Profil oder Ihrer Unternehmensseite, teilen Sie optional eine Vorlage oder weisen Sie Kolleginnen, HR-Teams und Familien auf clarvia.org hin.",
+                  "Whether you are evaluating the best charities to donate to, comparing global charities and international charities, or selecting corporate charity partners, Associate Membership carries zero fiduciary liability and zero committee meetings. Support privately or list Clarvia on your personal or company LinkedIn page while pointing colleagues, HR teams, and families to clarvia.org.",
+                  "Que vous compariez les associations caritatives pour faire un don association, que vous prépariez une démarche RSE ou une politique RSE, cet engagement associatif reste libre : aucune responsabilité fiduciaire ni réunion de comité. Soutenez discrètement ou mentionnez Clarvia sur votre profil LinkedIn personnel ou d'entreprise.",
+                  "Ob Sie eine seriöse Hilfsorganisationen Liste für privates Fördern prüfen, im Bereich CSR Unternehmen ein verlässliches Sponsoring Verein aufbauen oder eine echte Alternative zu einer klassischen gemeinnützigen Stiftung suchen: die Fördermitgliedschaft ist ohne Organ- und Vorstandshaftung, ohne Gremiensitzungen und jederzeit frei gestaltbar.",
                   "Anescht wéi e stëmmberechtegt Mandat am Verwaltungsrot bréngt dës assoziéiert Memberschaft keng Haftung, keng Komiteessëtzungen a keng Zäitquoten mat sech. Är Roll bleift ganz fräi: nennt Clarvia op Ärem perséinlechen oder Firmen-LinkedIn-Profil, deelt optional e Post aus eisem Kit oder weist Kollegen, HR-Ekippen a Familljen op clarvia.org hin.",
                 )}
               </p>
@@ -414,6 +416,67 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
                 </div>
                 <p className="text-sm text-calm-blue-600 leading-relaxed text-pretty">
                   {card.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="transparency-heading"
+          className="mt-14 pt-12 border-t border-calm-blue-200/50 no-print"
+        >
+          <div className="max-w-3xl mb-8">
+            <span className="badge badge-build mb-3">{transparencySection.badge}</span>
+            <h2
+              id="transparency-heading"
+              className="text-2xl sm:text-3xl font-semibold text-calm-blue-800 mb-3 text-balance"
+              style={{ fontFamily: headlineStyle.fontFamily }}
+            >
+              {transparencySection.heading}
+            </h2>
+            <p className="text-base text-calm-blue-600 leading-relaxed text-pretty">
+              {transparencySection.intro}{" "}
+              <Link
+                href={`/${lang}/how-it-works`}
+                className="text-calm-blue-700 hover:text-calm-blue-900 font-medium underline underline-offset-2"
+              >
+                {l(
+                  lang,
+                  "See how sources are checked",
+                  "Voir la vérification des sources",
+                  "Quellenprüfung ansehen",
+                  "Quellen-Iwwerpréiwung kucken",
+                )}
+              </Link>{" "}
+              ·{" "}
+              <Link
+                href={`/${lang}/about`}
+                className="text-calm-blue-700 hover:text-calm-blue-900 font-medium underline underline-offset-2"
+              >
+                {l(
+                  lang,
+                  "About governance & statutes",
+                  "Gouvernance et statuts",
+                  "Struktur & Satzung",
+                  "Gouvernance & Statuten",
+                )}
+              </Link>
+              .
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {transparencySection.items.map((item) => (
+              <div
+                key={item.id}
+                className="glass-panel p-5 border border-white/80 flex flex-col gap-2"
+              >
+                <h3 className="text-base font-semibold text-calm-blue-800 leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-calm-blue-600 leading-relaxed text-pretty">
+                  {item.body}
                 </p>
               </div>
             ))}
