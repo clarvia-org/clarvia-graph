@@ -263,6 +263,51 @@ describe("associate-members helpers", () => {
       );
     }
 
+    const combinedMembershipCopy = `${pageSource}\n${copySource}`.toLowerCase();
+    for (const phrase of [
+      "charity organizations",
+      "humanitarian organizations",
+      "global charities",
+      "international charities",
+      "support a charity",
+      "best charities to donate to",
+      "charities to donate to",
+      "nonprofit sponsorship",
+      "charity association",
+      "corporate giving programs",
+      "sponsor a charity",
+      "charities in luxembourg",
+      "ngo in luxembourg",
+      "top charities",
+      "donate to nonprofit",
+      "charities to support",
+      "nonprofits to donate to",
+      "association humanitaire",
+      "adhésion association",
+      "don association",
+      "faire un don association",
+      "aider une association",
+      "soutenir une association",
+      "mécénat associatif",
+      "mécénat entreprise",
+      "don entreprise",
+      "seriöse spendenorganisationen",
+      "hilfsorganisationen liste",
+      "gemeinnütziger verein spenden",
+      "gemeinnützige organisation",
+      "sponsoring verein",
+      "soziale projekte",
+      "unternehmen spenden",
+      "csr unternehmen",
+      "gemeinnützige projekte",
+      "wohin spenden",
+    ]) {
+      expect(
+        combinedMembershipCopy,
+        `Membership landing copy must include active keyword intent "${phrase}"`,
+      ).toContain(phrase);
+    }
+
     const routePageSource = fs.readFileSync(
       path.join(
         __dirname,
