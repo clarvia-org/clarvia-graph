@@ -30,6 +30,10 @@ export default function FormsSection({
   const [fbWish, setFbWish] = useState("");
   const [fbEmail, setFbEmail] = useState("");
   const [feedbackToken, setFeedbackToken] = useState<string | null>("");
+  const [feedbackTurnstileKey, setFeedbackTurnstileKey] = useState(0);
+  const [fbTextShowError, setFbTextShowError] = useState(false);
+  const [fbEmailEdited, setFbEmailEdited] = useState(false);
+  const [fbEmailShowError, setFbEmailShowError] = useState(false);
 
   const contactForm = useForm();
   const [ctName, setCtName] = useState("");
@@ -37,6 +41,7 @@ export default function FormsSection({
   const [ctSubject, setCtSubject] = useState("");
   const [ctMessage, setCtMessage] = useState("");
   const [contactToken, setContactToken] = useState<string | null>("");
+  const [contactTurnstileKey, setContactTurnstileKey] = useState(0);
 
   const [ctNameEdited, setCtNameEdited] = useState(false);
   const [ctNameShowError, setCtNameShowError] = useState(false);
@@ -46,6 +51,8 @@ export default function FormsSection({
   const [ctMsgShowError, setCtMsgShowError] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
+  const fbHardestRef = useRef<HTMLTextAreaElement>(null);
+  const fbEmailRef = useRef<HTMLInputElement>(null);
   const ctNameRef = useRef<HTMLInputElement>(null);
   const ctEmailRef = useRef<HTMLInputElement>(null);
   const ctMsgRef = useRef<HTMLTextAreaElement>(null);
@@ -59,6 +66,12 @@ export default function FormsSection({
     };
   }, []);
 
+  const fbTextValid = fbHardest.trim().length > 0 || fbWish.trim().length > 0;
+  const fbEmailTrimmed = fbEmail.trim().toLowerCase();
+  const fbEmailValid = fbEmailTrimmed === "" || isPlausibleEmail(fbEmailTrimmed);
+  const fbTextInvalid = fbTextShowError && !fbTextValid;
+  const fbEmailInvalid = fbEmailShowError && !fbEmailValid;
+
   const ctNameValid = ctName.trim().length > 0;
   const ctEmailValid = isPlausibleEmail(ctEmail.trim().toLowerCase());
   const ctMsgValid = ctMessage.trim().length > 0;
@@ -67,6 +80,8 @@ export default function FormsSection({
   const ctEmailInvalid = ctEmailShowError && !ctEmailValid;
   const ctMsgInvalid = ctMsgShowError && !ctMsgValid;
 
+  const fbTextErrId = `${baseId}-fb-text-err`;
+  const fbEmailErrId = `${baseId}-fb-email-err`;
   const ctNameId = `${baseId}-ct-name`;
   const ctNameErrId = `${baseId}-ct-name-err`;
   const ctEmailId = `${baseId}-ct-email`;
@@ -75,6 +90,13 @@ export default function FormsSection({
   const ctMsgId = `${baseId}-ct-msg`;
   const ctMsgErrId = `${baseId}-ct-msg-err`;
 
+  const feedbackTextError = l(
+    lang,
+    "Please share at least one answer before sending.",
+    "Veuillez remplir au moins un champ avant d'envoyer.",
+    "Bitte füllen Sie vor dem Absenden mindestens ein Feld aus.",
+    "Fëllt wgl. mindestens ee Feld aus, ier Dir ofschéckt.",
+  );
   const nameErrorText = l(
     lang,
     "Please enter your name.",
@@ -162,8 +184,20 @@ export default function FormsSection({
                 </div>
               ) : (
                 <form
+                  noValidate
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (feedbackForm.status === "sending") return;
+                    const textFail = !fbTextValid;
+                    const emailFail = !fbEmailValid;
+                    setFbTextShowError(textFail);
+                    setFbEmailShowError(emailFail);
+                    if (textFail || emailFail) {
+                      clearPoliteAnnouncement();
+                      if (textFail) fbHardestRef.current?.focus();
+                      else if (emailFail) fbEmailRef.current?.focus();
+                      return;
+                    }
                     feedbackForm.submit(
                       "/api/feedback",
                       {
@@ -178,7 +212,11 @@ export default function FormsSection({
                           event_category: "engagement",
                           event_label: "Feedback Form Submit",
                         });
-                      }
+                      },
+                      () => {
+                        setFeedbackToken("");
+                        setFeedbackTurnstileKey((n) => n + 1);
+                      },
                     );
                   }}
                   className="space-y-4"
@@ -188,11 +226,24 @@ export default function FormsSection({
                       {l(lang, "What was the most difficult part?", "Quelle a été la partie la plus difficile ?", "Was war der schwierigste Teil?", "Wat war dat Schwéierst?")}
                     </label>
                     <textarea
+                      ref={fbHardestRef}
                       rows={3}
                       id="fb-hardest"
+                      maxLength={10000}
                       value={fbHardest}
-                      onChange={(e) => setFbHardest(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-calm-blue-200 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent resize-none"
+                      aria-invalid={fbTextInvalid ? "true" : "false"}
+                      aria-describedby={fbTextInvalid ? fbTextErrId : undefined}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFbHardest(val);
+                        if (fbTextShowError && (val.trim().length > 0 || fbWish.trim().length > 0)) {
+                          setFbTextShowError(false);
+                          clearPoliteAnnouncement();
+                        }
+                      }}
+                      className={`w-full px-4 py-3 rounded-xl border bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent resize-none ${
+                        fbTextInvalid ? "border-red-600 bg-red-50/40" : "border-calm-blue-200"
+                      }`}
                     />
                   </div>
                   <div>
@@ -202,25 +253,68 @@ export default function FormsSection({
                     <textarea
                       rows={3}
                       id="fb-wish"
+                      maxLength={10000}
                       value={fbWish}
-                      onChange={(e) => setFbWish(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-calm-blue-200 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent resize-none"
+                      aria-invalid={fbTextInvalid ? "true" : "false"}
+                      aria-describedby={fbTextInvalid ? fbTextErrId : undefined}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFbWish(val);
+                        if (fbTextShowError && (fbHardest.trim().length > 0 || val.trim().length > 0)) {
+                          setFbTextShowError(false);
+                          clearPoliteAnnouncement();
+                        }
+                      }}
+                      className={`w-full px-4 py-3 rounded-xl border bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent resize-none ${
+                        fbTextInvalid ? "border-red-600 bg-red-50/40" : "border-calm-blue-200"
+                      }`}
                     />
+                    {fbTextInvalid && (
+                      <p id={fbTextErrId} className="text-xs text-[#c8102e] font-medium mt-1">
+                        {feedbackTextError}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label htmlFor="fb-email" className="block text-sm font-semibold text-calm-blue-800 mb-1.5">
                       {l(lang, "Email (optional)", "Adresse e-mail (facultatif)", "E-Mail (optional)", "E-Mail-Adress (optional)")}
                     </label>
                     <input
+                      ref={fbEmailRef}
                       type="email"
                       id="fb-email"
                       autoComplete="email"
+                      maxLength={254}
                       value={fbEmail}
-                      onChange={(e) => setFbEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-calm-blue-200 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent"
+                      aria-invalid={fbEmailInvalid ? "true" : "false"}
+                      aria-describedby={fbEmailInvalid ? fbEmailErrId : undefined}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFbEmail(val);
+                        setFbEmailEdited(true);
+                        const trimmed = val.trim().toLowerCase();
+                        if (fbEmailShowError && (trimmed === "" || isPlausibleEmail(trimmed))) {
+                          setFbEmailShowError(false);
+                          clearPoliteAnnouncement();
+                        }
+                      }}
+                      onBlur={() => {
+                        if (fbEmailEdited && !fbEmailValid) {
+                          setFbEmailShowError(true);
+                          schedulePoliteAnnouncement(emailErrorText);
+                        }
+                      }}
+                      className={`w-full px-4 py-3 rounded-xl border bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400 focus:border-transparent ${
+                        fbEmailInvalid ? "border-red-600 bg-red-50/40" : "border-calm-blue-200"
+                      }`}
                     />
+                    {fbEmailInvalid && (
+                      <p id={fbEmailErrId} className="text-xs text-[#c8102e] font-medium mt-1">
+                        {emailErrorText}
+                      </p>
+                    )}
                   </div>
-                  <Turnstile onVerify={setFeedbackToken} />
+                  <Turnstile key={feedbackTurnstileKey} onVerify={setFeedbackToken} />
                   {feedbackForm.errorMsg && (
                     <p
                       role="alert"
@@ -231,7 +325,7 @@ export default function FormsSection({
                   )}
                   <button
                     type="submit"
-                    disabled={feedbackForm.status === "sending" || (!fbHardest.trim() && !fbWish.trim())}
+                    disabled={feedbackForm.status === "sending"}
                     className="btn-primary w-full py-3 text-base disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {feedbackForm.status === "sending"
@@ -303,6 +397,7 @@ export default function FormsSection({
                   noValidate
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (contactForm.status === "sending") return;
                     const nFail = !ctNameValid;
                     const eFail = !ctEmailValid;
                     const mFail = !ctMsgValid;
@@ -331,7 +426,11 @@ export default function FormsSection({
                           event_category: "engagement",
                           event_label: "Contact Form Submit",
                         });
-                      }
+                      },
+                      () => {
+                        setContactToken("");
+                        setContactTurnstileKey((n) => n + 1);
+                      },
                     );
                   }}
                   className="space-y-3"
@@ -473,7 +572,7 @@ export default function FormsSection({
                     )}
                   </div>
 
-                  <Turnstile onVerify={setContactToken} />
+                  <Turnstile key={contactTurnstileKey} onVerify={setContactToken} />
                   {contactForm.errorMsg && (
                     <p
                       role="alert"

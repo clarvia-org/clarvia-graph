@@ -83,6 +83,13 @@ export default async function LegalNoticePage({
                           >
                             {link.label}
                           </a>
+                        ) : link.href.startsWith("/.well-known/") ? (
+                          <a
+                            href={link.href}
+                            className="underline font-medium text-calm-blue-700 hover:text-calm-blue-900"
+                          >
+                            {link.label}
+                          </a>
                         ) : (
                           <Link
                             href={link.href}

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -107,6 +108,14 @@ export default function AskForm({
     setLiveAnnouncement("");
   }
 
+  const handleTurnstileVerify = useCallback((next: string | null) => {
+    setToken(next);
+    if (next) {
+      setErrorMsg("");
+      setStatus((prev) => (prev === "error" ? "idle" : prev));
+    }
+  }, []);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (status === "sending") return;
@@ -134,6 +143,10 @@ export default function AskForm({
     if (!token) {
       setErrorMsg(copy.error("Bot check failed"));
       setStatus("error");
+      if (token === null) {
+        setToken("");
+        setTurnstileKey((n) => n + 1);
+      }
       return;
     }
 
@@ -313,7 +326,7 @@ export default function AskForm({
       </div>
 
       <div className="mt-4">
-        <Turnstile key={turnstileKey} onVerify={setToken} />
+        <Turnstile key={turnstileKey} onVerify={handleTurnstileVerify} />
       </div>
 
       {errorMsg && (

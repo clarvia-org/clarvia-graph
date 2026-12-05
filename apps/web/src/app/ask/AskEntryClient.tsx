@@ -189,10 +189,14 @@ export default function AskEntryClient({
         </section>
       </main>
 
-      <footer className="py-8 px-4 text-center text-sm text-calm-blue-500">
+      <footer
+        className="py-8 px-4 text-center text-sm text-calm-blue-500"
+        dir="ltr"
+        lang={siteLang === "lu" ? "lb" : siteLang}
+      >
         <p>Clarvia ASBL · RCS Luxembourg F15680 · 46, Rue de la Lavande · 1923 Luxembourg</p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <Link href={`/${siteLang}/partners`} className="underline hover:text-calm-blue-800">
+          <Link href={`/${siteLang}/partners`} lang={locale} className="underline hover:text-calm-blue-800">
             {askCopy(locale, "partners_link")}
           </Link>
           <span aria-hidden="true">·</span>
@@ -200,7 +204,7 @@ export default function AskEntryClient({
             {l(siteLang, "Legal Notice", "Mentions légales", "Impressum", "Rechtlech Hiwäiser")}
           </Link>
           <span aria-hidden="true">·</span>
-          <Link href={`/${siteLang}/privacy`} className="underline hover:text-calm-blue-800">
+          <Link href={`/${siteLang}/privacy`} lang={locale} className="underline hover:text-calm-blue-800">
             {askCopy(locale, "privacy")}
           </Link>
           <span aria-hidden="true">·</span>
@@ -214,7 +218,9 @@ export default function AskEntryClient({
           <LinkedInLogoLink />
         </p>
       </footer>
-      <CookieConsent lang={siteLang} />
+      <div dir="ltr" lang={siteLang === "lu" ? "lb" : siteLang}>
+        <CookieConsent lang={siteLang} />
+      </div>
     </div>
   );
 }

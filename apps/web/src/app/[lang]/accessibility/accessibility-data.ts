@@ -66,8 +66,8 @@ export const accessibilityStatementData: Record<Lang, AccessibilityPageData> = {
         ],
         links: [
           {
-            label: "OSAPS Luxembourg (osaps.public.lu)",
-            href: "https://osaps.public.lu",
+            label: "OSAPS Luxembourg (accessibilite-produits-services.public.lu)",
+            href: "https://accessibilite-produits-services.public.lu/en.html",
             external: true,
           },
         ],
@@ -126,8 +126,8 @@ export const accessibilityStatementData: Record<Lang, AccessibilityPageData> = {
         ],
         links: [
           {
-            label: "OSAPS Luxembourg (osaps.public.lu)",
-            href: "https://osaps.public.lu",
+            label: "OSAPS Luxembourg (accessibilite-produits-services.public.lu)",
+            href: "https://accessibilite-produits-services.public.lu/fr.html",
             external: true,
           },
         ],
@@ -186,8 +186,8 @@ export const accessibilityStatementData: Record<Lang, AccessibilityPageData> = {
         ],
         links: [
           {
-            label: "OSAPS Luxemburg (osaps.public.lu)",
-            href: "https://osaps.public.lu",
+            label: "OSAPS Luxemburg (accessibilite-produits-services.public.lu)",
+            href: "https://accessibilite-produits-services.public.lu/de.html",
             external: true,
           },
         ],
@@ -246,8 +246,8 @@ export const accessibilityStatementData: Record<Lang, AccessibilityPageData> = {
         ],
         links: [
           {
-            label: "OSAPS Lëtzebuerg (osaps.public.lu)",
-            href: "https://osaps.public.lu",
+            label: "OSAPS Lëtzebuerg (osaps.lu)",
+            href: "https://www.osaps.lu",
             external: true,
           },
         ],

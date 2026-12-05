@@ -13,6 +13,7 @@ import LegalNoticePage from "@/app/[lang]/legal/page";
 import AccessibilityStatementPage from "@/app/[lang]/accessibility/page";
 import { privacyCookiePolicy } from "@/app/[lang]/privacy/privacy-data";
 import FooterSection from "@/app/[lang]/sections/FooterSection";
+import FormsSection from "@/app/[lang]/sections/FormsSection";
 import AskForm from "@/components/AskForm";
 import { ASK_SUBMITTED_STORAGE_KEY, GA_MEASUREMENT_ID } from "@/lib/analytics";
 import {
@@ -75,9 +76,14 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
     for (const directive of [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
+      "https://www.google.com",
+      "https://pagead2.googlesyndication.com",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       "img-src 'self' data:",
+      "https://google.com",
+      "https://*.doubleclick.net",
+      "https://*.googlesyndication.com",
       "connect-src 'self'",
       "frame-src 'self'",
       "object-src 'none'",
@@ -88,6 +94,24 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
     ]) {
       expect(csp).toContain(directive);
     }
+
+    // Verify Consent Mode v2 & Google Ads conversion endpoints are explicitly permitted per directive
+    const directives = Object.fromEntries(
+      csp.split(";").map((part) => {
+        const trimmed = part.trim();
+        const [name, ...rest] = trimmed.split(/\s+/);
+        return [name, rest.join(" ")];
+      }),
+    );
+    expect(directives["script-src"]).toContain("https://www.google.com");
+    expect(directives["script-src"]).toContain("https://pagead2.googlesyndication.com");
+    expect(directives["img-src"]).toContain("https://google.com");
+    expect(directives["img-src"]).toContain("https://*.doubleclick.net");
+    expect(directives["img-src"]).toContain("https://*.googlesyndication.com");
+    expect(directives["connect-src"]).toContain("https://*.doubleclick.net");
+    expect(directives["connect-src"]).toContain("https://*.googlesyndication.com");
+    expect(directives["frame-src"]).toContain("https://*.doubleclick.net");
+    expect(directives["frame-src"]).toContain("https://*.googlesyndication.com");
 
     const apiRule = rules.find((r) => r.source === "/api/:path*");
     expect(apiRule).toBeDefined();
@@ -258,6 +282,10 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
       expect(a11yHtml, `/${lang}/accessibility`).toContain("WCAG");
       expect(a11yHtml, `/${lang}/accessibility`).toContain("2019/882");
       expect(a11yHtml, `/${lang}/accessibility`).toContain("OSAPS");
+      expect(a11yHtml, `/${lang}/accessibility`).not.toContain("osaps.public.lu");
+      expect(a11yHtml, `/${lang}/accessibility`).toMatch(
+        /accessibilite-produits-services\.public\.lu\/(en|fr|de)\.html|https:\/\/www\.osaps\.lu/,
+      );
       expect(a11yHtml, `/${lang}/accessibility`).toContain('dir="ltr"');
       expect(a11yHtml, `/${lang}/accessibility`).toContain(`/${lang}/legal`);
     }
@@ -281,7 +309,7 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
     }
   });
 
-  it("initializes AskForm required controls with aria-invalid=false and no premature aria-describedby error link", () => {
+  it("initializes AskForm and FormsSection controls with aria-invalid=false, maxLength bounds, and safe error handling", () => {
     const html = renderToStaticMarkup(
       createElement(AskForm, {
         copy: askFormCopy("en"),
@@ -293,6 +321,36 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
     expect(html.match(/aria-invalid="false"/g)?.length).toBe(3);
     expect(html).not.toContain('aria-invalid="true"');
     expect(html).not.toContain("aria-describedby=");
+
+    const formsHtml = renderToStaticMarkup(
+      createElement(FormsSection, { lang: "en", showFeedback: true, showContact: true }),
+    );
+    expect(formsHtml).toContain('aria-live="polite"');
+    // 3 feedback fields (hardest, wish, email) + 3 required contact fields (name, email, message)
+    expect(formsHtml.match(/aria-invalid="false"/g)?.length).toBe(6);
+    expect(formsHtml).not.toContain('aria-invalid="true"');
+    expect(formsHtml).not.toContain("aria-describedby=");
+    expect(formsHtml).toContain('maxLength="10000"');
+    expect(formsHtml).toContain('maxLength="254"');
+    expect(formsHtml).toContain('href="/en/privacy"');
+
+    const useFormSrc = fs.readFileSync(path.join(WEB_ROOT, "src", "lib", "useForm.ts"), "utf8");
+    expect(useFormSrc).toContain("res.json().catch");
+    expect(useFormSrc).toContain("onError");
+
+    const formsSrc = fs.readFileSync(
+      path.join(WEB_ROOT, "src", "app", "[lang]", "sections", "FormsSection.tsx"),
+      "utf8",
+    );
+    expect(formsSrc).toContain("feedbackTurnstileKey");
+    expect(formsSrc).toContain("contactTurnstileKey");
+
+    const askFormSrc = fs.readFileSync(
+      path.join(WEB_ROOT, "src", "components", "AskForm.tsx"),
+      "utf8",
+    );
+    expect(askFormSrc).toContain("handleTurnstileVerify");
+    expect(askFormSrc).toContain("token === null");
   });
 });
 
