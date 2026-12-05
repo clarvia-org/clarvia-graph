@@ -8,6 +8,9 @@ import { UPDATES } from "./updates-data";
 import { HIGHLIGHT_UPDATE_DATES } from "@/content/featured-updates";
 
 const MORE_SERVICE_DATES = new Set([
+  "2026-12-05",
+  "2026-11-21",
+  "2026-11-20",
   "2026-11-18",
   "2026-10-30",
   "2026-10-28",
@@ -66,18 +69,25 @@ export async function generateMetadata({
 export default async function UpdatesPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: rawLang } = await params;
   const lang = (rawLang as Lang) || "en";
-  const featuredDates = new Set<string>(HIGHLIGHT_UPDATE_DATES);
   const featured = HIGHLIGHT_UPDATE_DATES.flatMap((date) => {
     const update = UPDATES.find((entry) => entry.date === date);
     return update ? [update] : [];
   });
+  const featuredSet = new Set(featured);
 
   const more = UPDATES.filter(
-    (update) => MORE_SERVICE_DATES.has(update.date) && !featuredDates.has(update.date),
+    (update) => MORE_SERVICE_DATES.has(update.date) && !featuredSet.has(update),
   );
   const notes = UPDATES.filter(
-    (update) => !featuredDates.has(update.date) && !MORE_SERVICE_DATES.has(update.date),
+    (update) => !featuredSet.has(update) && !MORE_SERVICE_DATES.has(update.date),
   );
+
+  const seenDateCounts = new Map<string, number>();
+  const getUpdateAnchorId = (date: string): string => {
+    const nextCount = (seenDateCounts.get(date) ?? 0) + 1;
+    seenDateCounts.set(date, nextCount);
+    return nextCount === 1 ? `update-${date}` : `update-${date}-${nextCount}`;
+  };
 
   return (
     <>
@@ -135,7 +145,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ lang: 
           <ul className="space-y-3">
             {more.map((update) => (
               <li
-                id={`update-${update.date}`}
+                id={getUpdateAnchorId(update.date)}
                 key={`${update.date}-${update.headline.en}`}
                 className="text-base text-calm-blue-700"
               >
@@ -158,7 +168,11 @@ export default async function UpdatesPage({ params }: { params: Promise<{ lang: 
           </h2>
           <ul className="space-y-2">
             {notes.map((update, index) => (
-              <li id={`update-${update.date}`} key={`${update.date}-${index}`} className="text-sm text-calm-blue-600">
+              <li
+                id={getUpdateAnchorId(update.date)}
+                key={`${update.date}-${index}`}
+                className="text-sm text-calm-blue-600"
+              >
                 <time dateTime={update.date} className="text-calm-blue-400 mr-2 tabular-nums">
                   {update.date}
                 </time>

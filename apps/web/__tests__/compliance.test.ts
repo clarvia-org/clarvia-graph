@@ -11,6 +11,10 @@ import { POST as feedbackPost } from "@/app/api/feedback/route";
 import { POST as internalStripePost } from "@/app/api/internal/automation/stripe/process/route";
 import LegalNoticePage from "@/app/[lang]/legal/page";
 import AccessibilityStatementPage from "@/app/[lang]/accessibility/page";
+import LatestUpdatesSection from "@/app/[lang]/sections/LatestUpdatesSection";
+import UpdatesPage from "@/app/[lang]/updates/page";
+import { UPDATES } from "@/app/[lang]/updates/updates-data";
+import { HIGHLIGHT_UPDATE_DATES } from "@/content/featured-updates";
 import { privacyCookiePolicy } from "@/app/[lang]/privacy/privacy-data";
 import FooterSection from "@/app/[lang]/sections/FooterSection";
 import FormsSection from "@/app/[lang]/sections/FormsSection";
@@ -465,5 +469,43 @@ describe("Corpus, static brochures, and research dataset compliance", () => {
       expect(typeof parsed.disclaimer, file).toBe("string");
       expect(String(parsed.disclaimer).length, file).toBeGreaterThan(40);
     }
+  });
+
+  it("renders all updates without hiding same-date entries and emits unique DOM ids", async () => {
+    for (const date of HIGHLIGHT_UPDATE_DATES) {
+      expect(UPDATES.some((entry) => entry.date === date)).toBe(true);
+    }
+
+    for (const entry of UPDATES.slice(0, 4)) {
+      for (const locale of LANGUAGES) {
+        const headline = entry.headline[locale];
+        expect(headline, `${entry.date} ${locale}`).toBeTruthy();
+        expect(headline, `${entry.date} ${locale} dash check`).not.toMatch(/[–—]/);
+      }
+    }
+
+    const html = renderToStaticMarkup(
+      await UpdatesPage({ params: Promise.resolve({ lang: "en" }) }),
+    );
+    expect(html).toContain("Clarvia launches Associate Membership");
+    expect(html).toContain("downloadable PDF working papers with CERN Zenodo DOIs");
+    expect(html).toContain("Visitors in 150+ countries");
+    expect(html).toContain("WCAG 2.1 AA accessibility pages");
+
+    const latestEnHtml = renderToStaticMarkup(
+      createElement(LatestUpdatesSection, { lang: "en" }),
+    );
+    expect(latestEnHtml).toContain("Clarvia launches Associate Membership");
+    expect(latestEnHtml).not.toContain("downloadable PDF working papers");
+
+    const latestFrHtml = renderToStaticMarkup(
+      createElement(LatestUpdatesSection, { lang: "fr" }),
+    );
+    expect(latestFrHtml).toContain("utilisent les checklists et guides gratuits de Clarvia");
+    expect(latestFrHtml).not.toContain("demandent un accompagnement");
+
+    const ids = Array.from(html.matchAll(/id="(update-[^"]+)"/g), (match) => match[1]);
+    expect(ids.length).toBe(UPDATES.length - HIGHLIGHT_UPDATE_DATES.length);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

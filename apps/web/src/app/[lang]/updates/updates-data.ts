@@ -8,6 +8,42 @@ export type Update = {
 /* Newest first — sorted by date descending */
 export const UPDATES: Update[] = [
   {
+    date: "2026-12-05",
+    headline: {
+      en: "Clarvia publishes legal notice, AI transparency, and WCAG 2.1 AA accessibility pages across all four site languages alongside EU privacy and security upgrades",
+      fr: "Clarvia publie ses mentions légales, ses informations de transparence IA et sa déclaration d'accessibilité WCAG 2.1 AA dans les quatre langues du site, avec des améliorations de confidentialité et de sécurité",
+      de: "Clarvia veröffentlicht Impressum, KI-Transparenz und Erklärung zur Barrierefreiheit (WCAG 2.1 AA) in allen vier Sprachen der Website sowie Datenschutz- und Sicherheitsverbesserungen",
+      lu: "Clarvia publizéiert rechtlech Hiwäiser, KI-Transparenz an eng Erklärung zur Zougänglechkeet (WCAG 2.1 AA) an alle véier Sprooche vun der Websäit zesumme mat Dateschutz- a Sécherheetsverbesserungen",
+    },
+  },
+  {
+    date: "2026-11-21",
+    headline: {
+      en: "Visitors in 150+ countries use Clarvia's free bereavement checklists and guidance in its second month post-launch, with nearly a third navigating cross-border cases",
+      fr: "Des visiteurs de plus de 150 pays utilisent les checklists et guides gratuits de Clarvia après un décès au cours de son deuxième mois après le lancement, dont près d'un tiers pour des cas transfrontaliers",
+      de: "Im zweiten Monat nach dem Start nutzen Besucherinnen und Besucher aus über 150 Ländern Clarvias kostenlose Checklisten und Orientierung, fast ein Drittel davon in grenzüberschreitenden Fällen",
+      lu: "Am zweete Mount nom Start notze Visiteuren aus iwwer 150 Länner dem Clarvia seng gratis Checklëschten an Orientéierung, dovu bal en Drëttel a grenziwwerschreidende Fäll",
+    },
+  },
+  {
+    date: "2026-11-20",
+    headline: {
+      en: "Clarvia launches Associate Membership for individuals and organizations to sustain free, ad-free bereavement guidance worldwide",
+      fr: "Clarvia lance le statut de membre adhérent pour les particuliers et les organisations afin de soutenir durablement son accompagnement gratuit et sans publicité dans le monde entier",
+      de: "Clarvia startet die Fördermitgliedschaft für Privatpersonen und Organisationen zur nachhaltigen Unterstützung kostenloser, werbefreier Orientierung weltweit",
+      lu: "Clarvia lancéiert déi assoziéiert Memberschaft fir Privatpersounen an Organisatiounen, fir gratis a reklammfräi Orientéierung weltwäit nohalteg z'ënnerstëtzen",
+    },
+  },
+  {
+    date: "2026-11-20",
+    headline: {
+      en: "Clarvia releases downloadable PDF working papers with CERN Zenodo DOIs and publishes all three global comparative datasets on data.public.lu",
+      fr: "Clarvia publie les éditions PDF téléchargeables de ses trois documents de travail avec DOI CERN Zenodo et met en ligne les trois jeux de données comparatifs mondiaux sur data.public.lu",
+      de: "Clarvia veröffentlicht herunterladbare PDF-Arbeitspapiere mit CERN-Zenodo-DOIs und stellt alle drei globalen Vergleichsdatensätze auf data.public.lu bereit",
+      lu: "Clarvia publizéiert erofluedbar PDF-Aarbechtspabeiere mat CERN-Zenodo-DOIs a stellt all dräi global Vergläichsdatesätz op data.public.lu bereet",
+    },
+  },
+  {
     date: "2026-11-18",
     headline: {
       en: "Clarvia publishes three open empirical studies under /en/research covering all 592 canonical guides (the 200-corridor Cross-Border Integration Index, the 196-country Post-Death Civil Registration Atlas, and the 196-country & 40-corridor Advance Directives & Incapacity Mandates Atlas), archives the dataset on CERN Zenodo (10.5281/zenodo.24245341), and joins the European Commission's Interoperable Europe Open Source Observatory (OSOR)",
