@@ -20,7 +20,7 @@ export const UPDATES: Update[] = [
     date: "2026-11-21",
     headline: {
       en: "Visitors in 150+ countries use Clarvia's free bereavement checklists and guidance in its second month post-launch, with nearly a third navigating cross-border cases",
-      fr: "Des visiteurs de plus de 150 pays consultent les guides gratuits de Clarvia et demandent un accompagnement dès le deuxième mois après le lancement, dont près d'un tiers pour des cas transfrontaliers",
+      fr: "Des visiteurs de plus de 150 pays utilisent les checklists et guides gratuits de Clarvia après un décès au cours de son deuxième mois après le lancement, dont près d'un tiers pour des cas transfrontaliers",
       de: "Im zweiten Monat nach dem Start nutzen Besucherinnen und Besucher aus über 150 Ländern Clarvias kostenlose Checklisten und Orientierung, fast ein Drittel davon in grenzüberschreitenden Fällen",
       lu: "Am zweete Mount nom Start notze Visiteuren aus iwwer 150 Länner dem Clarvia seng gratis Checklëschten an Orientéierung, dovu bal en Drëttel a grenziwwerschreidende Fäll",
     },
@@ -31,7 +31,7 @@ export const UPDATES: Update[] = [
       en: "Clarvia launches Associate Membership for individuals and organizations to sustain free, ad-free bereavement guidance worldwide",
       fr: "Clarvia lance le statut de membre adhérent pour les particuliers et les organisations afin de soutenir durablement son accompagnement gratuit et sans publicité dans le monde entier",
       de: "Clarvia startet die Fördermitgliedschaft für Privatpersonen und Organisationen zur nachhaltigen Unterstützung kostenloser, werbefreier Orientierung weltweit",
-      lu: "Clarvia lancéiert déi assoziéiert Memberschaft fir Privatpersounen an Organisatiounen, fir gratis a reklammfräi Orientéierung weltwäit nohalteg ze ënnerstëtzen",
+      lu: "Clarvia lancéiert déi assoziéiert Memberschaft fir Privatpersounen an Organisatiounen, fir gratis a reklammfräi Orientéierung weltwäit nohalteg z'ënnerstëtzen",
     },
   },
   {
