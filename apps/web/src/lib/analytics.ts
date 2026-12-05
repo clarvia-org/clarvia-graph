@@ -271,7 +271,7 @@ export function trackGuideShareCopy(params: {
 export function googleTagBootstrapScript(options?: { adsId?: string | null }): string {
   const adsId = sanitizeAdsId(options?.adsId);
   const adsConfig = adsId
-    ? `gtag('config','${adsId}',{send_page_view:false});`
+    ? `gtag('config','${adsId}',{send_page_view:false,allow_ad_personalization_signals:false});`
     : "";
 
   return `(function(){
@@ -310,10 +310,12 @@ gtag('consent','default',{
   security_storage:'granted',
   personalization_storage:'denied'
 });
+gtag('set','allow_google_signals',false);
+gtag('set','allow_ad_personalization_signals',false);
 gtag('set','ads_data_redaction',true);
 gtag('set','url_passthrough',true);
 gtag('js',new Date());
-gtag('config',${JSON.stringify(GA_MEASUREMENT_ID)},{send_page_view:false,anonymize_ip:true});
+gtag('config',${JSON.stringify(GA_MEASUREMENT_ID)},{send_page_view:false,anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
 ${adsConfig}
 })();`;
 }

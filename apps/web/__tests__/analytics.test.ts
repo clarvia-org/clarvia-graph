@@ -52,10 +52,16 @@ describe("Google Ads / GA4 helpers", () => {
     expect(script).toContain("send_page_view:false");
     expect(script).toContain("url_passthrough");
     expect(script).toContain("ad_personalization:'denied'");
+    expect(script).toContain("allow_google_signals:false");
+    expect(script).toContain("allow_ad_personalization_signals:false");
+    expect(script).toContain("gtag('set','allow_google_signals',false)");
+    expect(script).toContain("gtag('set','allow_ad_personalization_signals',false)");
     expect(script).not.toMatch(/ad_personalization:'granted'/);
     expect(script).not.toMatch(/personalization_storage:'granted'/);
     expect(script).toContain(JSON.stringify(EEA_UK_CH_REGIONS));
-    expect(script).toContain("gtag('config','AW-999',{send_page_view:false})");
+    expect(script).toContain(
+      "gtag('config','AW-999',{send_page_view:false,allow_ad_personalization_signals:false})",
+    );
   });
 
   it("applies EEA denied default and non-EEA measurement granted default when executed", () => {
