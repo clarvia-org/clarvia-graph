@@ -1,10 +1,10 @@
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://google.com https://*.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com",
   "font-src 'self'",
-  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://google.com https://*.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://google.com https://*.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://challenges.cloudflare.com https://cloudflareinsights.com",
   "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com",
   "object-src 'none'",
   "base-uri 'none'",
