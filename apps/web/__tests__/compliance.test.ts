@@ -109,11 +109,13 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
     );
     expect(directives["script-src"]).toContain("https://www.google.com");
     expect(directives["script-src"]).toContain("https://pagead2.googlesyndication.com");
+    expect(directives["script-src"]).toContain("https://static.cloudflareinsights.com");
     expect(directives["img-src"]).toContain("https://google.com");
     expect(directives["img-src"]).toContain("https://*.doubleclick.net");
     expect(directives["img-src"]).toContain("https://*.googlesyndication.com");
     expect(directives["connect-src"]).toContain("https://*.doubleclick.net");
     expect(directives["connect-src"]).toContain("https://*.googlesyndication.com");
+    expect(directives["connect-src"]).toContain("https://cloudflareinsights.com");
     expect(directives["frame-src"]).toContain("https://*.doubleclick.net");
     expect(directives["frame-src"]).toContain("https://*.googlesyndication.com");
 
@@ -212,6 +214,7 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
       "_gcl_au",
       "_gcl_aw",
       "Cloudflare",
+      "Cloudflare Web Analytics",
       "F15680",
       "46, Rue de la Lavande",
       "ad_personalization",

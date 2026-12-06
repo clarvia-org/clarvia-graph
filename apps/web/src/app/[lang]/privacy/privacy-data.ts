@@ -18,13 +18,14 @@ export type PolicyData = {
 export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
   en: {
     title: "Privacy & Cookie Policy",
-    lastUpdated: "Last updated: 5 December 2026",
+    lastUpdated: "Last updated: 6 December 2026",
     sections: [
       {
         heading: "1. What Clarvia.org collects",
         body: [
           "Clarvia ASBL operates Clarvia.org. We respect your privacy and do not sell personal data or run personalized advertising.",
           "Clarvia.org collects limited technical information needed to keep the website secure and working.",
+          "Clarvia.org also uses cookieless Cloudflare Web Analytics to measure aggregate page views and site performance without storing cookies or tracking individuals across sites (Article 6(1)(f) GDPR — legitimate interest in operating and improving the service).",
           "Where permitted under section 2, Clarvia.org uses Google Analytics (G-K67M5B4932) and Google Ads conversion measurement to understand website traffic, improve our bereavement checklists, and measure whether outreach helps families find our free guides and Ask Clarvia.",
           "We do not use advertising personalization or remarketing (ad_personalization and personalization_storage remain denied globally).",
           "If you contact us for free bereavement administrative guidance or support, we also process the personal data you choose to share as described in section 5.",
@@ -169,13 +170,14 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
 
   fr: {
     title: "Politique de confidentialité et de cookies",
-    lastUpdated: "Dernière mise à jour : 5 décembre 2026",
+    lastUpdated: "Dernière mise à jour : 6 décembre 2026",
     sections: [
       {
         heading: "1. Ce que Clarvia.org collecte",
         body: [
           "Clarvia ASBL exploite Clarvia.org. Nous respectons votre vie privée, ne vendons aucune donnée personnelle et n’affichons pas de publicité personnalisée.",
           "Clarvia.org collecte des informations techniques limitées nécessaires au bon fonctionnement et à la sécurité du site.",
+          "Clarvia.org utilise également Cloudflare Web Analytics sans cookies afin de mesurer les visites agrégées et les performances techniques du site sans déposer de cookies ni suivre les personnes d’un site à l’autre (article 6(1)(f) du RGPD — intérêt légitime à exploiter et améliorer le service).",
           "Lorsque la section 2 le permet, Clarvia.org utilise Google Analytics (G-K67M5B4932) et la mesure de conversions Google Ads afin de comprendre le trafic du site, d’améliorer nos guides et listes de démarches et de mesurer si nos campagnes aident les familles à accéder à nos ressources gratuites.",
           "Nous n’utilisons pas la personnalisation publicitaire ni le remarketing (ad_personalization et personalization_storage restent refusés à l’échelle mondiale).",
           "Si vous nous contactez pour obtenir des conseils administratifs ou un soutien gratuits suite à un décès, nous traitons également les données personnelles que vous choisissez de partager, comme décrit à la section 5.",
@@ -320,13 +322,14 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
 
   de: {
     title: "Datenschutz- und Cookie-Richtlinie",
-    lastUpdated: "Zuletzt aktualisiert: 5. Dezember 2026",
+    lastUpdated: "Zuletzt aktualisiert: 6. Dezember 2026",
     sections: [
       {
         heading: "1. Was Clarvia.org erhebt",
         body: [
           "Clarvia ASBL betreibt Clarvia.org. Wir respektieren Ihre Privatsphäre, verkaufen keine personenbezogenen Daten und schalten keine personalisierte Werbung.",
           "Clarvia.org erhebt begrenzte technische Informationen, die erforderlich sind, um die Website sicher und funktionsfähig zu halten.",
+          "Clarvia.org nutzt zudem cookieloses Cloudflare Web Analytics, um aggregierte Seitenaufrufe und die technische Leistung der Website ohne Cookies und ohne websiteübergreifendes Tracking zu messen (Artikel 6 Absatz 1 Buchstabe f DSGVO — berechtigtes Interesse am Betrieb und an der Verbesserung des Dienstes).",
           "Soweit nach Abschnitt 2 zulässig, verwendet Clarvia.org Google Analytics (G-K67M5B4932) und Google Ads-Conversion-Messung, um die Website-Nutzung zu verstehen, unsere Checklisten zu verbessern und zu messen, ob Hinweise Familien zu unseren kostenlosen Angeboten führen.",
           "Wir verwenden keine personalisierte Werbung und kein Remarketing (ad_personalization und personalization_storage bleiben weltweit verweigert).",
           "Wenn Sie uns für eine kostenlose administrative Beratung oder Unterstützung im Trauerfall kontaktieren, verarbeiten wir auch die personenbezogenen Daten, die Sie uns mitteilen, wie in Abschnitt 5 beschrieben.",

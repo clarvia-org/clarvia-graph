@@ -2,7 +2,7 @@ export type ConsentStatus = "granted" | "denied";
 
 export const CONSENT_STORAGE_KEY = "clarvia-consent";
 export const CONSENT_VERSION = "2026-07-clarvia-consent-v1";
-export const PRIVACY_POLICY_VERSION = "2026-12-05";
+export const PRIVACY_POLICY_VERSION = "2026-12-06";
 
 export interface StoredConsent {
   status: ConsentStatus;
