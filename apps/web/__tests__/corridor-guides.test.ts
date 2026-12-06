@@ -31,6 +31,40 @@ const FIRST_PERSON_SINGULAR_EN_RE =
 const BEREAVEMENT_CONDOLENCE_RE =
   /\b(sorry for your loss|sorry for the loss|condolence|condolences|passed away|passing of your|bereavement|deceased)\b/i;
 
+function normalizeSourceUrlKey(rawUrl: string): string {
+  const parsed = new URL(rawUrl.trim());
+  const cleanHost = parsed.hostname.toLowerCase().replace(/^www\./, "");
+  const cleanPath = parsed.pathname.replace(/\/+$/, "") || "/";
+  return `${cleanHost}${cleanPath}${parsed.search}`.toLowerCase();
+}
+
+function extractWordShingles(text: string, n = 5): Set<string> {
+  const words = text
+    .toLowerCase()
+    .replace(/\[\d+\]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const shingles = new Set<string>();
+  if (words.length < n) return shingles;
+  for (let i = 0; i <= words.length - n; i++) {
+    shingles.add(words.slice(i, i + n).join(" "));
+  }
+  return shingles;
+}
+
+function computeJaccardSimilarity(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let intersection = 0;
+  const [smaller, larger] = a.size <= b.size ? [a, b] : [b, a];
+  for (const item of smaller) {
+    if (larger.has(item)) intersection += 1;
+  }
+  const union = a.size + b.size - intersection;
+  return union === 0 ? 0 : intersection / union;
+}
+
 describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke architecture)", () => {
   it("compiles all 1,000 guide pages in the dataset (592 EN + 408 non-EN across the 14 /ask locales) with 5 steps, deep live sources, contacts, and clean HTML", () => {
     expect(allCorridorGuides().length).toBe(592);
@@ -63,6 +97,17 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
         guide.introHtml +
         " " +
         guide.steps.map((s) => s.html).join(" ");
+      const combinedPlain = (
+        guide.introHtml +
+        " " +
+        guide.steps.map((s) => `${s.title} ${s.html}`).join(" ")
+      )
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const wordCount = combinedPlain.split(/\s+/).filter(Boolean).length;
+      expect(wordCount, `${lang}/${slug} word count >= 450`).toBeGreaterThanOrEqual(450);
+
       for (const s of guide.sources) {
         expect(combinedHtml, `${lang}/${slug} source [${s.id}]`).toContain(`[${s.id}]`);
       }
@@ -75,9 +120,16 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       }
 
       let deepCount = 0;
+      const seenSourceUrls = new Set<string>();
       for (const s of guide.sources) {
         expect(s.url).toMatch(/^https?:\/\//);
         expect(s.url).not.toContain("vertexaisearch.cloud.google.com");
+        const normKey = normalizeSourceUrlKey(s.url);
+        expect(
+          seenSourceUrls.has(normKey),
+          `${lang}/${slug} duplicate normalized source URL: ${s.url}`,
+        ).toBe(false);
+        seenSourceUrls.add(normKey);
         const pathname = new URL(s.url).pathname.replace(/^\/+|\/+$/g, "");
         if (pathname.length > 0) {
           deepCount += 1;
@@ -563,11 +615,14 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       "jafbase.fr",
       "jstor.org",
       "lefaso.net",
+      "medium.com",
       "nationalityforall.org",
       "nrc.no",
       "nytimes.com",
       "oceaniacommons.net",
       "paho.org",
+      "quora.com",
+      "reddit.com",
       "reliefweb.int",
       "researchgate.net",
       "reuters.com",
@@ -584,10 +639,13 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       "wikidata.org",
       "wikimedia.org",
       "wikipedia.org",
+      "wordpress.com",
       "worldbank.org",
       "xinhuanet.com",
+      "youtube.com",
     ];
     const FORBIDDEN_PROXY_HOST_PREFIXES = ["etheses.", "orbi.", "dspace."];
+    const FORBIDDEN_PROXY_HOST_SUBSTRINGS = ["blogspot."];
     const FORBIDDEN_PROXY_PATH_SUBSTRINGS = [
       "ssa.gov/policy/docs/progdesc/ssptw",
       "ilovepdf",
@@ -602,6 +660,7 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
           (dom) => host === dom || host.endsWith(`.${dom}`),
         ) ||
         FORBIDDEN_PROXY_HOST_PREFIXES.some((pfx) => host.startsWith(pfx)) ||
+        FORBIDDEN_PROXY_HOST_SUBSTRINGS.some((sub) => host.includes(sub)) ||
         FORBIDDEN_PROXY_PATH_SUBSTRINGS.some((sub) => lowerUrl.includes(sub))
       );
     };
@@ -622,6 +681,9 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
     expect(isForbiddenProxyUrl("https://reliefweb.int/report/world/example")).toBe(true);
     expect(isForbiddenProxyUrl("https://etheses.bham.ac.uk/id/eprint/1234")).toBe(true);
     expect(isForbiddenProxyUrl("https://jafbase.fr/docAfrica/Burundi/code.pdf")).toBe(true);
+    expect(isForbiddenProxyUrl("https://medium.com/@author/post")).toBe(true);
+    expect(isForbiddenProxyUrl("https://example.blogspot.fr/2026/01/guide.html")).toBe(true);
+    expect(isForbiddenProxyUrl("https://www.reddit.com/r/legaladvice/comments/123")).toBe(true);
     expect(
       isForbiddenProxyUrl(
         "https://www.ssa.gov/policy/docs/progdesc/ssptw/2018-2019/asia/fiji.html",
@@ -963,5 +1025,56 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
     const expectedFiles = index.map((e) => `${e.slug}.json`).sort();
     expect(diskFiles).toEqual(expectedFiles);
     expect(getCorridorGuideBySlug("../package", "en")).toBeUndefined();
+  });
+
+  it("enforces cross-guide 5-gram boilerplate uniqueness across all 1,000 localized pages", () => {
+    const sampleA = extractWordShingles("alpha beta gamma delta epsilon zeta", 5);
+    const sampleB = extractWordShingles("alpha beta gamma delta epsilon theta", 5);
+    expect(computeJaccardSimilarity(sampleA, sampleB)).toBeGreaterThan(0.25);
+
+    const groups = new Map<
+      string,
+      Array<{
+        slug: string;
+        countries: Set<string>;
+        shingles: Set<string>;
+      }>
+    >();
+
+    for (const { lang, slug } of allCorridorGuideStaticParams()) {
+      const guide = getAnyCorridorGuideBySlug(slug, lang)!;
+      const plain = (
+        guide.introHtml +
+        " " +
+        guide.steps.map((s) => `${s.title} ${s.html}`).join(" ")
+      )
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const key = `${guide.category}:${lang}`;
+      const list = groups.get(key) ?? [];
+      list.push({
+        slug,
+        countries: new Set([guide.countryOfDeathCode, guide.citizenshipCountryCode]),
+        shingles: extractWordShingles(plain, 5),
+      });
+      groups.set(key, list);
+    }
+
+    for (const [groupKey, items] of groups.entries()) {
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i];
+          const b = items[j];
+          const sharesCountry = Array.from(a.countries).some((c) => b.countries.has(c));
+          const maxSim = sharesCountry ? 0.42 : 0.25;
+          const sim = computeJaccardSimilarity(a.shingles, b.shingles);
+          expect(
+            sim,
+            `${groupKey} pair ${a.slug} <-> ${b.slug} (${(sim * 100).toFixed(1)}% > ${(maxSim * 100).toFixed(0)}%)`,
+          ).toBeLessThanOrEqual(maxSim);
+        }
+      }
+    }
   });
 });
