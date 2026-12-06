@@ -403,7 +403,7 @@ export default function GuideDemandPoll({
                 </p>
               ) : null}
 
-              <p className="text-xs text-calm-blue-500 leading-relaxed">
+              <p className="text-xs text-calm-blue-600 leading-relaxed">
                 We will only use your email to follow up about this service (see our{" "}
                 <Link href="/en/privacy" className="underline hover:text-calm-blue-800">
                   Privacy Policy
