@@ -33,34 +33,54 @@ export default function GuideDemandPoll({
   const [emailShowError, setEmailShowError] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>("");
   const [turnstileKey, setTurnstileKey] = useState(0);
+  const [botCheckError, setBotCheckError] = useState("");
 
   const emailForm = useForm();
   const emailRef = useRef<HTMLInputElement>(null);
   const voteIdRef = useRef<string | null>(null);
   const latestTasksRef = useRef<DemandPollTaskId[]>([]);
-  const pendingTasksFlushRef = useRef(false);
+  const tasksSyncInFlightRef = useRef(false);
+  const tasksNeedsResyncRef = useRef(false);
 
-  const sendTasksUpdate = useCallback(
-    async (voteId: string, tasks: DemandPollTaskId[]) => {
-      try {
-        const res = await fetch("/api/demand-poll", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "tasks",
-            voteId,
-            tasks,
-          }),
-        });
-        if (res.ok) {
-          setTasksSaved(true);
+  const flushTasksSync = useCallback(async () => {
+    const voteId = voteIdRef.current;
+    if (!voteId) {
+      tasksNeedsResyncRef.current = true;
+      return;
+    }
+    if (tasksSyncInFlightRef.current) {
+      tasksNeedsResyncRef.current = true;
+      return;
+    }
+    tasksSyncInFlightRef.current = true;
+    try {
+      let lastOk = false;
+      do {
+        tasksNeedsResyncRef.current = false;
+        const snapshot = latestTasksRef.current;
+        try {
+          const res = await fetch("/api/demand-poll", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "tasks",
+              voteId,
+              tasks: snapshot,
+            }),
+          });
+          lastOk = res.ok;
+        } catch {
+          lastOk = false;
         }
-      } catch {
-        /* non-blocking background telemetry */
+      } while (tasksNeedsResyncRef.current);
+
+      if (lastOk && !tasksNeedsResyncRef.current) {
+        setTasksSaved(true);
       }
-    },
-    [],
-  );
+    } finally {
+      tasksSyncInFlightRef.current = false;
+    }
+  }, []);
 
   function handleVote(choice: "yes" | "no") {
     if (vote !== null) return;
@@ -90,9 +110,9 @@ export default function GuideDemandPoll({
         const data = (await res.json()) as { voteId?: unknown };
         if (typeof data.voteId === "string" && data.voteId.length > 0) {
           voteIdRef.current = data.voteId;
-          if (pendingTasksFlushRef.current) {
-            pendingTasksFlushRef.current = false;
-            await sendTasksUpdate(data.voteId, latestTasksRef.current);
+          if (tasksNeedsResyncRef.current) {
+            tasksNeedsResyncRef.current = false;
+            void flushTasksSync();
           }
         }
       } catch {
@@ -102,13 +122,14 @@ export default function GuideDemandPoll({
   }
 
   function handleToggleTask(taskId: DemandPollTaskId) {
-    const exists = selectedTasks.includes(taskId);
+    const current = latestTasksRef.current;
+    const exists = current.includes(taskId);
     const nextTasks = exists
-      ? selectedTasks.filter((id) => id !== taskId)
-      : [...selectedTasks, taskId];
+      ? current.filter((id) => id !== taskId)
+      : [...current, taskId];
 
-    setSelectedTasks(nextTasks);
     latestTasksRef.current = nextTasks;
+    setSelectedTasks(nextTasks);
     setTasksSaved(false);
 
     trackEvent("demand_poll_tasks", {
@@ -119,11 +140,7 @@ export default function GuideDemandPoll({
       offer_version: DEMAND_POLL_OFFER_VERSION,
     });
 
-    if (voteIdRef.current) {
-      void sendTasksUpdate(voteIdRef.current, nextTasks);
-    } else {
-      pendingTasksFlushRef.current = true;
-    }
+    void flushTasksSync();
   }
 
   const trimmedEmail = email.trim().toLowerCase();
@@ -132,6 +149,9 @@ export default function GuideDemandPoll({
 
   const handleTurnstileVerify = useCallback((next: string | null) => {
     setTurnstileToken(next);
+    if (next) {
+      setBotCheckError("");
+    }
   }, []);
 
   function handleEmailSubmit(e: FormEvent) {
@@ -144,6 +164,16 @@ export default function GuideDemandPoll({
       return;
     }
 
+    if (!turnstileToken) {
+      setBotCheckError("Please wait a moment for the bot check to finish, then try again.");
+      if (turnstileToken === null) {
+        setTurnstileToken("");
+        setTurnstileKey((n) => n + 1);
+      }
+      return;
+    }
+
+    setBotCheckError("");
     emailForm.submit(
       "/api/contact",
       {
@@ -152,7 +182,8 @@ export default function GuideDemandPoll({
         subject: `Paid admin support interest ($500 pilot) — ${slug}`,
         message: formatDemandPollContactMessage(slug, selectedTasks),
         locale: "en",
-        turnstileToken: turnstileToken ?? "",
+        inquiryType: "paid_support_interest",
+        turnstileToken,
       },
       () => {
         trackEvent("demand_poll_email", {
@@ -167,6 +198,8 @@ export default function GuideDemandPoll({
       },
     );
   }
+
+  const alertMessage = botCheckError || emailForm.errorMsg;
 
   return (
     <section
@@ -337,12 +370,12 @@ export default function GuideDemandPoll({
 
               <Turnstile key={turnstileKey} onVerify={handleTurnstileVerify} />
 
-              {emailForm.errorMsg ? (
+              {alertMessage ? (
                 <p
                   role="alert"
                   className="text-[#c8102e] text-xs sm:text-sm bg-red-50 p-3 rounded-lg border border-red-200"
                 >
-                  {emailForm.errorMsg}
+                  {alertMessage}
                 </p>
               ) : null}
 

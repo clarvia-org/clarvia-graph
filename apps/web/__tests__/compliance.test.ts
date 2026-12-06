@@ -512,6 +512,61 @@ describe("API validation and no-store cache headers", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("persists Art. 6(1)(b) legalBasis for paid_support_interest inquiries and Art. 6(1)(f) for general contact", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clarvia-contact-"));
+    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpDir);
+    vi.stubEnv("TURNSTILE_SECRET", "");
+    try {
+      const paidRes = await contactPost(
+        new NextRequest("http://localhost:3000/api/contact", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.21" },
+          body: JSON.stringify({
+            name: "Guide demand poll respondent",
+            email: "interest@example.com",
+            subject: "Paid admin support interest ($500 pilot) — us-bereavement-checklist",
+            message: "Offer version: admin-help-500-v1",
+            locale: "en",
+            inquiryType: "paid_support_interest",
+          }),
+        }),
+      );
+      expect(paidRes.status).toBe(200);
+
+      const generalRes = await contactPost(
+        new NextRequest("http://localhost:3000/api/contact", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.22" },
+          body: JSON.stringify({
+            name: "General inquirer",
+            email: "general@example.com",
+            subject: "Partnership",
+            message: "Hello Clarvia",
+            locale: "en",
+          }),
+        }),
+      );
+      expect(generalRes.status).toBe(200);
+
+      const saved = JSON.parse(
+        fs.readFileSync(path.join(tmpDir, ".data", "contact.json"), "utf-8"),
+      ) as Array<{ email: string; legalBasis: string }>;
+      expect(saved).toHaveLength(2);
+      expect(saved[0]).toMatchObject({
+        email: "interest@example.com",
+        legalBasis: "art_6_1_b_precontractual",
+      });
+      expect(saved[1]).toMatchObject({
+        email: "general@example.com",
+        legalBasis: "art_6_1_f_inquiry",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      cwdSpy.mockRestore();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("Corpus, static brochures, and research dataset compliance", () => {

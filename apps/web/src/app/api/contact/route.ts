@@ -8,10 +8,6 @@ import { LANGUAGES, type Lang } from "@/lib/i18n";
 import { rateLimit } from "@/lib/rate-limit";
 import { withNoStoreHeaders } from "@/lib/security-headers";
 
-const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET || "";
-const DATA_DIR = path.join(process.cwd(), ".data");
-const CONTACT_FILE = path.join(DATA_DIR, "contact.json");
-
 const limiter = rateLimit("contact", 5, 60_000);
 
 const contactSchema = z.object({
@@ -25,15 +21,16 @@ const contactSchema = z.object({
   subject: z.string().trim().max(200).optional().default(""),
   message: z.string().trim().min(1, "Name, email, and message are required").max(10_000),
   locale: z.enum(LANGUAGES).optional().default("en"),
+  inquiryType: z.enum(["general", "paid_support_interest"]).optional().default("general"),
   turnstileToken: z.string().max(4096).optional().default(""),
 });
 
-async function verifyTurnstile(token: string): Promise<boolean> {
-  if (!TURNSTILE_SECRET) return true;
+async function verifyTurnstile(secret: string, token: string): Promise<boolean> {
+  if (!secret) return true;
   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token }),
+    body: new URLSearchParams({ secret, response: token }),
   });
   const data = await res.json();
   return data.success === true;
@@ -74,18 +71,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { name, email, subject, message, locale, turnstileToken } = parsed.data;
+  const { name, email, subject, message, locale, inquiryType, turnstileToken } = parsed.data;
+  const turnstileSecret = process.env.TURNSTILE_SECRET || "";
+  const dataDir = path.join(process.cwd(), ".data");
+  const contactFile = path.join(dataDir, "contact.json");
 
   try {
-    if (TURNSTILE_SECRET && !turnstileToken) {
+    if (turnstileSecret && !turnstileToken) {
       return NextResponse.json(
         { error: "Bot check failed" },
         { status: 400, headers: withNoStoreHeaders() },
       );
     }
 
-    if (TURNSTILE_SECRET) {
-      const ok = await verifyTurnstile(turnstileToken);
+    if (turnstileSecret) {
+      const ok = await verifyTurnstile(turnstileSecret, turnstileToken);
       if (!ok) {
         return NextResponse.json(
           { error: "Bot check failed" },
@@ -100,16 +100,16 @@ export async function POST(req: NextRequest) {
       subject: string;
       message: string;
       locale: Lang;
-      legalBasis: "art_6_1_f_inquiry";
+      legalBasis: "art_6_1_f_inquiry" | "art_6_1_b_precontractual";
       privacyPolicyVersion: string;
       date: string;
     }
 
-    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.mkdir(dataDir, { recursive: true });
 
     let entries: ContactEntry[] = [];
     try {
-      const raw = await fs.readFile(CONTACT_FILE, "utf-8");
+      const raw = await fs.readFile(contactFile, "utf-8");
       entries = JSON.parse(raw);
     } catch {
       /* file doesn't exist yet */
@@ -121,12 +121,15 @@ export async function POST(req: NextRequest) {
       subject,
       message,
       locale,
-      legalBasis: "art_6_1_f_inquiry",
+      legalBasis:
+        inquiryType === "paid_support_interest"
+          ? "art_6_1_b_precontractual"
+          : "art_6_1_f_inquiry",
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
       date: new Date().toISOString(),
     });
 
-    await fs.writeFile(CONTACT_FILE, JSON.stringify(entries, null, 2));
+    await fs.writeFile(contactFile, JSON.stringify(entries, null, 2));
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {
