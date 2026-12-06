@@ -22,7 +22,9 @@ import {
   shortGuideCardTitle,
 } from "@/content/corridor-guides";
 import GuideOutboundTracker from "@/components/GuideOutboundTracker";
+import { isDemandPollPilotPage } from "@/lib/demand-poll";
 import GuideCtaClient from "./GuideCtaClient";
+import GuideDemandPoll from "./GuideDemandPoll";
 import GuideShareLinkBox from "./GuideShareLinkBox";
 
 const BASE_URL = "https://clarvia.org";
@@ -362,6 +364,10 @@ export default async function CorridorGuidePage({
             ))}
           </ol>
         </section>
+
+        {isDemandPollPilotPage(lang, guide.slug) ? (
+          <GuideDemandPoll slug={guide.slug} lang={lang} />
+        ) : null}
 
         {/* Structural SEO Hub Section: 'If the Deceased or an Heir Lives Abroad' (on all Single-Country Hub Pages) */}
         {!isCrossBorder ? (
