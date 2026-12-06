@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -146,7 +148,7 @@ describe("GuideDemandPoll", () => {
     expect(isDemandPollPilotPage("es", "us-bereavement-checklist")).toBe(false);
   });
 
-  it("renders the $500 boolean question without Turnstile or email inputs on initial render", () => {
+  it("renders the $500 boolean question without Turnstile, email inputs, or em/en dashes", () => {
     const html = renderToStaticMarkup(
       createElement(GuideDemandPoll, {
         slug: "us-bereavement-checklist",
@@ -160,12 +162,24 @@ describe("GuideDemandPoll", () => {
 
     expect(decoded).toContain("Would you pay for hands-on help with the paperwork?");
     expect(decoded).toContain("$500");
-    expect(decoded).toContain("contact government agencies and offices to clarify requirements");
-    expect(decoded).toContain("Yes — I’d pay $500 for this");
-    expect(decoded).toContain("No — the free guide is enough");
+    expect(decoded).toContain(
+      "Contact government agencies to clarify requirements and exact filing addresses",
+    );
+    expect(decoded).toContain("Yes, I’d pay $500 for this");
+    expect(decoded).toContain("No, the free guide is enough");
+    expect(decoded).not.toMatch(/[—–]/);
     expect(decoded).not.toContain('type="email"');
     expect(decoded).not.toContain("Keep me posted");
     expect(decoded).not.toContain("challenges.cloudflare.com");
+
+    const source = fs.readFileSync(
+      path.resolve(
+        __dirname,
+        "../src/app/[lang]/guide/[slug]/GuideDemandPoll.tsx",
+      ),
+      "utf8",
+    );
+    expect(source).not.toMatch(/[—–]/);
   });
 
   it("formats selected task options cleanly for /api/contact", () => {

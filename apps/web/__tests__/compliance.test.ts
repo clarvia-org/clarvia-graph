@@ -528,7 +528,7 @@ describe("API validation and no-store cache headers", () => {
           body: JSON.stringify({
             name: "Guide demand poll respondent",
             email: "interest@example.com",
-            subject: "Paid admin support interest ($500 pilot) — us-bereavement-checklist",
+            subject: "Paid admin support interest ($500 pilot): us-bereavement-checklist",
             message: "Offer version: admin-help-500-v1",
             locale: "en",
             inquiryType: "paid_support_interest",
