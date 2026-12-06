@@ -179,7 +179,7 @@ export default function GuideDemandPoll({
       {
         name: "Guide demand poll respondent",
         email: trimmedEmail,
-        subject: `Paid admin support interest ($500 pilot) — ${slug}`,
+        subject: `Paid admin support interest ($500 pilot): ${slug}`,
         message: formatDemandPollContactMessage(slug, selectedTasks),
         locale: "en",
         inquiryType: "paid_support_interest",
@@ -201,15 +201,34 @@ export default function GuideDemandPoll({
 
   const alertMessage = botCheckError || emailForm.errorMsg;
 
+  const offerCapabilities = [
+    "Map out every administrative step needed for your exact situation",
+    "Contact government agencies to clarify requirements and exact filing addresses",
+    "Pre-fill the required forms for you to review and send",
+    "Gather quotes from licensed attorneys or psychologists for regulated areas, with our neutral summary",
+  ] as const;
+
   return (
     <section
       id="demand-poll"
       aria-labelledby="demand-poll-heading"
-      className="my-8 rounded-2xl border border-calm-blue-200 bg-white/85 p-5 sm:p-6 shadow-sm"
+      className="my-10 rounded-2xl border border-calm-lilac-300 border-l-4 border-l-calm-lilac-600 bg-gradient-to-br from-calm-lilac-50 via-white to-calm-lilac-100/75 p-6 sm:p-7 shadow-md ring-1 ring-calm-lilac-200/70"
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-calm-blue-500 mb-1.5">
-        Quick Question · Helps Us Improve Clarvia
-      </p>
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-calm-lilac-100 border border-calm-lilac-200 px-3 py-1 text-xs font-semibold tracking-wide text-calm-lilac-600 mb-3">
+        <svg
+          className="w-3.5 h-3.5 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM9 7a1 1 0 112 0 1 1 0 01-2 0zm0 3a1 1 0 012 0v3a1 1 0 11-2 0v-3z"
+            clipRule="evenodd"
+          />
+        </svg>
+        <span>Quick Reader Question · Helps Shape Clarvia</span>
+      </div>
       <h2
         id="demand-poll-heading"
         className="text-xl sm:text-2xl font-semibold text-calm-blue-800 mb-3"
@@ -220,50 +239,55 @@ export default function GuideDemandPoll({
 
       {vote === null ? (
         <div>
-          <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed mb-3">
+          <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
             Our guides and checklists always stay 100% free. We are exploring an
             optional <strong>one-time $500 administrative support service</strong>{" "}
             (helping fund our free public guides) where Clarvia would:
           </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-sm text-calm-blue-700 mb-4 leading-relaxed">
-            <li>map out every administrative step needed for your exact situation,</li>
-            <li>
-              contact government agencies and offices to clarify requirements and
-              confirm exact filing addresses,
-            </li>
-            <li>pre-fill the required forms for you to review and send, and</li>
-            <li>
-              gather quotes from licensed professionals (such as probate attorneys or
-              psychologists) for regulated areas we cannot handle directly, presented
-              clearly with our neutral summary.
-            </li>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-4 list-none p-0">
+            {offerCapabilities.map((item) => (
+              <li
+                key={item}
+                className="rounded-xl border border-calm-lilac-200/80 bg-white/85 px-3.5 py-2.5 text-sm text-calm-blue-800 flex items-start gap-2.5 leading-snug"
+              >
+                <span
+                  className="text-calm-lilac-600 font-semibold shrink-0"
+                  aria-hidden="true"
+                >
+                  ✓
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
           </ul>
-          <p className="text-sm font-semibold text-calm-blue-800 mb-3">
-            If this were available today, would you use it?
-          </p>
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleVote("yes")}
-              className="btn-primary text-sm px-4 py-2.5 min-h-11 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-calm-blue-500 focus:ring-offset-2"
-            >
-              Yes — I’d pay $500 for this
-            </button>
-            <button
-              type="button"
-              onClick={() => handleVote("no")}
-              className="btn-secondary text-sm px-4 py-2.5 min-h-11 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-calm-blue-500 focus:ring-offset-2"
-            >
-              No — the free guide is enough
-            </button>
+          <div className="pt-4 border-t border-calm-lilac-200/80">
+            <p className="text-sm font-semibold text-calm-blue-800 mb-3">
+              If this were available today, would you use it?
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleVote("yes")}
+                className="btn-primary text-sm px-5 py-2.5 min-h-11 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-calm-blue-500 focus:ring-offset-2"
+              >
+                Yes, I’d pay $500 for this
+              </button>
+              <button
+                type="button"
+                onClick={() => handleVote("no")}
+                className="btn-secondary text-sm px-5 py-2.5 min-h-11 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-calm-blue-500 focus:ring-offset-2"
+              >
+                No, the free guide is enough
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
 
       {vote === "no" ? (
-        <div role="status" className="rounded-xl bg-calm-blue-50/70 border border-calm-blue-100 p-4">
+        <div role="status" className="rounded-xl bg-white/90 border border-calm-lilac-200 p-4">
           <p className="text-sm font-medium text-calm-blue-800">
-            Thank you — that helps. Our checklists and guides will always stay 100% free.
+            Thank you, that helps. Our checklists and guides will always stay 100% free.
           </p>
         </div>
       ) : null}
@@ -271,14 +295,14 @@ export default function GuideDemandPoll({
       {vote === "yes" ? (
         <div className="space-y-5">
           <p role="status" className="text-sm font-medium text-calm-blue-800">
-            Thank you — that really helps us decide what to build.
+            Thank you, that really helps us decide what to build.
           </p>
 
           <div>
             <p className="text-sm font-semibold text-calm-blue-800 mb-2">
               Which parts would help you most?{" "}
               <span className="font-normal text-calm-blue-600">
-                (select all that apply — optional)
+                (optional, select all that apply)
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
@@ -312,17 +336,17 @@ export default function GuideDemandPoll({
           {emailForm.status === "sent" ? (
             <div
               role="status"
-              className="rounded-xl bg-calm-blue-50/80 border border-calm-blue-200 p-4"
+              className="rounded-xl bg-white/90 border border-calm-lilac-200 p-4"
             >
               <p className="text-sm font-medium text-calm-blue-800">
-                Thank you — we’ll reach out if we can help with your case.
+                Thank you. We will reach out if we can help with your case.
               </p>
             </div>
           ) : (
             <form
               noValidate
               onSubmit={handleEmailSubmit}
-              className="pt-4 border-t border-calm-blue-100 space-y-3"
+              className="pt-4 border-t border-calm-lilac-200/80 space-y-3"
             >
               <div>
                 <label
@@ -384,7 +408,7 @@ export default function GuideDemandPoll({
                 <Link href="/en/privacy" className="underline hover:text-calm-blue-800">
                   Privacy Policy
                 </Link>
-                ). Practical administrative support only — regulated legal or clinical work
+                ). Practical administrative support only. Regulated legal or clinical work
                 is always handled by licensed professionals.
               </p>
             </form>
