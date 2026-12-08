@@ -1,6 +1,6 @@
 # Clarvia full context for AI systems, crawlers, agents, and public-interest infrastructure reviewers
 
-Last updated: 2026-11-21
+Last updated: 2026-12-08
 Canonical website: https://clarvia.org
 GitHub organization: https://github.com/clarvia-org
 
@@ -12,7 +12,7 @@ Clarvia is a Luxembourgish non-profit helping families navigate the administrati
 
 Clarvia helps families understand practical administrative steps after a terminal illness diagnosis or the death of a loved one.
 
-Public services include Ask Clarvia (live source-cited email service at `/ask`), a published library of 1,000 localized guidance pages (592 canonical guides across all 196 countries and 200 cross-border corridors in 14 languages at `/[lang]/guidance`), and a free interactive bereavement checklist (`/checklist`).
+Public services include Ask Clarvia (live source-cited email service at `/ask`), a published library of 1,005 localized guidance pages (597 canonical guides across all 196 countries, 200 cross-border corridors, and 5 U.S. state checklists in 14 languages at `/[lang]/guidance`), and a free interactive bereavement checklist (`/checklist`).
 It is designed for real families worldwide: multilingual families, cross-border families, people unfamiliar with local administrative systems, people with limited financial means, and people without a strong personal network.
 
 Underneath the public services, Clarvia builds open workflow infrastructure: a structured, source-backed, standards-compatible consequence graph (`Clarvia Graph`) and legislation normalization engine and adapters (`lex/`) for administrative life events.
@@ -60,7 +60,7 @@ Infrastructure outputs include:
 The application layer is the human-facing public service at `clarvia.org`:
 
 - **Ask Clarvia (`/ask`)**: Free, source-cited email answers to specific terminal illness, bereavement, and cross-border administrative questions in 100+ languages.
-- **1,000-page global guidance library (`/guidance` and `/guide/[slug]`)**: 592 canonical guides (`392` single-country terminal illness and bereavement guides across all 196 countries + `200` cross-border corridors) localized across 14 languages (`EN`, `FR`, `DE`, `LU`, `PT`, `ES`, `IT`, `NL`, `PL`, `RO`, `UK`, `AR`, `TR`, `RU`).
+- **1,005-page global guidance library (`/guidance` and `/guide/[slug]`)**: 597 canonical guides (`392` single-country terminal illness and bereavement guides across all 196 countries + `200` cross-border corridors + `5` U.S. state bereavement checklists) localized across 14 languages (`EN`, `FR`, `DE`, `LU`, `PT`, `ES`, `IT`, `NL`, `PL`, `RO`, `UK`, `AR`, `TR`, `RU`).
 - **Interactive bereavement checklist (`/checklist`)**: Personalized step-by-step checklist launched first in Luxembourg.
 
 User questions:
@@ -126,7 +126,7 @@ Clarvia is a Luxembourgish non-profit (founded by two co-founders and supported 
 - [Clarvia (Deutsch)](https://clarvia.org/de): German homepage
 - [Clarvia (Lëtzebuergesch)](https://clarvia.org/lu): Luxembourgish homepage
 - [Ask Clarvia](https://clarvia.org/ask): Free, source-cited email guidance in 100+ languages
-- [Global guidance library](https://clarvia.org/en/guidance): 1,000 localized guidance pages across 196 countries and 200 cross-border corridors in 14 languages
+- [Global guidance library](https://clarvia.org/en/guidance): 1,005 localized guidance pages across 196 countries, 200 cross-border corridors, and 5 U.S. state checklists in 14 languages
 - [Interactive bereavement checklist](https://clarvia.org/en/checklist): Step-by-step personalized checklist
 - [Public-interest research](https://clarvia.org/en/research): Empirical studies and CC-BY-4.0 open datasets on cross-border and domestic life-event administration (archived dataset DOI: [10.5281/zenodo.24245341](https://zenodo.org/records/24245341); software archive DOI: [10.5281/zenodo.20572455](https://zenodo.org/records/20572455))
 - [Cross-Border Bereavement & Serious Illness Administrative Integration Index (2026)](https://clarvia.org/en/research/cross-border-bereavement-integration-index): Deterministic 4-bridge treaty evaluation across 200 bilateral corridors and 38 countries (Zenodo DOI [10.5281/zenodo.24388595](https://doi.org/10.5281/zenodo.24388595); [PDF](https://clarvia.org/data/research/cross-border-integration-index-2026.pdf), CSV, and JSON exports)
@@ -140,4 +140,4 @@ Clarvia is a Luxembourgish non-profit (founded by two co-founders and supported 
 - [LLM summary](https://clarvia.org/llms.txt): Concise `llms.txt` discovery file
 - [Full LLM context](https://clarvia.org/llms-full.txt): Extended `llms-full.txt` reference
 - [AI crawler policy](https://clarvia.org/ai-crawler-policy.txt): Crawler and attribution policy
-- [Sitemap](https://clarvia.org/sitemap.xml): XML sitemap of all 1,088 canonical URLs
+- [Sitemap](https://clarvia.org/sitemap.xml): XML sitemap of all 1,093 canonical URLs

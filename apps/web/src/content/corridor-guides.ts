@@ -67,6 +67,9 @@ export type CorridorGuide = {
   citizenshipCountryCode: string;
   title: string;
   titleEn?: string;
+  subdivisionCode?: string;
+  subdivisionName?: string;
+  parentSlug?: string;
   cardSummary: string;
   lastReviewed: string;
   introHtml: string;
@@ -95,9 +98,30 @@ export type CorridorGuideIndexEntry = Pick<
   | "citizenshipCountryCode"
   | "title"
   | "titleEn"
+  | "subdivisionCode"
+  | "subdivisionName"
+  | "parentSlug"
   | "lastReviewed"
   | "relatedSlugs"
 >;
+
+export function isSubdivisionGuide(
+  entry: Pick<CorridorGuide, "subdivisionCode">,
+): boolean {
+  return Boolean(entry.subdivisionCode);
+}
+
+export function isNationalHubGuide(
+  entry: Pick<
+    CorridorGuide,
+    "countryOfDeathCode" | "citizenshipCountryCode" | "subdivisionCode"
+  >,
+): boolean {
+  return (
+    !entry.subdivisionCode &&
+    entry.countryOfDeathCode === entry.citizenshipCountryCode
+  );
+}
 
 type GuideIndexState = {
   guidesDir: string;
@@ -149,7 +173,10 @@ function getGuideIndex(): GuideIndexState {
       publishedEntries.push(entry);
       publishedSlugSet.add(entry.slug);
     }
-    if (entry.countryOfDeathCode === entry.citizenshipCountryCode) {
+    if (
+      !entry.subdivisionCode &&
+      entry.countryOfDeathCode === entry.citizenshipCountryCode
+    ) {
       const arr = singleByCountry.get(entry.countryOfDeathCode) ?? [];
       arr.push(entry);
       singleByCountry.set(entry.countryOfDeathCode, arr);
@@ -412,7 +439,7 @@ export function formatGuideSeoTitle(
   guide: Pick<
     CorridorGuide,
     "title" | "category" | "countryOfDeath" | "citizenshipCountry"
-  >,
+  > & { countryOfDeathCode?: string },
   lang: string,
 ): string {
   const full = `${guide.title} | Clarvia`;
@@ -420,9 +447,13 @@ export function formatGuideSeoTitle(
 
   if (lang === "en") {
     if (guide.category === "terminal-illness-admin") {
-      const compact = `Terminal Illness & End-of-Life Checklist: ${guide.countryOfDeath} | Clarvia`;
+      const displayCountry =
+        guide.countryOfDeathCode === "GE"
+          ? "Georgia (Country)"
+          : guide.countryOfDeath;
+      const compact = `Terminal Illness & End-of-Life Checklist: ${displayCountry} | Clarvia`;
       if (compact.length <= 68) return compact;
-      return `Terminal Illness Checklist: ${guide.countryOfDeath} | Clarvia`;
+      return `Terminal Illness Checklist: ${displayCountry} | Clarvia`;
     }
     if (guide.category === "cross-border-terminal-illness") {
       const pair = guide.title.includes(":")
@@ -579,12 +610,14 @@ export function getParentSingleCountryHubsForCorridor(
     const hub =
       idx.publishedEntries.find(
         (item) =>
+          !item.subdivisionCode &&
           item.countryOfDeathCode === code &&
           item.citizenshipCountryCode === code &&
           item.category === targetCat,
       ) ??
       idx.publishedEntries.find(
         (item) =>
+          !item.subdivisionCode &&
           item.countryOfDeathCode === code &&
           item.citizenshipCountryCode === code,
       );
@@ -603,4 +636,59 @@ export function getParentSingleCountryHubsForCorridor(
     }
   }
   return results;
+}
+
+/**
+ * Returns all published subnational spoke guides (e.g., U.S. state checklists)
+ * belonging to a given parent national hub slug.
+ */
+export function getSubdivisionSpokesForHub(
+  parentSlug: string,
+  lang = "en",
+): Array<{ guide: CorridorGuide; targetLang: string }> {
+  const idx = getGuideIndex();
+  const matching = idx.publishedEntries
+    .filter((item) => item.parentSlug === parentSlug)
+    .sort((a, b) =>
+      (a.subdivisionName ?? a.title).localeCompare(
+        b.subdivisionName ?? b.title,
+        "en",
+      ),
+    );
+
+  return matching.map((item) => {
+    const targetLang = lang !== "en" && item.locales.includes(lang) ? lang : "en";
+    return {
+      guide: localizeGuide(
+        loadGuideBySlug(item.slug),
+        targetLang,
+        idx.singleCountrySiblingBySlug,
+        idx.publishedSlugSet,
+      ),
+      targetLang,
+    };
+  });
+}
+
+/**
+ * Returns the parent national hub guide for a subnational spoke guide.
+ */
+export function getParentCountryHubForSubdivision(
+  guide: Pick<CorridorGuide, "parentSlug">,
+  lang = "en",
+): { guide: CorridorGuide; targetLang: string } | null {
+  if (!guide.parentSlug) return null;
+  const idx = getGuideIndex();
+  const entry = idx.bySlug.get(guide.parentSlug);
+  if (!entry || entry.wave > MAX_PUBLISHED_WAVE) return null;
+  const targetLang = lang !== "en" && entry.locales.includes(lang) ? lang : "en";
+  return {
+    guide: localizeGuide(
+      loadGuideBySlug(entry.slug),
+      targetLang,
+      idx.singleCountrySiblingBySlug,
+      idx.publishedSlugSet,
+    ),
+    targetLang,
+  };
 }

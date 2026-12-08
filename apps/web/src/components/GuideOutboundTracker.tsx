@@ -21,13 +21,14 @@ export default function GuideOutboundTracker({
 
       const inContacts = Boolean(anchor.closest('[aria-labelledby="official-contacts-heading"]'));
       const inSources = Boolean(anchor.closest('[aria-labelledby="official-sources-heading"]'));
-      if (!inContacts && !inSources) return;
+      const inStateLookup = Boolean(anchor.closest('[aria-labelledby="us-state-lookup-heading"]'));
+      if (!inContacts && !inSources && !inStateLookup) return;
 
       trackOfficialSourceClick({
         slug,
         language: lang === "lu" ? "lb" : lang,
         destination: href,
-        link_kind: inContacts ? "authority" : "source",
+        link_kind: inContacts || inStateLookup ? "authority" : "source",
       });
     }
 

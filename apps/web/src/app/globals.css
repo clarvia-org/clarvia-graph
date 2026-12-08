@@ -308,6 +308,108 @@ details[open] > .disclosure-summary .disclosure-chevron {
   }
 }
 
+/* ── Responsive 51-jurisdiction state comparison table ── */
+.us-state-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(520px, 75vh);
+  container-type: inline-size;
+}
+
+.us-state-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.us-state-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f1f5f9;
+}
+
+.us-state-table th,
+.us-state-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.us-state-table thead th {
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.us-state-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #ffffff;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+@container (width < 600px) {
+  .us-state-table,
+  .us-state-table thead,
+  .us-state-table tbody,
+  .us-state-table tr,
+  .us-state-table th,
+  .us-state-table td {
+    display: block;
+  }
+
+  .us-state-table thead {
+    display: none;
+  }
+
+  .us-state-table tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .us-state-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .us-state-table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .us-state-table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .us-state-table td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .us-state-table td:nth-child(5)::before {
+    content: var(--label-5) ": ";
+    font-weight: 600;
+    color: #334155;
+  }
+}
+
 /* ── Print-ready Associate Member Admission Certificate ── */
 @media print {
   body {

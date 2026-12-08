@@ -865,7 +865,8 @@ export function getAdvanceDirectivesIncapacityStudy(): AdvanceDirectivesIncapaci
   const domesticTiGuides = allEnGuides.filter(
     (g) =>
       g.category === "terminal-illness-admin" &&
-      g.countryOfDeathCode === g.citizenshipCountryCode,
+      g.countryOfDeathCode === g.citizenshipCountryCode &&
+      !g.subdivisionCode,
   );
   const crossBorderTiGuides = allEnGuides.filter(
     (g) => g.category === "cross-border-terminal-illness",
