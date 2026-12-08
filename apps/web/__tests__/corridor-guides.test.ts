@@ -1084,12 +1084,47 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
 
     for (const st of states) {
       expect(st.vitalRecordsUrl.startsWith("https://"), st.code).toBe(true);
-      expect(JSON.stringify(st), st.code).not.toContain("\u2014");
+      expect(JSON.stringify(st), st.code).not.toMatch(/[\u2013\u2014]/);
       expect(st.probateCourtName.length, st.code).toBeGreaterThan(4);
       expect(st.smallEstateSummary.length, st.code).toBeGreaterThan(8);
       if (st.guideSlug) {
         expect(getCorridorGuideBySlug(st.guideSlug, "en")).toBeDefined();
       }
+    }
+
+    const il = states.find((s) => s.code === "IL")!;
+    expect(il.smallEstateSummary).toContain("no statutory waiting period");
+    expect(il.smallEstateSummary).not.toContain("30-day wait");
+
+    const dc = states.find((s) => s.code === "DC")!;
+    expect(dc.smallEstateSummary).toContain("$80,000");
+    expect(dc.stateDeathTax).toContain("$4,988,400");
+
+    for (const stateSlug of linkedSlugs) {
+      const guide = getCorridorGuideBySlug(stateSlug, "en")!;
+      const sourceById = new Map(guide.sources.map((s) => [s.id, s]));
+
+      const step4 = guide.steps.find((s) => s.stepNumber === 4)!;
+      const step4Cites = Array.from(step4.html.matchAll(/>\[(\d+)\]</g), (m) => Number(m[1]));
+      expect(step4Cites.length, `${stateSlug} step 4`).toBeGreaterThan(0);
+      for (const cid of step4Cites) {
+        const src = sourceById.get(cid);
+        expect(src, `${stateSlug} step 4 missing source [${cid}]`).toBeDefined();
+        expect(src!.url, `${stateSlug} step 4 [${cid}]`).not.toContain("get-copy-death-certificate");
+      }
+      const step4Urls = step4Cites.map((cid) => sourceById.get(cid)!.url.toLowerCase());
+      expect(
+        step4Urls.some((u) => /(court|probate|statute|palegis|small-estate)/.test(u)),
+        `${stateSlug} step 4 should cite a court/probate/statute source`,
+      ).toBe(true);
+
+      const step5 = guide.steps.find((s) => s.stepNumber === 5)!;
+      const step5Cites = Array.from(step5.html.matchAll(/>\[(\d+)\]</g), (m) => Number(m[1]));
+      const step5Urls = step5Cites.map((cid) => sourceById.get(cid)?.url.toLowerCase() ?? "");
+      expect(
+        step5Urls.some((u) => /(tax|revenue|comptroller|ftb\.ca\.gov|boe\.ca\.gov)/.test(u)),
+        `${stateSlug} step 5 should cite a state tax/revenue/comptroller/assessor source`,
+      ).toBe(true);
     }
   });
 

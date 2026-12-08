@@ -39,7 +39,7 @@
     {
       "stepNumber": 4,
       "title": "File Voluntary Administration ($50,000) or Probate in County Surrogate's Court",
-      "html": "<p>New York handles wills, intestate administration, and small estates in the county <strong>Surrogate's Court</strong> where the decedent was domiciled <a href=\"https://www.ny.gov/services/get-copy-death-certificate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[7]</a>:</p>\n<ul class=\"list-disc pl-5 space-y-2\"><li><strong>Voluntary Administration (SCPA Article 13, $50,000 cap):</strong> If the decedent's solely owned personal property (bank accounts, investments, and items not passing by beneficiary or survivorship) totals <strong>$50,000 or less</strong> and there is no solely owned real estate to administer, an eligible family member or named executor can file a Small Estate Affidavit (Form SE-3A) with the Surrogate's Court clerk for a nominal $1 statutory fee <a href=\"https://www.ny.gov/services/get-copy-death-certificate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[7]</a>.</li><li><strong>Formal Probate or Administration and SCPA 1310 bank releases:</strong> Estates above $50,000 or holding solely owned real property require formal Letters Testamentary (with a will) or Letters of Administration (intestate) from Surrogate's Court <a href=\"https://www.ny.gov/services/get-copy-death-certificate\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[7]</a>. Without court letters, New York banks can release up to $30,000 immediately to a surviving spouse (or up to $15,000 after 30 days to close relatives or a funeral creditor by affidavit under SCPA Section 1310), and under EPTL Section 5-3.1, certain exempt family property (cash up to $25,000 and one vehicle up to $25,000) passes to a surviving spouse or minor children outside general probate.</li><li><strong>DMV vehicle transfer (Forms MV-349 / MV-349.1):</strong> The <strong>New York State DMV</strong> allows surviving spouses, minor children, or next of kin to transfer vehicles valued at $25,000 or less without Surrogate's Court letters using Form MV-349.1 (or MV-349) <a href=\"https://dmv.ny.gov/forms/mv3491.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[9]</a>.</li></ul>"
+      "html": "<p>New York handles wills, intestate administration, and small estates in the county <strong>Surrogate's Court</strong> where the decedent was domiciled <a href=\"https://www.nycourts.gov/courthelp/WhenSomeoneDies/index.shtml\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[10]</a>:</p>\n<ul class=\"list-disc pl-5 space-y-2\"><li><strong>Voluntary Administration (SCPA Article 13, $50,000 cap):</strong> If the decedent's solely owned personal property (bank accounts, investments, and items not passing by beneficiary or survivorship) totals <strong>$50,000 or less</strong> and there is no solely owned real estate to administer, an eligible family member or named executor can file a Small Estate Affidavit (Form SE-3A) with the Surrogate's Court clerk for a nominal $1 statutory fee <a href=\"https://www.nycourts.gov/courthelp/WhenSomeoneDies/smallEstate.shtml\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[11]</a>.</li><li><strong>Formal Probate or Administration and SCPA 1310 bank releases:</strong> Estates above $50,000 or holding solely owned real property require formal Letters Testamentary (with a will) or Letters of Administration (intestate) from Surrogate's Court <a href=\"https://www.nycourts.gov/courthelp/WhenSomeoneDies/index.shtml\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[10]</a>. Without court letters, New York banks can release up to $30,000 immediately to a surviving spouse (or up to $15,000 after 30 days to close relatives or a funeral creditor by affidavit under SCPA Section 1310), and under EPTL Section 5-3.1, certain exempt family property (cash up to $25,000 and one vehicle up to $25,000) passes to a surviving spouse or minor children outside general probate.</li><li><strong>DMV vehicle transfer (Forms MV-349 / MV-349.1):</strong> The <strong>New York State DMV</strong> allows surviving spouses, minor children, or next of kin to transfer vehicles valued at $25,000 or less without Surrogate's Court letters using Form MV-349.1 (or MV-349) <a href=\"https://dmv.ny.gov/forms/mv3491.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-calm-blue-700 underline font-medium\">[9]</a>.</li></ul>"
     },
     {
       "stepNumber": 5,
@@ -127,6 +127,18 @@
       "commercial": false,
       "note": "Federal agency handling death reporting and Social Security survivor benefit claims.",
       "source_id": 8
+    },
+    {
+      "id": 7,
+      "name": "Surrogate's Court",
+      "kind": "authority",
+      "country_code": "US",
+      "website": "https://www.nycourts.gov/courthelp/WhenSomeoneDies/index.shtml",
+      "phone": null,
+      "email": null,
+      "commercial": false,
+      "note": "New York State Unified Court System (CourtHelp) guide covering Surrogate's Court probate, administration, and SCPA Article 13 Voluntary Administration ($50,000 cap).",
+      "source_id": 10
     }
   ],
   "sources": [
@@ -183,6 +195,18 @@
       "title": "Form MV-349.1 - Affidavit for Transfer of Motor Vehicle",
       "publisher": "New York State Department of Motor Vehicles",
       "url": "https://dmv.ny.gov/forms/mv3491.pdf"
+    },
+    {
+      "id": 10,
+      "title": "When Someone Dies - Surrogate's Court Probate & Administration",
+      "publisher": "New York State Unified Court System",
+      "url": "https://www.nycourts.gov/courthelp/WhenSomeoneDies/index.shtml"
+    },
+    {
+      "id": 11,
+      "title": "Small Estate / Voluntary Administration ($50,000 Cap & Form SE-3A)",
+      "publisher": "New York State Unified Court System",
+      "url": "https://www.nycourts.gov/courthelp/WhenSomeoneDies/smallEstate.shtml"
     }
   ],
   "localizations": {},
