@@ -13,6 +13,11 @@ import { POST as feedbackPost } from "@/app/api/feedback/route";
 import { POST as internalStripePost } from "@/app/api/internal/automation/stripe/process/route";
 import LegalNoticePage from "@/app/[lang]/legal/page";
 import AccessibilityStatementPage from "@/app/[lang]/accessibility/page";
+import AboutPage from "@/app/[lang]/about/page";
+import HowItWorksPage from "@/app/[lang]/how-it-works/page";
+import LangLayout from "@/app/[lang]/layout";
+import OrgSupportSection from "@/app/[lang]/sections/OrgSupportSection";
+import TrustSection from "@/app/[lang]/sections/TrustSection";
 import LatestUpdatesSection from "@/app/[lang]/sections/LatestUpdatesSection";
 import UpdatesPage from "@/app/[lang]/updates/page";
 import { UPDATES } from "@/app/[lang]/updates/updates-data";
@@ -670,5 +675,103 @@ describe("Corpus, static brochures, and research dataset compliance", () => {
     const ids = Array.from(html.matchAll(/id="(update-[^"]+)"/g), (match) => match[1]);
     expect(ids.length).toBe(UPDATES.length - HIGHLIGHT_UPDATE_DATES.length);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("emits Organization and Founder JSON-LD with LinkedIn, data.public.lu, Open Collective, logo, and RCS identifier", async () => {
+    const html = renderToStaticMarkup(
+      await LangLayout({
+        params: Promise.resolve({ lang: "en" }),
+        children: createElement("div", null, "ok"),
+      }),
+    );
+    const match = html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    expect(match).not.toBeNull();
+    const parsed = JSON.parse(match![1]) as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const org = parsed["@graph"].find(
+      (node) => node["@id"] === "https://clarvia.org/#organization",
+    );
+    expect(org).toBeDefined();
+    expect(org?.alternateName).toBe("Clarvia ASBL");
+    expect(org?.logo).toEqual({
+      "@type": "ImageObject",
+      url: "https://clarvia.org/icon-512.png",
+      width: 512,
+      height: 512,
+    });
+    expect(org?.identifier).toEqual({
+      "@type": "PropertyValue",
+      propertyID: "RCS Luxembourg",
+      value: "F15680",
+    });
+    expect(org?.sameAs).toEqual(
+      expect.arrayContaining([
+        "https://www.linkedin.com/company/clarvia-org",
+        "https://data.public.lu/en/organizations/clarvia-asbl/",
+        "https://opencollective.com/clarvia-org",
+        "https://github.com/clarvia-org",
+      ]),
+    );
+    expect(org?.founder).toEqual([
+      { "@id": "https://clarvia.org/#gunther-schriver" },
+      { "@id": "https://clarvia.org/#tommi-lindfors" },
+    ]);
+
+    const gunther = parsed["@graph"].find(
+      (node) => node["@id"] === "https://clarvia.org/#gunther-schriver",
+    );
+    expect(gunther?.sameAs).toContain(
+      "https://www.linkedin.com/in/g%C3%BCnther-schriver-2b148713b/",
+    );
+    const tommi = parsed["@graph"].find(
+      (node) => node["@id"] === "https://clarvia.org/#tommi-lindfors",
+    );
+    expect(tommi?.sameAs).toEqual(
+      expect.arrayContaining([
+        "https://orcid.org/0009-0002-2467-4045",
+        "https://www.linkedin.com/in/tommilindfors/",
+      ]),
+    );
+  });
+
+  it("renders Bifin® supporter card, logo asset, and followed editorial backlinks without a fabricated quote", async () => {
+    const logoPath = path.join(WEB_ROOT, "public", "bifin-logo.webp");
+    expect(fs.existsSync(logoPath)).toBe(true);
+    expect(fs.statSync(logoPath).size).toBeGreaterThan(0);
+
+    const orgHtml = renderToStaticMarkup(createElement(OrgSupportSection, { lang: "en" }));
+    const trustHtml = renderToStaticMarkup(createElement(TrustSection, { lang: "en" }));
+    const aboutHtml = renderToStaticMarkup(
+      await AboutPage({ params: Promise.resolve({ lang: "en" }) }),
+    );
+    const howHtml = renderToStaticMarkup(
+      await HowItWorksPage({ params: Promise.resolve({ lang: "en" }) }),
+    );
+
+    for (const [label, html] of [
+      ["OrgSupportSection", orgHtml],
+      ["TrustSection", trustHtml],
+      ["AboutPage", aboutHtml],
+      ["HowItWorksPage", howHtml],
+    ] as const) {
+      expect(html, label).toContain('href="https://bifin.com/"');
+      expect(html, label).toContain("Bifin®");
+      const bifinAnchors = Array.from(
+        html.matchAll(/<a\b[^>]*href="https:\/\/bifin\.com\/"[^>]*>/g),
+        (m) => m[0],
+      );
+      expect(bifinAnchors.length, label).toBeGreaterThan(0);
+      for (const anchor of bifinAnchors) {
+        expect(anchor, label).toContain('rel="noopener noreferrer"');
+        expect(anchor, label).not.toMatch(/nofollow|sponsored/i);
+      }
+    }
+
+    expect(trustHtml).toContain("Bifin Sàrl</a>");
+    // Only the 2 existing supporters have quotes; Bifin® must not have a fabricated quote block.
+    expect(trustHtml.match(/<blockquote\b/g)?.length).toBe(2);
   });
 });

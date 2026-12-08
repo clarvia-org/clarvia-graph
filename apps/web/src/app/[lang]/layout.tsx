@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { LANGUAGES, type Lang } from "@/lib/i18n";
 import AnalyticsRouteTracker from "@/components/AnalyticsRouteTracker";
 import CookieConsent from "@/components/CookieConsent";
+import { CLARVIA_LINKEDIN_URL } from "@/components/LinkedInLink";
 
 const BASE_URL = "https://clarvia.org";
 
@@ -82,12 +83,31 @@ export default async function LangLayout({
                 "@type": "NGO",
                 "@id": "https://clarvia.org/#organization",
                 name: "Clarvia",
+                alternateName: "Clarvia ASBL",
                 legalName: "CLARVIA ASBL",
                 url: "https://clarvia.org",
+                logo: {
+                  "@type": "ImageObject",
+                  url: "https://clarvia.org/icon-512.png",
+                  width: 512,
+                  height: 512,
+                },
+                identifier: {
+                  "@type": "PropertyValue",
+                  propertyID: "RCS Luxembourg",
+                  value: "F15680",
+                },
                 sameAs: [
                   "https://clarvia.eu",
+                  CLARVIA_LINKEDIN_URL,
                   "https://github.com/clarvia-org",
                   "https://github.com/clarvia-org/clarvia-graph",
+                  "https://data.public.lu/en/organizations/clarvia-asbl/",
+                  "https://opencollective.com/clarvia-org",
+                ],
+                founder: [
+                  { "@id": "https://clarvia.org/#gunther-schriver" },
+                  { "@id": "https://clarvia.org/#tommi-lindfors" },
                 ],
                 address: {
                   "@type": "PostalAddress",
@@ -167,11 +187,22 @@ export default async function LangLayout({
               },
               {
                 "@type": "Person",
+                "@id": "https://clarvia.org/#gunther-schriver",
+                name: "Günther Schriver",
+                jobTitle: "Co-Founder & Director",
+                sameAs: ["https://www.linkedin.com/in/g%C3%BCnther-schriver-2b148713b/"],
+                affiliation: { "@id": "https://clarvia.org/#organization" },
+              },
+              {
+                "@type": "Person",
                 "@id": "https://clarvia.org/#tommi-lindfors",
                 name: "Tommi Lindfors",
                 jobTitle: "Co-Founder & President",
                 url: "https://orcid.org/0009-0002-2467-4045",
-                sameAs: ["https://orcid.org/0009-0002-2467-4045"],
+                sameAs: [
+                  "https://orcid.org/0009-0002-2467-4045",
+                  "https://www.linkedin.com/in/tommilindfors/",
+                ],
                 affiliation: { "@id": "https://clarvia.org/#organization" },
               },
             ],

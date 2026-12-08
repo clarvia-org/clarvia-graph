@@ -12,7 +12,7 @@ export default function OrgSupportSection({ lang }: { lang: Lang }) {
       >
         {tr(lang, "Organizations supporting the mission")}
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {SUPPORTERS.map((supporter) => (
           <div
             key={supporter.name}
@@ -27,18 +27,28 @@ export default function OrgSupportSection({ lang }: { lang: Lang }) {
               <Image
                 src={supporter.logo}
                 alt={supporter.name}
-                width={140}
-                height={48}
-                className="max-h-full object-contain"
+                width={supporter.logoWidth ?? 140}
+                height={supporter.logoHeight ?? 48}
+                className={`max-h-full w-auto object-contain ${supporter.logoClassName ?? ""}`}
               />
             </a>
-            <h3 className="text-base font-semibold text-calm-blue-800 mb-2">{supporter.name}</h3>
+            <h3 className="text-base font-semibold text-calm-blue-800 mb-2">
+              <a
+                href={supporter.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-calm-lilac-600 transition-colors"
+              >
+                {supporter.name}
+              </a>
+            </h3>
             <p className="text-sm text-calm-blue-600 leading-relaxed">
               {l(
                 lang,
                 supporter.description.en,
                 supporter.description.fr,
                 supporter.description.de,
+                supporter.description.lu,
               )}
             </p>
           </div>
