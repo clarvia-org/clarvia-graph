@@ -1,7 +1,7 @@
 import { type Metadata } from "next";
 import Link from "next/link";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, LANGUAGES, tr } from "@/lib/i18n";
+import { type Lang, LANGUAGES, l, tr } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import Header from "@/components/Header";
 import FooterSection from "../sections/FooterSection";
@@ -151,6 +151,24 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ lan
               lang,
               "AI helps discover official sources, draft structured records, and prepare multilingual guides. We continuously improve our published guidance using automated validation gates, hallucination-prevention checks, staff review, and open-source contributors on GitHub. For the consequence graph, a human reviewer checks the source anchor and approves each assertion under Clarvia's public review policy, and AI-assisted records remain labelled as AI-assisted after approval.",
             )}
+          </p>
+          <p>
+            {l(
+              lang,
+              "Pro bono AI engineering support is provided by",
+              "Le soutien pro bono en ingénierie IA est assuré par",
+              "Pro-bono-Unterstützung im Bereich KI-Engineering wird bereitgestellt von",
+              "Pro-bono-Ënnerstëtzung am Beräich KI-Engineering gëtt bereetgestallt vu",
+            )}{" "}
+            <a
+              href="https://bifin.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-medium text-calm-blue-700 hover:text-calm-blue-900"
+            >
+              Bifin®
+            </a>
+            .
           </p>
         </Block>
 

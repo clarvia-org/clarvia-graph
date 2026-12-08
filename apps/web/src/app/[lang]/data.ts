@@ -222,7 +222,34 @@ export const PRINCIPLES = [
 ];
 
 /* ── Supporters ── */
-export const SUPPORTERS = [
+export interface Supporter {
+  name: string;
+  logo: string;
+  logoWidth?: number;
+  logoHeight?: number;
+  logoClassName?: string;
+  url: string;
+  description: {
+    en: string;
+    fr: string;
+    de: string;
+    lu?: string;
+  };
+  quote?: {
+    en: string;
+    fr: string;
+    de: string;
+    lu?: string;
+  };
+  thanks: {
+    en: string;
+    fr: string;
+    de: string;
+    lu?: string;
+  };
+}
+
+export const SUPPORTERS: Supporter[] = [
   {
     name: "Trauerwee ASBL",
     logo: "/trauerwee-logo.png",
@@ -261,6 +288,26 @@ export const SUPPORTERS = [
       en: "We are grateful for TSC Real Estate's early support for Clarvia's mission to make practical bereavement guidance free and accessible to families.",
       fr: "Nous remercions TSC Real Estate pour son soutien précoce à la mission de Clarvia : rendre l'accompagnement pratique après un décès gratuit et accessible aux familles.",
       de: "Wir danken TSC Real Estate für die frühe Unterstützung von Clarvias Mission, praktische Orientierung im Trauerfall für Familien kostenlos und zugänglich zu machen.",
+    },
+  },
+  {
+    name: "Bifin®",
+    logo: "/bifin-logo.webp",
+    logoWidth: 160,
+    logoHeight: 160,
+    logoClassName: "rounded-md",
+    url: "https://bifin.com/",
+    description: {
+      en: "Supports Clarvia with pro bono AI engineering and automation infrastructure.",
+      fr: "Soutient Clarvia en mettant gracieusement à disposition son ingénierie IA et son infrastructure d'automatisation.",
+      de: "Unterstützt Clarvia pro bono mit KI-Engineering und Automatisierungsinfrastruktur.",
+      lu: "Ënnerstëtzt Clarvia pro bono mat KI-Engineering an Automatiséierungsinfrastruktur.",
+    },
+    thanks: {
+      en: "We are grateful to Bifin® for providing pro bono AI engineering support that helps keep Clarvia's multilingual guidance and services free for families worldwide.",
+      fr: "Nous remercions Bifin® pour son soutien pro bono en ingénierie IA, qui contribue à maintenir gratuits les guides et services multilingues de Clarvia pour les familles du monde entier.",
+      de: "Wir danken Bifin® für die Pro-bono-Unterstützung im Bereich KI-Engineering, die dazu beiträgt, Clarvias mehrsprachige Leitfäden und Angebote für Familien weltweit kostenlos bereitzustellen.",
+      lu: "Mir soen Bifin® Merci fir d'Pro-bono-Ënnerstëtzung am Beräich KI-Engineering, déi hëlleft, d'méisproocheg Guiden a Servicer vu Clarvia fir Famillje weltwäit gratis ze halen.",
     },
   },
 ];

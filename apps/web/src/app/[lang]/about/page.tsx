@@ -300,6 +300,24 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p>
               {l(
                 lang,
+                "Clarvia's AI engineering and automation infrastructure is supported pro bono by",
+                "L'ingénierie IA et l'infrastructure d'automatisation de Clarvia sont soutenues pro bono par",
+                "Clarvias KI-Engineering und Automatisierungsinfrastruktur werden pro bono unterstützt von",
+                "D'KI-Engineering an d'Automatiséierungsinfrastruktur vu Clarvia gi pro bono ënnerstëtzt vu",
+              )}{" "}
+              <a
+                href="https://bifin.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2"
+              >
+                Bifin®
+              </a>
+              .
+            </p>
+            <p>
+              {l(
+                lang,
                 "Donations keep our free services running. We do not show ads. Payments are processed through Stripe, Open Collective, and GitHub Sponsors. We do not currently issue tax certificates. Our 2026 accounts have not yet been filed. Current income and eligible expenses are available on Open Collective.",
                 "Les dons permettent de maintenir nos services gratuits. Nous n’affichons aucune publicité. Les paiements sont traités par Stripe, Open Collective et GitHub Sponsors. Nous ne délivrons actuellement aucun certificat fiscal. Nos comptes pour 2026 n’ont pas encore été déposés. Nos recettes et les dépenses admissibles peuvent être consultées en temps réel sur Open Collective.",
                 "Spenden sichern den Betrieb unserer kostenlosen Angebote. Wir zeigen keine Werbung. Zahlungen werden über Stripe, Open Collective und GitHub Sponsors abgewickelt. Derzeit stellen wir keine Spendenbescheinigungen aus. Unser Jahresabschluss für 2026 wurde noch nicht eingereicht. Laufende Einnahmen und anerkannte Ausgaben können auf Open Collective eingesehen werden.",
