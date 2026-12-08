@@ -357,12 +357,17 @@ details[open] > .disclosure-summary .disclosure-chevron {
 
 @container (width < 600px) {
   .us-state-table,
+  .us-state-table caption,
   .us-state-table thead,
   .us-state-table tbody,
   .us-state-table tr,
   .us-state-table th,
   .us-state-table td {
     display: block;
+  }
+
+  .us-state-table caption {
+    width: 100%;
   }
 
   .us-state-table thead {
@@ -383,6 +388,7 @@ details[open] > .disclosure-summary .disclosure-chevron {
     z-index: 2;
     background: #f1f5f9;
     border-bottom: 1px solid #cbd5e1;
+    white-space: normal;
   }
 
   .us-state-table td:nth-child(2)::before {
