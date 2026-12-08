@@ -22,6 +22,8 @@ export type GuidanceCardItem = {
   countryOfDeath: string;
   countryOfDeathEn?: string;
   countryOfDeathCode: string;
+  subdivisionCode?: string;
+  subdivisionName?: string;
   citizenshipCountry: string;
   citizenshipCountryEn?: string;
   citizenshipCountryCode: string;
@@ -137,7 +139,7 @@ export function matchesGuidanceSearch(
   if (!normalizedQuery) return true;
 
   const haystack = foldSearchText(
-    `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)} ${item.title} ${item.cardSummary}`,
+    `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${item.subdivisionName ?? ""} ${item.subdivisionCode ?? ""} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)} ${item.title} ${item.cardSummary}`,
   );
 
   const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
@@ -151,7 +153,7 @@ export function matchesGuidanceSearch(
 function countryMatchScore(item: GuidanceCardItem, normalizedQuery: string): number {
   if (!normalizedQuery) return 0;
   const countryHaystack = foldSearchText(
-    `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)}`,
+    `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${item.subdivisionName ?? ""} ${item.subdivisionCode ?? ""} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)}`,
   );
   const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
   let score = 0;
@@ -308,7 +310,9 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: Lang }) {
           <span className="text-xs font-semibold uppercase tracking-wide text-calm-blue-500">
             {isCrossBorder
               ? `${item.countryOfDeath} (${item.countryOfDeathCode}) ↔ ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
-              : `${item.countryOfDeath} (${item.countryOfDeathCode})`}
+              : item.subdivisionName && item.subdivisionCode
+                ? `${item.subdivisionName}, ${item.countryOfDeath} (${item.subdivisionCode})`
+                : `${item.countryOfDeath} (${item.countryOfDeathCode})`}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <span
@@ -410,6 +414,24 @@ export default function GuidanceBrowser({
           return a.category === "domestic-bereavement" ? -1 : 1;
         }),
     [filteredItems, lang, normalizedQuery],
+  );
+
+  const nationalItems = useMemo(
+    () => singleCountryItems.filter((i) => !i.subdivisionCode),
+    [singleCountryItems],
+  );
+
+  const stateItems = useMemo(
+    () =>
+      singleCountryItems
+        .filter((i) => Boolean(i.subdivisionCode))
+        .sort((a, b) =>
+          (a.subdivisionName ?? a.title).localeCompare(
+            b.subdivisionName ?? b.title,
+            lang,
+          ),
+        ),
+    [singleCountryItems, lang],
   );
 
   const crossBorderItems = useMemo(
@@ -681,7 +703,7 @@ export default function GuidanceBrowser({
             </span>
           </div>
 
-          {singleCountryItems.length > 0 ? (
+          {nationalItems.length > 0 ? (
             <div>
               <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
                 {l(
@@ -693,7 +715,26 @@ export default function GuidanceBrowser({
                 )}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {singleCountryItems.map((item) => (
+                {nationalItems.map((item) => (
+                  <GuideCard key={item.slug} item={item} lang={lang} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {stateItems.length > 0 ? (
+            <div>
+              <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
+                {l(
+                  lang,
+                  `State Checklists (${stateItems.length})`,
+                  `Guides par État (${stateItems.length})`,
+                  `Checklisten nach Bundesstaat (${stateItems.length})`,
+                  `Checklëschten no Bundesstaat (${stateItems.length})`,
+                )}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {stateItems.map((item) => (
                   <GuideCard key={item.slug} item={item} lang={lang} />
                 ))}
               </div>
@@ -775,19 +816,38 @@ export default function GuidanceBrowser({
             </div>
           ) : (
             <div className="space-y-8">
-              {singleCountryItems.length > 0 ? (
+              {nationalItems.length > 0 ? (
                 <div>
                   <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
                     {l(
                       lang,
-                      `National Checklists (${singleCountryItems.length})`,
-                      `Guides nationaux (${singleCountryItems.length})`,
-                      `Nationale Checklisten (${singleCountryItems.length})`,
-                      `National Checklëschten (${singleCountryItems.length})`,
+                      `National Checklists (${nationalItems.length})`,
+                      `Guides nationaux (${nationalItems.length})`,
+                      `Nationale Checklisten (${nationalItems.length})`,
+                      `National Checklëschten (${nationalItems.length})`,
                     )}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {singleCountryItems.map((item) => (
+                    {nationalItems.map((item) => (
+                      <GuideCard key={item.slug} item={item} lang={lang} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {stateItems.length > 0 ? (
+                <div>
+                  <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
+                    {l(
+                      lang,
+                      `State Checklists (${stateItems.length})`,
+                      `Guides par État (${stateItems.length})`,
+                      `Checklisten nach Bundesstaat (${stateItems.length})`,
+                      `Checklëschten no Bundesstaat (${stateItems.length})`,
+                    )}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    {stateItems.map((item) => (
                       <GuideCard key={item.slug} item={item} lang={lang} />
                     ))}
                   </div>
@@ -847,7 +907,10 @@ export default function GuidanceBrowser({
           </div>
 
           {MACRO_REGION_ORDER.map((region, idx) => {
-            const regionSingle = singleCountryItems.filter(
+            const regionSingle = nationalItems.filter(
+              (i) => i.macroRegion === region,
+            );
+            const regionState = stateItems.filter(
               (i) => i.macroRegion === region,
             );
             const regionCorridors = crossBorderItems.filter(
@@ -857,7 +920,7 @@ export default function GuidanceBrowser({
               regionSingle.map((i) => i.countryOfDeathCode),
             ).size;
             const totalRegionGuides =
-              regionSingle.length + regionCorridors.length;
+              regionSingle.length + regionState.length + regionCorridors.length;
 
             return (
               <details
@@ -906,6 +969,25 @@ export default function GuidanceBrowser({
                       ))}
                     </div>
                   </div>
+
+                  {regionState.length > 0 ? (
+                    <div>
+                      <h4 className="text-base font-semibold text-calm-blue-800 mb-3">
+                        {l(
+                          lang,
+                          `U.S. State Checklists (${regionState.length})`,
+                          `Guides par État américain (${regionState.length})`,
+                          `US-Bundesstaaten (${regionState.length})`,
+                          `US-Bundesstaaten (${regionState.length})`,
+                        )}
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {regionState.map((item) => (
+                          <GuideCard key={item.slug} item={item} lang={lang} />
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
 
                   {regionCorridors.length > 0 ? (
                     <div>

@@ -17,15 +17,20 @@ import {
   formatGuideSeoTitle,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
+  getSubdivisionSpokesForHub,
+  isSubdivisionGuide,
   publishedCorridorGuideStaticParams,
   shortGuideCardTitle,
 } from "@/content/corridor-guides";
+import { getUsStateReferences } from "@/content/us-states-reference";
 import GuideOutboundTracker from "@/components/GuideOutboundTracker";
 import { isDemandPollPilotPage } from "@/lib/demand-poll";
 import GuideCtaClient from "./GuideCtaClient";
 import GuideDemandPoll from "./GuideDemandPoll";
 import GuideShareLinkBox from "./GuideShareLinkBox";
+import UsStateLookup from "./UsStateLookup";
 
 const BASE_URL = "https://clarvia.org";
 
@@ -100,13 +105,44 @@ export default async function CorridorGuidePage({
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const canonicalUrl = `${BASE_URL}${corridorGuidePath(guide.slug, lang)}`;
+  const isCrossBorder =
+    guide.countryOfDeathCode !== guide.citizenshipCountryCode;
+  const isSubdivision = isSubdivisionGuide(guide);
+  const isUsHub =
+    guide.slug === "us-bereavement-checklist" ||
+    guide.slug === "terminal-illness-admin-us";
+  const parentNationalHub = isSubdivision
+    ? getParentCountryHubForSubdivision(guide, lang)
+    : null;
+  const usStates = isUsHub ? getUsStateReferences() : [];
+  const usStateSpokes =
+    guide.slug === "us-bereavement-checklist"
+      ? getSubdivisionSpokesForHub(guide.slug, lang)
+      : [];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
+  const breadcrumbItems =
+    isSubdivision && parentNationalHub
+      ? [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: ui.breadcrumbGuidance,
+            item: `${BASE_URL}/${siteLang}/guidance`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: guide.countryOfDeath,
+            item: `${BASE_URL}${corridorGuidePath(parentNationalHub.guide.slug, parentNationalHub.targetLang)}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: guide.subdivisionName ?? guide.title,
+            item: canonicalUrl,
+          },
+        ]
+      : [
           {
             "@type": "ListItem",
             position: 1,
@@ -119,7 +155,14 @@ export default async function CorridorGuidePage({
             name: guide.title,
             item: canonicalUrl,
           },
-        ],
+        ];
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbItems,
       },
       {
         "@type": "Article",
@@ -170,12 +213,14 @@ export default async function CorridorGuidePage({
     ],
   };
 
-  const isCrossBorder =
-    guide.countryOfDeathCode !== guide.citizenshipCountryCode;
-
-  const crossBorderSpokes = !isCrossBorder
-    ? getCrossBorderSpokesForCountry(guide.countryOfDeathCode, guide.category, lang)
-    : [];
+  const crossBorderSpokes =
+    !isCrossBorder && !isSubdivision
+      ? getCrossBorderSpokesForCountry(
+          guide.countryOfDeathCode,
+          guide.category,
+          lang,
+        )
+      : [];
   const parentCountryHubs = isCrossBorder
     ? getParentSingleCountryHubsForCorridor(guide, lang)
     : [];
@@ -204,13 +249,33 @@ export default async function CorridorGuidePage({
             {ui.breadcrumbGuidance}
           </Link>
           <span aria-hidden="true"> / </span>
-          <span>{guide.region}</span>
-          <span aria-hidden="true"> / </span>
-          <span className="text-calm-blue-700 font-medium">
-            {isCrossBorder
-              ? `${guide.countryOfDeath} & ${guide.citizenshipCountry}`
-              : guide.countryOfDeath}
-          </span>
+          {isSubdivision && parentNationalHub ? (
+            <>
+              <Link
+                href={corridorGuidePath(
+                  parentNationalHub.guide.slug,
+                  parentNationalHub.targetLang,
+                )}
+                className="underline hover:text-calm-blue-800"
+              >
+                {guide.countryOfDeath}
+              </Link>
+              <span aria-hidden="true"> / </span>
+              <span className="text-calm-blue-700 font-medium">
+                {guide.subdivisionName}
+              </span>
+            </>
+          ) : (
+            <>
+              <span>{guide.region}</span>
+              <span aria-hidden="true"> / </span>
+              <span className="text-calm-blue-700 font-medium">
+                {isCrossBorder
+                  ? `${guide.countryOfDeath} & ${guide.citizenshipCountry}`
+                  : guide.countryOfDeath}
+              </span>
+            </>
+          )}
         </nav>
 
         <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -222,10 +287,15 @@ export default async function CorridorGuidePage({
                   guide.citizenshipCountry,
                   guide.citizenshipCountryCode,
                 )
-              : ui.jurisdictionBadge(
-                  guide.countryOfDeath,
-                  guide.countryOfDeathCode,
-                )}
+              : isSubdivision && guide.subdivisionName && guide.subdivisionCode
+                ? ui.jurisdictionBadge(
+                    `${guide.subdivisionName}, ${guide.countryOfDeath}`,
+                    guide.subdivisionCode,
+                  )
+                : ui.jurisdictionBadge(
+                    guide.countryOfDeath,
+                    guide.countryOfDeathCode,
+                  )}
           </span>
           <time
             dateTime={guide.lastReviewed}
@@ -283,6 +353,27 @@ export default async function CorridorGuidePage({
           </div>
         </div>
 
+        {isSubdivision && parentNationalHub ? (
+          <div className="mb-6 rounded-xl border border-calm-blue-200 bg-calm-blue-50/75 p-4 text-sm text-calm-blue-800 leading-relaxed">
+            <p className="font-semibold mb-1">
+              Federal U.S. Baseline &amp; National Benefits
+            </p>
+            <p className="text-calm-blue-700">
+              Social Security, Veterans Affairs burial benefits, IRS Form 1040/1041 filings, and the FTC Funeral Rule apply uniformly nationwide. See the{" "}
+              <Link
+                href={corridorGuidePath(
+                  parentNationalHub.guide.slug,
+                  parentNationalHub.targetLang,
+                )}
+                className="font-semibold underline text-calm-blue-800 hover:text-calm-blue-900"
+              >
+                United States Federal Bereavement Hub
+              </Link>{" "}
+              for national steps and our 50-state comparison table.
+            </p>
+          </div>
+        ) : null}
+
         {guide.introHtml ? (
           <div
             className="text-base text-calm-blue-700 leading-relaxed mb-8 space-y-3"
@@ -336,6 +427,14 @@ export default async function CorridorGuidePage({
             >
               {ui.sourcesHeading} ({guide.sources.length})
             </a>
+            {isUsHub ? (
+              <a
+                href="#us-state-lookup"
+                className="inline-flex items-center rounded-lg border border-calm-blue-200 bg-calm-blue-50/70 hover:bg-calm-blue-100/70 px-2.5 py-1.5 text-xs font-semibold text-calm-blue-800 transition-colors"
+              >
+                U.S. State Lookup (50 States + DC)
+              </a>
+            ) : null}
           </nav>
 
           <ol className="space-y-6">
@@ -365,12 +464,30 @@ export default async function CorridorGuidePage({
           </ol>
         </section>
 
+        {isUsHub ? (
+          <UsStateLookup
+            mode={
+              guide.slug === "terminal-illness-admin-us"
+                ? "terminal"
+                : "bereavement"
+            }
+            states={usStates}
+            stateGuides={usStateSpokes.map(({ guide: spoke }) => ({
+              slug: spoke.slug,
+              subdivisionName: spoke.subdivisionName ?? spoke.countryOfDeath,
+              subdivisionCode: spoke.subdivisionCode ?? spoke.countryOfDeathCode,
+              title: spoke.title,
+              cardSummary: spoke.cardSummary,
+            }))}
+          />
+        ) : null}
+
         {isDemandPollPilotPage(lang, guide.slug) ? (
           <GuideDemandPoll slug={guide.slug} lang={lang} />
         ) : null}
 
-        {/* Structural SEO Hub Section: 'If the Deceased or an Heir Lives Abroad' (on all Single-Country Hub Pages) */}
-        {!isCrossBorder ? (
+        {/* Structural SEO Hub Section: 'If the Deceased or an Heir Lives Abroad' */}
+        {!isCrossBorder && !isSubdivision ? (
           <section
             id="if-deceased-or-heir-lives-abroad"
             aria-labelledby="abroad-hub-heading"
@@ -425,6 +542,37 @@ export default async function CorridorGuidePage({
               <a
                 href="#ask-bridge"
                 className="text-xs font-semibold text-calm-blue-800 underline hover:text-calm-blue-900"
+              >
+                {ui.abroadHubCtaButton}
+              </a>
+            </div>
+          </section>
+        ) : isSubdivision && parentNationalHub ? (
+          <section
+            id="if-deceased-or-heir-lives-abroad"
+            aria-labelledby="abroad-hub-heading"
+            className="mb-10 rounded-2xl border border-calm-blue-200 bg-white/85 p-5 shadow-sm"
+          >
+            <h2
+              id="abroad-hub-heading"
+              className="text-lg sm:text-xl font-semibold text-calm-blue-800 mb-2"
+              style={headlineStyle}
+            >
+              {ui.abroadHubHeading}
+            </h2>
+            <p className="text-sm text-calm-blue-700 leading-relaxed mb-3">
+              When the deceased held foreign citizenship, died outside the United States, or left heirs or assets abroad, consular death reporting, Hague Apostilles, and bilateral estate rules apply alongside {guide.subdivisionName} law.
+            </p>
+            <div className="flex flex-wrap gap-4 text-xs font-semibold">
+              <Link
+                href={`${corridorGuidePath(parentNationalHub.guide.slug, parentNationalHub.targetLang)}#if-deceased-or-heir-lives-abroad`}
+                className="text-calm-blue-800 underline hover:text-calm-blue-900"
+              >
+                Browse U.S. cross-border bereavement checklists →
+              </Link>
+              <a
+                href="#ask-bridge"
+                className="text-calm-blue-800 underline hover:text-calm-blue-900"
               >
                 {ui.abroadHubCtaButton}
               </a>

@@ -81,6 +81,29 @@ export default function GuideCtaClient({
     }
   }, [slug, prefillQuestion]);
 
+  useEffect(() => {
+    function handlePrefillEvent(event: Event) {
+      const custom = event as CustomEvent<{ question?: unknown }>;
+      const question =
+        typeof custom.detail?.question === "string"
+          ? custom.detail.question.trim()
+          : "";
+      if (!question) return;
+      fillRef.current?.fillQuestion(`${question} `);
+      if (typeof document !== "undefined") {
+        const el = document.getElementById("ask-question");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus();
+        }
+      }
+    }
+    window.addEventListener("clarvia:prefill-ask", handlePrefillEvent);
+    return () => {
+      window.removeEventListener("clarvia:prefill-ask", handlePrefillEvent);
+    };
+  }, []);
+
   function selectFocusItem(itemText: string) {
     applyFocusItemSelection({
       prefillQuestion,

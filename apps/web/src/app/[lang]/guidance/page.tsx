@@ -259,6 +259,7 @@ export default async function GuidanceHubPage({
     const macroRegion = classifyMacroRegion(enGuide.countryOfDeathCode);
 
     if (
+      !enGuide.subdivisionCode &&
       enGuide.countryOfDeathCode === enGuide.citizenshipCountryCode &&
       !countryMap.has(enGuide.countryOfDeathCode)
     ) {
@@ -290,6 +291,12 @@ export default async function GuidanceHubPage({
         ? { countryOfDeathEn: enGuide.countryOfDeath }
         : {}),
       countryOfDeathCode: enGuide.countryOfDeathCode,
+      ...(enGuide.subdivisionCode
+        ? { subdivisionCode: enGuide.subdivisionCode }
+        : {}),
+      ...(enGuide.subdivisionName
+        ? { subdivisionName: enGuide.subdivisionName }
+        : {}),
       citizenshipCountry: citLabel,
       ...(citLabel !== enGuide.citizenshipCountry
         ? { citizenshipCountryEn: enGuide.citizenshipCountry }

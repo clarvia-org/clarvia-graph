@@ -17,11 +17,16 @@ import {
   getAnyCorridorGuideBySlug,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
+  getSubdivisionSpokesForHub,
+  isNationalHubGuide,
+  isSubdivisionGuide,
   publishedCorridorGuides,
   publishedCorridorGuideStaticParams,
   shortGuideCardTitle,
 } from "@/content/corridor-guides";
+import { getUsStateReferences } from "@/content/us-states-reference";
 import { MAX_QUESTION_CHARS } from "@/app/api/ask/route";
 import { buildGuideFocusPrompt } from "@/app/[lang]/guide/[slug]/GuideCtaClient";
 import { MIN_QUESTION_CHARS, PLACE_HINT_RE } from "@/lib/ask-entry";
@@ -65,12 +70,12 @@ function computeJaccardSimilarity(a: Set<string>, b: Set<string>): number {
   return union === 0 ? 0 : intersection / union;
 }
 
-describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke architecture)", () => {
-  it("compiles all 1,000 guide pages in the dataset (592 EN + 408 non-EN across the 14 /ask locales) with 5 steps, deep live sources, contacts, and clean HTML", () => {
-    expect(allCorridorGuides().length).toBe(592);
+describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke architecture)", () => {
+  it("compiles all 1,005 guide pages in the dataset (597 EN + 408 non-EN across the 14 /ask locales) with 5 steps, deep live sources, contacts, and clean HTML", () => {
+    expect(allCorridorGuides().length).toBe(597);
 
     const allParams = allCorridorGuideStaticParams();
-    expect(allParams.length).toBe(1000);
+    expect(allParams.length).toBe(1005);
 
     for (const { lang, slug } of allParams) {
       const guide = getAnyCorridorGuideBySlug(slug, lang);
@@ -380,10 +385,10 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
     }
   });
 
-  it("publishes all 592 guides (1,000 localized pages: 592 EN + 408 non-EN, max 3 locales per guide) in sitemap.xml with exact hreflang alternates", () => {
+  it("publishes all 597 guides (1,005 localized pages: 597 EN + 408 non-EN, max 3 locales per guide) in sitemap.xml with exact hreflang alternates", () => {
     const published = publishedCorridorGuides("en");
-    expect(published.length).toBe(592);
-    expect(publishedCorridorGuideStaticParams().length).toBe(1000);
+    expect(published.length).toBe(597);
+    expect(publishedCorridorGuideStaticParams().length).toBe(1005);
 
     const entries = sitemap();
     const byUrl = new Map(entries.map((e) => [e.url, e]));
@@ -472,15 +477,28 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
     }
 
     const guides = publishedCorridorGuides("en");
-    const singleCountryHubs = guides.filter(
-      (g) => g.countryOfDeathCode === g.citizenshipCountryCode,
-    );
+    const singleCountryHubs = guides.filter((g) => isNationalHubGuide(g));
+    const subdivisionSpokes = guides.filter((g) => isSubdivisionGuide(g));
     const crossBorderCorridors = guides.filter(
       (g) => g.countryOfDeathCode !== g.citizenshipCountryCode,
     );
 
     expect(singleCountryHubs.length).toBe(392);
+    expect(subdivisionSpokes.length).toBe(5);
     expect(crossBorderCorridors.length).toBe(200);
+
+    const usStateSpokes = getSubdivisionSpokesForHub("us-bereavement-checklist", "en");
+    expect(usStateSpokes.map((s) => s.guide.subdivisionCode)).toEqual([
+      "US-CA",
+      "US-FL",
+      "US-NY",
+      "US-PA",
+      "US-TX",
+    ]);
+    for (const spoke of subdivisionSpokes) {
+      const parent = getParentCountryHubForSubdivision(spoke, "en");
+      expect(parent?.guide.slug).toBe("us-bereavement-checklist");
+    }
 
     const distinctHubCountryCodes = new Set(
       singleCountryHubs.map((g) => g.countryOfDeathCode),
@@ -530,6 +548,8 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       countryOfDeath: g.countryOfDeath,
       countryOfDeathEn: g.countryOfDeath,
       countryOfDeathCode: g.countryOfDeathCode,
+      ...(g.subdivisionCode ? { subdivisionCode: g.subdivisionCode } : {}),
+      ...(g.subdivisionName ? { subdivisionName: g.subdivisionName } : {}),
       citizenshipCountry: g.citizenshipCountry,
       citizenshipCountryEn: g.citizenshipCountry,
       citizenshipCountryCode: g.citizenshipCountryCode,
@@ -541,10 +561,16 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       cards.filter((item) => matchesGuidanceSearch(item, q));
 
     expect(search("cote d'ivoire").length).toBeGreaterThanOrEqual(2);
-    expect(search("etats-unis").length).toBe(44);
+    expect(search("etats-unis").length).toBe(49);
     expect(search("suede").length).toBeGreaterThanOrEqual(2);
     expect(search("letzebuerg").length).toBeGreaterThanOrEqual(3);
-    expect(search("USA").length).toBe(44);
+    expect(search("USA").length).toBe(49);
+    expect(search("California").length).toBeGreaterThanOrEqual(1);
+    expect(search("Texas").length).toBeGreaterThanOrEqual(1);
+    expect(search("Florida").length).toBeGreaterThanOrEqual(1);
+    expect(search("New York").length).toBeGreaterThanOrEqual(1);
+    expect(search("Pennsylvania").length).toBeGreaterThanOrEqual(1);
+    expect(search("US-CA").length).toBe(1);
     expect(search("UK").length).toBe(51);
     expect(search("UK Spain").length).toBeGreaterThanOrEqual(2);
     expect(search("UAE").length).toBe(8);
@@ -961,8 +987,19 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
 
   it("optimizes SERP titles, meta descriptions, self-referencing hreflang, and 196/196 same-country sibling cross-links", () => {
     const guides = publishedCorridorGuides("en");
-    const domestic = guides.filter((g) => g.category === "domestic-bereavement");
-    const terminal = guides.filter((g) => g.category === "terminal-illness-admin");
+    const domestic = guides.filter(
+      (g) => !isSubdivisionGuide(g) && g.category === "domestic-bereavement",
+    );
+    const terminal = guides.filter(
+      (g) => !isSubdivisionGuide(g) && g.category === "terminal-illness-admin",
+    );
+
+    const usHub = getCorridorGuideBySlug("us-bereavement-checklist", "en")!;
+    expect(usHub.title).toContain("in the United States");
+    const geBereavement = getCorridorGuideBySlug("georgia-bereavement-checklist", "en")!;
+    const geTerminal = getCorridorGuideBySlug("terminal-illness-admin-georgia", "en")!;
+    expect(formatGuideSeoTitle(geBereavement, "en")).toContain("Georgia (Country)");
+    expect(formatGuideSeoTitle(geTerminal, "en")).toContain("Georgia (Country)");
 
     for (const d of domestic) {
       const sibling = terminal.find(
@@ -1020,11 +1057,40 @@ describe("corridor-guides (full 592-guide global dataset + SEO Hub-and-Spoke arc
       .filter((f) => f.endsWith(".json") && f !== "index.json")
       .sort();
 
-    expect(index).toHaveLength(592);
-    expect(diskFiles).toHaveLength(592);
+    expect(index).toHaveLength(597);
+    expect(diskFiles).toHaveLength(597);
     const expectedFiles = index.map((e) => `${e.slug}.json`).sort();
     expect(diskFiles).toEqual(expectedFiles);
     expect(getCorridorGuideBySlug("../package", "en")).toBeUndefined();
+  });
+
+  it("keeps us-states-reference.json valid across all 50 states and DC with verified HTTPS portals and zero em-dashes", () => {
+    const states = getUsStateReferences();
+    expect(states).toHaveLength(51);
+    const codes = new Set(states.map((s) => s.code));
+    expect(codes.size).toBe(51);
+    expect(codes.has("DC")).toBe(true);
+
+    const linkedSlugs = states
+      .map((s) => s.guideSlug)
+      .filter((s): s is string => Boolean(s));
+    expect(linkedSlugs.sort()).toEqual([
+      "california-bereavement-checklist",
+      "florida-bereavement-checklist",
+      "new-york-bereavement-checklist",
+      "pennsylvania-bereavement-checklist",
+      "texas-bereavement-checklist",
+    ]);
+
+    for (const st of states) {
+      expect(st.vitalRecordsUrl.startsWith("https://"), st.code).toBe(true);
+      expect(JSON.stringify(st), st.code).not.toContain("\u2014");
+      expect(st.probateCourtName.length, st.code).toBeGreaterThan(4);
+      expect(st.smallEstateSummary.length, st.code).toBeGreaterThan(8);
+      if (st.guideSlug) {
+        expect(getCorridorGuideBySlug(st.guideSlug, "en")).toBeDefined();
+      }
+    }
   });
 
   it("enforces cross-guide 5-gram boilerplate uniqueness across all 1,000 localized pages", () => {

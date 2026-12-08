@@ -838,7 +838,8 @@ export function getPostDeathCivilRegistrationStudy(): PostDeathCivilRegistration
   const domesticBereavementGuides = publishedCorridorGuides("en").filter(
     (g) =>
       g.category === "domestic-bereavement" &&
-      g.countryOfDeathCode === g.citizenshipCountryCode,
+      g.countryOfDeathCode === g.citizenshipCountryCode &&
+      !g.subdivisionCode,
   );
 
   const rows = domesticBereavementGuides

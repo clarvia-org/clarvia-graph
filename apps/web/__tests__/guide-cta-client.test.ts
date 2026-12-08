@@ -22,6 +22,11 @@ import GuideCtaClient, {
   formatInitialGuidePrefill,
 } from "@/app/[lang]/guide/[slug]/GuideCtaClient";
 import GuideDemandPoll from "@/app/[lang]/guide/[slug]/GuideDemandPoll";
+import UsStateLookup, {
+  buildStateAskPrefill,
+} from "@/app/[lang]/guide/[slug]/UsStateLookup";
+import { getSubdivisionSpokesForHub } from "@/content/corridor-guides";
+import { getUsStateReferences } from "@/content/us-states-reference";
 import {
   DEMAND_POLL_OFFER_VERSION,
   formatDemandPollContactMessage,
@@ -196,5 +201,62 @@ describe("GuideDemandPoll", () => {
     expect(multiMsg).toContain("- Contacting government agencies to clarify requirements");
     expect(multiMsg).toContain("- Pre-filling required forms for me to review & send");
     expect(multiMsg.match(/Contacting government agencies/g)).toHaveLength(1);
+  });
+});
+
+describe("UsStateLookup", () => {
+  it("renders all 5 state spoke links, 51 selector options, semantic comparison table without heading inside summary, and valid prefill strings", () => {
+    const states = getUsStateReferences();
+    const spokes = getSubdivisionSpokesForHub("us-bereavement-checklist", "en");
+
+    const html = renderToStaticMarkup(
+      createElement(UsStateLookup, {
+        mode: "bereavement",
+        states,
+        stateGuides: spokes.map(({ guide }) => ({
+          slug: guide.slug,
+          subdivisionName: guide.subdivisionName ?? guide.countryOfDeath,
+          subdivisionCode: guide.subdivisionCode ?? guide.countryOfDeathCode,
+          title: guide.title,
+          cardSummary: guide.cardSummary,
+        })),
+      }),
+    );
+
+    expect(html).toContain('id="us-state-lookup"');
+    expect(html).toContain("<label");
+    expect(html).toContain("<select");
+    expect(html).toContain('role="region"');
+    expect(html).toContain("<caption");
+    expect(html).toContain('scope="col"');
+    expect(html).toContain('scope="row"');
+    const summaryBlocks = html.match(/<summary[^>]*>[\s\S]*?<\/summary>/gi) ?? [];
+    expect(summaryBlocks.length).toBeGreaterThan(0);
+    for (const block of summaryBlocks) {
+      expect(block).not.toMatch(/<h[1-6]/i);
+    }
+    expect(html).not.toMatch(/[—–]/);
+
+    for (const slug of [
+      "california-bereavement-checklist",
+      "texas-bereavement-checklist",
+      "florida-bereavement-checklist",
+      "new-york-bereavement-checklist",
+      "pennsylvania-bereavement-checklist",
+    ]) {
+      expect(html).toContain(`/en/guide/${slug}`);
+    }
+
+    const optionMatches = html.match(/<option\b/g) ?? [];
+    expect(optionMatches).toHaveLength(51);
+
+    const ny = states.find((s) => s.code === "NY")!;
+    const bereavementPrefill = buildStateAskPrefill(ny, "bereavement");
+    expect(PLACE_HINT_RE.test(bereavementPrefill)).toBe(true);
+    expect(bereavementPrefill).toContain("New York, United States");
+
+    const terminalPrefill = buildStateAskPrefill(ny, "terminal");
+    expect(PLACE_HINT_RE.test(terminalPrefill)).toBe(true);
+    expect(terminalPrefill).not.toMatch(/\b(deceased|bereavement|died|loss)\b/i);
   });
 });

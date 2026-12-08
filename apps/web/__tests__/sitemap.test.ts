@@ -15,7 +15,7 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1088);
+    expect(entries).toHaveLength(1093);
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
     expect(urls).toContain("https://clarvia.org/en/legal");
     expect(urls).toContain("https://clarvia.org/fr/legal");
@@ -48,6 +48,15 @@ describe("sitemap", () => {
     expect(urls).toContain(
       "https://clarvia.org/fr/guide/luxembourg-bereavement-checklist",
     );
+    for (const stateSlug of [
+      "california-bereavement-checklist",
+      "texas-bereavement-checklist",
+      "florida-bereavement-checklist",
+      "new-york-bereavement-checklist",
+      "pennsylvania-bereavement-checklist",
+    ]) {
+      expect(urls).toContain(`https://clarvia.org/en/guide/${stateSlug}`);
+    }
     expect(urls).not.toContain(
       "https://clarvia.org/en/guidance/lu/registering-a-death",
     );
