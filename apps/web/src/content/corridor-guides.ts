@@ -72,6 +72,7 @@ export type CorridorGuide = {
   parentSlug?: string;
   cardSummary: string;
   lastReviewed: string;
+  sourcesVerifiedAt?: string;
   introHtml: string;
   steps: CorridorGuideStep[];
   closingQuestion: string;
@@ -102,8 +103,15 @@ export type CorridorGuideIndexEntry = Pick<
   | "subdivisionName"
   | "parentSlug"
   | "lastReviewed"
+  | "sourcesVerifiedAt"
   | "relatedSlugs"
 >;
+
+export function getGuideSourcesVerifiedDate(
+  guide: Pick<CorridorGuide, "lastReviewed" | "sourcesVerifiedAt">,
+): string {
+  return guide.sourcesVerifiedAt ?? guide.lastReviewed;
+}
 
 export function isSubdivisionGuide(
   entry: Pick<CorridorGuide, "subdivisionCode">,

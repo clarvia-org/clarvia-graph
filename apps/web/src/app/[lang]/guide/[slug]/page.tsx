@@ -17,6 +17,7 @@ import {
   formatGuideSeoTitle,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getGuideSourcesVerifiedDate,
   getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
   getSubdivisionSpokesForHub,
@@ -105,6 +106,7 @@ export default async function CorridorGuidePage({
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const canonicalUrl = `${BASE_URL}${corridorGuidePath(guide.slug, lang)}`;
+  const sourcesVerifiedDate = getGuideSourcesVerifiedDate(guide);
   const isCrossBorder =
     guide.countryOfDeathCode !== guide.citizenshipCountryCode;
   const isSubdivision = isSubdivisionGuide(guide);
@@ -171,7 +173,7 @@ export default async function CorridorGuidePage({
         description: seoDescription,
         url: canonicalUrl,
         inLanguage: bcp47Lang,
-        datePublished: guide.lastReviewed,
+        datePublished: sourcesVerifiedDate,
         dateModified: guide.lastReviewed,
         author: {
           "@id": "https://clarvia.org/#organization",
@@ -298,10 +300,10 @@ export default async function CorridorGuidePage({
                   )}
           </span>
           <time
-            dateTime={guide.lastReviewed}
+            dateTime={sourcesVerifiedDate}
             className="inline-flex items-center rounded-full bg-white/80 border border-calm-blue-200 px-3 py-1 text-xs font-medium text-calm-blue-600"
           >
-            {ui.sourcesVerifiedBadge(guide.sources.length, guide.lastReviewed)}
+            {ui.sourcesVerifiedBadge(guide.sources.length, sourcesVerifiedDate)}
           </time>
 
           {alternateLocales.map((altCode) => {

@@ -31,13 +31,13 @@ function stripHtml(html: string): string {
 }
 
 describe("Global Post-Death Civil Registration & Estate Administration Atlas (196 Countries)", () => {
-  it("covers all 196 sovereign domestic-bereavement guides with 1,432 citations and 811 contacts", () => {
+  it("covers all 196 sovereign domestic-bereavement guides with 1,434 citations and 813 contacts", () => {
     const study = getPostDeathCivilRegistrationStudy();
 
     expect(study.totalCountries).toBe(196);
     expect(study.macroRegionCount).toBe(5);
-    expect(study.totalVerifiedCitationsIn196Guides).toBe(1432);
-    expect(study.totalVerifiedContactsIn196Guides).toBe(811);
+    expect(study.totalVerifiedCitationsIn196Guides).toBe(1434);
+    expect(study.totalVerifiedContactsIn196Guides).toBe(813);
     expect(study.rows).toHaveLength(196);
 
     const seenCodes = new Set<string>();
@@ -290,7 +290,7 @@ describe("Global Post-Death Civil Registration & Estate Administration Atlas (19
       rows: unknown[];
     };
     expect(parsedJson.summary.totalCountries).toBe(196);
-    expect(parsedJson.summary.totalVerifiedCitationsIn196Guides).toBe(1432);
+    expect(parsedJson.summary.totalVerifiedCitationsIn196Guides).toBe(1434);
     expect(parsedJson.rows).toHaveLength(196);
 
     for (const relPath of [

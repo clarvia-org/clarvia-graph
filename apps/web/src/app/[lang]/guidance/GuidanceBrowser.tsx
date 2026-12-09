@@ -88,6 +88,196 @@ export const COUNTRY_SEARCH_ALIASES: Record<string, string> = {
   ZA: "south africa rsa afrique du sud sudafrika",
 };
 
+const BEREAVEMENT_TOPIC_PHRASES: readonly string[] = [
+  "after a death",
+  "after death",
+  "death certificate",
+  "death registration",
+  "funeral director",
+  "next of kin",
+  "survivor pension",
+  "acte de deces",
+  "certificat de deces",
+  "certificado de defuncion",
+  "certificato di morte",
+  "certidao de obito",
+  "akt zgonu",
+  "olum belgesi",
+  "veraset vergisi",
+];
+
+const BEREAVEMENT_TOPIC_TOKENS: readonly string[] = [
+  "bereavement",
+  "death",
+  "funeral",
+  "burial",
+  "cremation",
+  "probate",
+  "estate",
+  "inheritance",
+  "succession",
+  "widow",
+  "widower",
+  "coroner",
+  "sterbeurkunde",
+  "bestattung",
+  "nachlass",
+  "erbschaft",
+  "todesfall",
+  "hinterbliebenenrente",
+  "deces",
+  "obseques",
+  "enterrement",
+  "heritage",
+  "notaire",
+  "doud",
+  "doudesfall",
+  "ierfschaft",
+  "herencia",
+  "defuncion",
+  "testamento",
+  "successione",
+  "overlijdensakte",
+  "erfenis",
+  "spadek",
+  "heranca",
+  "veraset",
+  "cenaze",
+];
+
+const CROSS_BORDER_BEREAVEMENT_PHRASES: readonly string[] = [
+  ...BEREAVEMENT_TOPIC_PHRASES,
+  "cross border",
+  "cross-border",
+  "formul c",
+  "cenaze nakli",
+];
+
+const CROSS_BORDER_BEREAVEMENT_TOKENS: readonly string[] = [
+  ...BEREAVEMENT_TOPIC_TOKENS,
+  "international",
+  "abroad",
+  "overseas",
+  "repatriation",
+  "consular",
+  "embassy",
+  "apostille",
+  "leichenpass",
+  "rapatriement",
+  "consulat",
+  "ambassade",
+  "ausland",
+  "uberfuhrung",
+  "uberfuehrung",
+  "repatriacion",
+  "konsolosluk",
+];
+
+const TERMINAL_TOPIC_PHRASES: readonly string[] = [
+  "end of life",
+  "end-of-life",
+  "serious illness",
+  "terminal illness",
+  "advance directive",
+  "advance care",
+  "living will",
+  "power of attorney",
+  "healthcare proxy",
+  "estate planning",
+  "directives anticipees",
+  "personne de confiance",
+  "mandat de protection future",
+  "soins palliatifs",
+  "fin de vie",
+  "testamento vital",
+  "instrucciones previas",
+  "poder notarial",
+  "disposizioni anticipate",
+];
+
+const TERMINAL_TOPIC_TOKENS: readonly string[] = [
+  "terminal",
+  "palliative",
+  "hospice",
+  "incapacity",
+  "guardianship",
+  "testament",
+  "patientenverfugung",
+  "patientenverfuegung",
+  "vorsorgevollmacht",
+  "betreuungsverfugung",
+  "betreuungsverfuegung",
+  "palliativ",
+  "vorsorge",
+  "levenstestament",
+  "volmacht",
+  "wilsverklaring",
+  "virsuerg",
+];
+
+const CROSS_BORDER_TERMINAL_PHRASES: readonly string[] = [
+  ...TERMINAL_TOPIC_PHRASES,
+  "cross border",
+  "cross-border",
+];
+
+const CROSS_BORDER_TERMINAL_TOKENS: readonly string[] = [
+  ...TERMINAL_TOPIC_TOKENS,
+  "international",
+  "abroad",
+  "overseas",
+  "expat",
+  "consular",
+  "embassy",
+  "ausland",
+  "etranger",
+];
+
+export const TOPIC_SEARCH_ALIASES: Record<
+  GuidanceCardItem["category"],
+  { phrases: readonly string[]; tokens: readonly string[] }
+> = {
+  "domestic-bereavement": {
+    phrases: BEREAVEMENT_TOPIC_PHRASES,
+    tokens: BEREAVEMENT_TOPIC_TOKENS,
+  },
+  "cross-border-bereavement": {
+    phrases: CROSS_BORDER_BEREAVEMENT_PHRASES,
+    tokens: CROSS_BORDER_BEREAVEMENT_TOKENS,
+  },
+  "terminal-illness-admin": {
+    phrases: TERMINAL_TOPIC_PHRASES,
+    tokens: TERMINAL_TOPIC_TOKENS,
+  },
+  "cross-border-terminal-illness": {
+    phrases: CROSS_BORDER_TERMINAL_PHRASES,
+    tokens: CROSS_BORDER_TERMINAL_TOKENS,
+  },
+};
+
+const COMPILED_TOPIC_ALIASES: Record<
+  GuidanceCardItem["category"],
+  { phraseRes: readonly RegExp[]; tokenHaystack: string }
+> = {
+  "domestic-bereavement": compileTopicAliases(TOPIC_SEARCH_ALIASES["domestic-bereavement"]),
+  "cross-border-bereavement": compileTopicAliases(TOPIC_SEARCH_ALIASES["cross-border-bereavement"]),
+  "terminal-illness-admin": compileTopicAliases(TOPIC_SEARCH_ALIASES["terminal-illness-admin"]),
+  "cross-border-terminal-illness": compileTopicAliases(TOPIC_SEARCH_ALIASES["cross-border-terminal-illness"]),
+};
+
+function compileTopicAliases(entry: {
+  phrases: readonly string[];
+  tokens: readonly string[];
+}): { phraseRes: readonly RegExp[]; tokenHaystack: string } {
+  return {
+    phraseRes: entry.phrases.map((phrase) => {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "g");
+    }),
+    tokenHaystack: entry.tokens.join(" "),
+  };
+}
+
 const DISPLAY_NAMES_CACHE: Record<string, string> = {};
 const INTL_LOCALES = ["en", "fr", "de"] as const;
 const INTL_FORMATTERS =
@@ -142,8 +332,26 @@ export function matchesGuidanceSearch(
     `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${item.subdivisionName ?? ""} ${item.subdivisionCode ?? ""} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)} ${item.title} ${item.cardSummary}`,
   );
 
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-  return tokens.every((tok) => matchesTokenInText(tok, haystack));
+  const compiledTopics = COMPILED_TOPIC_ALIASES[item.category];
+  let remainingQuery = normalizedQuery;
+  let matchedTopicPhrase = false;
+
+  for (const phraseRe of compiledTopics.phraseRes) {
+    const next = remainingQuery.replace(phraseRe, " ").trim();
+    if (next !== remainingQuery) {
+      matchedTopicPhrase = true;
+      remainingQuery = next;
+    }
+  }
+
+  const tokens = remainingQuery.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return matchedTopicPhrase;
+
+  return tokens.every(
+    (tok) =>
+      matchesTokenInText(tok, haystack) ||
+      (tok.length >= 4 && compiledTopics.tokenHaystack.includes(tok)),
+  );
 }
 
 /**
