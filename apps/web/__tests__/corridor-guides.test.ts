@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import {
+  countryMatchScore,
   matchesGuidanceSearch,
   type GuidanceCardItem,
 } from "@/app/[lang]/guidance/GuidanceBrowser";
@@ -17,6 +18,7 @@ import {
   getAnyCorridorGuideBySlug,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getGuideSourcesVerifiedDate,
   getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
   getSubdivisionSpokesForHub,
@@ -42,6 +44,63 @@ function normalizeSourceUrlKey(rawUrl: string): string {
   const cleanPath = parsed.pathname.replace(/\/+$/, "") || "/";
   return `${cleanHost}${cleanPath}${parsed.search}`.toLowerCase();
 }
+
+function extractStepNumericTokens(stepHtml: string): string[] {
+  const plain = stepHtml
+    .replace(/<a\s+[^>]*>\[\d+\]<\/a>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[\d+\]/g, " ")
+    .replace(/\+\d[\d\s\-/()]{5,}\d/g, " ");
+  const nums = new Set<string>();
+  const re =
+    /(?<![A-Za-z0-9])\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?(?![A-Za-z0-9])|(?<![A-Za-z0-9])\d{2,}(?:[.,]\d+)?(?![A-Za-z0-9])/g;
+  for (const m of plain.matchAll(re)) {
+    const raw = m[0].replace(/\s+/g, "");
+    if (/^\d{1,3}(?:\.\d{3})+,\d+$/.test(raw)) {
+      nums.add(raw.replace(/\./g, "").replace(",", "."));
+    } else if (/^\d{1,3}(?:,\d{3})+\.\d+$/.test(raw)) {
+      nums.add(raw.replace(/,/g, ""));
+    } else if (/^\d{1,3}(?:[.,]\d{3})+$/.test(raw)) {
+      nums.add(raw.replace(/[.,]/g, ""));
+    } else {
+      nums.add(raw.replace(",", "."));
+    }
+  }
+  return Array.from(nums).sort();
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Legacy 2026-10-31 allowlists: portals that do not serve HTTPS or link via national service directories.
+// Ratchet shrinks as legacy guides are refreshed; no new entry may be added.
+const LEGACY_HTTP_SLUGS = new Set([
+  "bangladesh-bereavement-checklist",
+  "kiribati-bereavement-checklist",
+  "terminal-illness-admin-bangladesh",
+  "terminal-illness-admin-venezuela",
+  "venezuela-bereavement-checklist",
+]);
+
+const LEGACY_CONTACT_HOST_MISMATCH_SLUGS = new Set([
+  "bangladesh-bereavement-checklist",
+  "bosnia-and-herzegovina-bereavement-checklist",
+  "chile-bereavement-checklist",
+  "ecuador-bereavement-checklist",
+  "germany-turkey-terminal-illness-checklist",
+  "ghana-bereavement-checklist",
+  "kenya-bereavement-checklist",
+  "lithuania-bereavement-checklist",
+  "mongolia-bereavement-checklist",
+  "panama-bereavement-checklist",
+  "philippines-us-bereavement-checklist",
+  "singapore-bereavement-checklist",
+  "terminal-illness-admin-bangladesh",
+  "terminal-illness-admin-ecuador",
+  "terminal-illness-admin-germany",
+  "terminal-illness-admin-panama",
+  "terminal-illness-admin-serbia",
+  "terminal-illness-admin-ukraine",
+]);
 
 function extractWordShingles(text: string, n = 5): Set<string> {
   const words = text
@@ -578,6 +637,83 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     expect(search("pension").length).toBeGreaterThan(0);
     expect(search("burial").length).toBeGreaterThan(0);
     expect(search("probate").length).toBeGreaterThan(0);
+
+    // Multilingual topic & document search aliases
+    const ieProbate = search("ireland probate");
+    expect(ieProbate.some((c) => c.slug === "ireland-bereavement-checklist")).toBe(true);
+    expect(ieProbate.every((c) => c.category.includes("bereavement"))).toBe(true);
+
+    const frActe = search("france acte de deces");
+    expect(frActe.some((c) => c.slug === "france-bereavement-checklist")).toBe(true);
+    expect(frActe.every((c) => c.category.includes("bereavement"))).toBe(true);
+
+    const deSterbe = search("germany sterbeurkunde");
+    expect(deSterbe.some((c) => c.slug === "germany-bereavement-checklist")).toBe(true);
+    expect(deSterbe.every((c) => c.category.includes("bereavement"))).toBe(true);
+
+    const dePatienten = search("germany patientenverfugung");
+    expect(dePatienten.some((c) => c.slug === "terminal-illness-admin-germany")).toBe(true);
+    expect(dePatienten.every((c) => c.category.includes("terminal-illness"))).toBe(true);
+
+    const ukLivingWill = search("uk living will");
+    expect(ukLivingWill.some((c) => c.slug === "terminal-illness-admin-uk")).toBe(true);
+    expect(ukLivingWill.every((c) => c.category.includes("terminal-illness"))).toBe(true);
+
+    const ukPoa = search("uk power of attorney");
+    expect(ukPoa.some((c) => c.slug === "terminal-illness-admin-uk")).toBe(true);
+    expect(ukPoa.every((c) => c.category.includes("terminal-illness"))).toBe(true);
+
+    const trRepat = search("turkey repatriation");
+    expect(trRepat.some((c) => c.slug === "turkey-germany-bereavement-checklist")).toBe(true);
+    const trLeichenpass = search("turkey leichenpass");
+    expect(trLeichenpass.some((c) => c.slug === "turkey-germany-bereavement-checklist")).toBe(true);
+    expect(trLeichenpass.every((c) => c.category === "cross-border-bereavement")).toBe(true);
+
+    const esHerencia = search("spain herencia");
+    expect(esHerencia.some((c) => c.slug === "spain-bereavement-checklist")).toBe(true);
+
+    // Trailing/leading punctuation must not break queries
+    expect(
+      search("ireland, probate?").some((c) => c.slug === "ireland-bereavement-checklist"),
+    ).toBe(true);
+    expect(
+      search("germany, sterbeurkunde!").some((c) => c.slug === "germany-bereavement-checklist"),
+    ).toBe(true);
+
+    // Short generic words must not false-match via topic-alias substrings (e.g. test/testament, enter/enterrement, post/apostille)
+    expect(search("enter").length).toBeLessThan(20);
+    expect(search("test").length).toBeLessThan(50);
+
+    // 2-letter country codes must never be polluted by multi-word prepositional aliases
+    const deCodeOnly = search("de");
+    expect(deCodeOnly.length).toBeGreaterThan(0);
+    expect(
+      deCodeOnly.every(
+        (c) =>
+          c.countryOfDeathCode === "DE" ||
+          c.citizenshipCountryCode === "DE" ||
+          /\bde\b/i.test(`${c.title} ${c.cardSummary}`),
+      ),
+    ).toBe(true);
+
+    // Prepositions inside matched topic phrases must not inflate countryMatchScore
+    const cardBySlug = new Map(cards.map((c) => [c.slug, c]));
+    const deBereavementCard = cardBySlug.get("germany-bereavement-checklist")!;
+    const deTerminalCard = cardBySlug.get("terminal-illness-admin-germany")!;
+    const usTerminalCard = cardBySlug.get("terminal-illness-admin-us")!;
+    const uaeBereavementCard = cardBySlug.get("uae-bereavement-checklist")!;
+    const franceGermanyCard = cardBySlug.get("france-germany-bereavement-checklist")!;
+    const franceUkCard = cardBySlug.get("france-uk-bereavement-checklist")!;
+
+    expect(countryMatchScore(deBereavementCard, "acte de décès")).toBe(0);
+    expect(countryMatchScore(deTerminalCard, "fin de vie")).toBe(0);
+    expect(countryMatchScore(usTerminalCard, "power of attorney")).toBe(0);
+    expect(countryMatchScore(uaeBereavementCard, "after a death")).toBe(0);
+    expect(countryMatchScore(deBereavementCard, "de")).toBe(1);
+    expect(countryMatchScore(deBereavementCard, "de acte de décès")).toBe(1);
+    expect(countryMatchScore(franceGermanyCard, "france acte de décès")).toBe(
+      countryMatchScore(franceUkCard, "france acte de décès"),
+    );
   });
 
   it("prioritizes selected site language (fr, de, lu) across Phase 3 multi-locale guides", () => {
@@ -737,6 +873,18 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         .replace(/\s+/g, " ")
         .trim();
 
+    const observedLegacyHttpSlugs = new Set<string>();
+    const observedLegacyHostMismatchSlugs = new Set<string>();
+
+    expect(extractStepNumericTokens("<p>EUR 1.234,56 and 2.907.136 TL</p>")).toEqual([
+      "1234.56",
+      "2907136",
+    ]);
+    expect(extractStepNumericTokens("<p>EUR 1,234.56 and 2,907,136 TL</p>")).toEqual([
+      "1234.56",
+      "2907136",
+    ]);
+
     for (const enGuide of allCorridorGuides()) {
       const c1 = enGuide.countryOfDeathCode;
       const c2 = enGuide.citizenshipCountryCode;
@@ -835,9 +983,24 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
       }
 
       // Layer 3 & Layer 4 across all locales of this guide
+      expect(ISO_DATE_RE.test(enGuide.lastReviewed), `${enGuide.id} lastReviewed ISO date`).toBe(
+        true,
+      );
+      if (enGuide.sourcesVerifiedAt !== undefined) {
+        expect(
+          ISO_DATE_RE.test(enGuide.sourcesVerifiedAt),
+          `${enGuide.id} sourcesVerifiedAt ISO date`,
+        ).toBe(true);
+        expect(
+          enGuide.sourcesVerifiedAt <= enGuide.lastReviewed,
+          `${enGuide.id} sourcesVerifiedAt (${enGuide.sourcesVerifiedAt}) <= lastReviewed (${enGuide.lastReviewed})`,
+        ).toBe(true);
+      }
+
       const enStepCites = enGuide.steps.map((s) =>
         Array.from(new Set(Array.from(s.html.matchAll(/\[(\d+)\]/g), (m) => m[1]))).sort(),
       );
+      const enStepNums = enGuide.steps.map((s) => extractStepNumericTokens(s.html));
       const enContactMeta = enGuide.contacts.map((c) => ({
         id: c.id,
         source_id: c.source_id,
@@ -876,7 +1039,12 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
           ).toContain("апостил");
         }
 
-        const isRemediated20261114 = enGuide.lastReviewed === "2026-11-14";
+        const verifiedDate = getGuideSourcesVerifiedDate(enGuide);
+        const requireHttps =
+          verifiedDate >= "2026-11-14" || !LEGACY_HTTP_SLUGS.has(enGuide.slug);
+        const requireHostParity =
+          verifiedDate >= "2026-11-14" ||
+          !LEGACY_CONTACT_HOST_MISMATCH_SLUGS.has(enGuide.slug);
         const sourceMap = new Map(view.sources.map((s) => [s.id, s.url]));
         for (const m of combinedHtml.matchAll(/<a\s+href="([^"]+)"[^>]*>\[(\d+)\]<\/a>/g)) {
           const hrefUrl = m[1].replace(/&amp;/g, "&");
@@ -895,7 +1063,10 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             isNfcNormalizedUrl(inlineUrl),
             `${prefix} non-NFC inline URL: ${inlineUrl}`,
           ).toBe(true);
-          if (isRemediated20261114) {
+          if (!inlineUrl.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
+          if (requireHttps) {
             expect(
               inlineUrl.startsWith("https://"),
               `${prefix} non-HTTPS inline URL: ${inlineUrl}`,
@@ -919,20 +1090,28 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             isNfcNormalizedUrl(c.website),
             `${prefix} non-NFC contact URL: ${c.website}`,
           ).toBe(true);
-          if (isRemediated20261114) {
+          const linkedSource = view.sources.find((s) => s.id === c.source_id);
+          expect(
+            linkedSource,
+            `${prefix} contact ${c.name} missing source_id=${c.source_id}`,
+          ).toBeDefined();
+          if (!c.website.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
+          if (requireHttps) {
             expect(
               c.website.startsWith("https://"),
               `${prefix} non-HTTPS contact URL: ${c.website}`,
             ).toBe(true);
-            const linkedSource = view.sources.find((s) => s.id === c.source_id);
-            expect(
-              linkedSource,
-              `${prefix} contact ${c.name} missing source_id=${c.source_id}`,
-            ).toBeDefined();
-            const contactHost = new URL(c.website).hostname.toLowerCase().replace(/^www\./, "");
-            const sourceHost = new URL(linkedSource!.url).hostname
-              .toLowerCase()
-              .replace(/^www\./, "");
+          }
+          const contactHost = new URL(c.website).hostname.toLowerCase().replace(/^www\./, "");
+          const sourceHost = new URL(linkedSource!.url).hostname
+            .toLowerCase()
+            .replace(/^www\./, "");
+          if (contactHost !== sourceHost) {
+            observedLegacyHostMismatchSlugs.add(enGuide.slug);
+          }
+          if (requireHostParity) {
             expect(
               contactHost,
               `${prefix} contact ${c.name} host mismatch with source [${c.source_id}]`,
@@ -952,7 +1131,10 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             isNfcNormalizedUrl(s.url),
             `${prefix} non-NFC source URL: ${s.url}`,
           ).toBe(true);
-          if (isRemediated20261114) {
+          if (!s.url.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
+          if (requireHttps) {
             expect(
               s.url.startsWith("https://"),
               `${prefix} non-HTTPS source URL: ${s.url}`,
@@ -970,6 +1152,10 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
           expect(locStepCites, `${prefix} step citation parity vs EN`).toEqual(
             enStepCites,
           );
+          if (verifiedDate >= "2026-12-09" && loc !== "ar") {
+            const locStepNums = view.steps.map((s) => extractStepNumericTokens(s.html));
+            expect(locStepNums, `${prefix} step numeric parity vs EN`).toEqual(enStepNums);
+          }
           const locContactMeta = view.contacts.map((c) => ({
             id: c.id,
             source_id: c.source_id,
@@ -983,6 +1169,14 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         }
       }
     }
+
+    // Ratchet-shrink assertions: remove allowlisted slugs once their legacy URLs/hosts are refreshed
+    expect(Array.from(observedLegacyHttpSlugs).sort()).toEqual(
+      Array.from(LEGACY_HTTP_SLUGS).sort(),
+    );
+    expect(Array.from(observedLegacyHostMismatchSlugs).sort()).toEqual(
+      Array.from(LEGACY_CONTACT_HOST_MISMATCH_SLUGS).sort(),
+    );
   });
 
   it("optimizes SERP titles, meta descriptions, self-referencing hreflang, and 196/196 same-country sibling cross-links", () => {
@@ -1051,7 +1245,7 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const guidesDir = path.join(process.cwd(), "src", "content", "guides");
     const index = JSON.parse(
       fs.readFileSync(path.join(guidesDir, "index.json"), "utf8"),
-    ) as Array<{ slug: string }>;
+    ) as Array<{ slug: string; lastReviewed: string; sourcesVerifiedAt?: string }>;
     const diskFiles = fs
       .readdirSync(guidesDir)
       .filter((f) => f.endsWith(".json") && f !== "index.json")
@@ -1062,6 +1256,37 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const expectedFiles = index.map((e) => `${e.slug}.json`).sort();
     expect(diskFiles).toEqual(expectedFiles);
     expect(getCorridorGuideBySlug("../package", "en")).toBeUndefined();
+
+    for (const entry of index) {
+      const shard = getAnyCorridorGuideBySlug(entry.slug, "en")!;
+      expect(entry.lastReviewed, `${entry.slug} index.lastReviewed sync`).toBe(
+        shard.lastReviewed,
+      );
+      expect(entry.sourcesVerifiedAt, `${entry.slug} index.sourcesVerifiedAt sync`).toBe(
+        shard.sourcesVerifiedAt,
+      );
+    }
+
+    // Separate source verification date from editorial lastReviewed date
+    expect(
+      getGuideSourcesVerifiedDate({ lastReviewed: "2026-12-15" }),
+    ).toBe("2026-12-15");
+    expect(
+      getGuideSourcesVerifiedDate({
+        lastReviewed: "2026-12-15",
+        sourcesVerifiedAt: "2026-10-31",
+      }),
+    ).toBe("2026-10-31");
+
+    const ieGuide = getCorridorGuideBySlug("ireland-bereavement-checklist", "en")!;
+    expect(ieGuide.sourcesVerifiedAt).toBe("2026-12-09");
+    expect(ieGuide.sources.some((s) => s.url.includes("Bereavement_Guide_2026_web.pdf"))).toBe(true);
+    expect(ieGuide.sources.some((s) => s.url.includes("Bereavement_Guide_2023.pdf"))).toBe(false);
+
+    const trDeGuide = getCorridorGuideBySlug("turkey-germany-bereavement-checklist", "en")!;
+    expect(trDeGuide.sourcesVerifiedAt).toBe("2026-12-09");
+    expect(trDeGuide.sources.some((s) => s.url.includes("hilfe-fuer-deutsche-1513832"))).toBe(true);
+    expect(trDeGuide.sources.some((s) => s.url.includes("bestatter.de/suche"))).toBe(true);
   });
 
   it("keeps us-states-reference.json valid across all 50 states and DC with verified HTTPS portals and zero em-dashes", () => {
