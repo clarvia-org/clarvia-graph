@@ -323,6 +323,25 @@ function matchesTokenInText(tok: string, text: string): boolean {
   return text.includes(tok);
 }
 
+function stripTopicPhrases(
+  category: GuidanceCardItem["category"],
+  normalizedQuery: string,
+): { remainingQuery: string; matchedTopicPhrase: boolean } {
+  const compiledTopics = COMPILED_TOPIC_ALIASES[category];
+  let remainingQuery = normalizedQuery;
+  let matchedTopicPhrase = false;
+
+  for (const phraseRe of compiledTopics.phraseRes) {
+    const next = remainingQuery.replace(phraseRe, " ").trim();
+    if (next !== remainingQuery) {
+      matchedTopicPhrase = true;
+      remainingQuery = next;
+    }
+  }
+
+  return { remainingQuery, matchedTopicPhrase };
+}
+
 export function matchesGuidanceSearch(
   item: GuidanceCardItem,
   rawQuery: string,
@@ -335,16 +354,10 @@ export function matchesGuidanceSearch(
   );
 
   const compiledTopics = COMPILED_TOPIC_ALIASES[item.category];
-  let remainingQuery = normalizedQuery;
-  let matchedTopicPhrase = false;
-
-  for (const phraseRe of compiledTopics.phraseRes) {
-    const next = remainingQuery.replace(phraseRe, " ").trim();
-    if (next !== remainingQuery) {
-      matchedTopicPhrase = true;
-      remainingQuery = next;
-    }
-  }
+  const { remainingQuery, matchedTopicPhrase } = stripTopicPhrases(
+    item.category,
+    normalizedQuery,
+  );
 
   const tokens = remainingQuery.split(QUERY_SPLIT_RE).filter(Boolean);
   if (tokens.length === 0) return matchedTopicPhrase;
@@ -363,12 +376,18 @@ export function matchesGuidanceSearch(
  * Returns how many search tokens match the item's country names/codes/aliases directly
  * (so country hits rank ahead of incidental summary text hits).
  */
-function countryMatchScore(item: GuidanceCardItem, normalizedQuery: string): number {
+export function countryMatchScore(
+  item: GuidanceCardItem,
+  rawQuery: string,
+): number {
+  const normalizedQuery = foldSearchText(rawQuery);
   if (!normalizedQuery) return 0;
+  const { remainingQuery } = stripTopicPhrases(item.category, normalizedQuery);
+  if (!remainingQuery) return 0;
   const countryHaystack = foldSearchText(
     `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${item.subdivisionName ?? ""} ${item.subdivisionCode ?? ""} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)}`,
   );
-  const tokens = normalizedQuery.split(QUERY_SPLIT_RE).filter(Boolean);
+  const tokens = remainingQuery.split(QUERY_SPLIT_RE).filter(Boolean);
   let score = 0;
   for (const tok of tokens) {
     if (matchesTokenInText(tok, countryHaystack)) {

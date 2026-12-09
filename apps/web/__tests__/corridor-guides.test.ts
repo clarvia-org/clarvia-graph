@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import {
+  countryMatchScore,
   matchesGuidanceSearch,
   type GuidanceCardItem,
 } from "@/app/[lang]/guidance/GuidanceBrowser";
@@ -694,6 +695,25 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
           /\bde\b/i.test(`${c.title} ${c.cardSummary}`),
       ),
     ).toBe(true);
+
+    // Prepositions inside matched topic phrases must not inflate countryMatchScore
+    const cardBySlug = new Map(cards.map((c) => [c.slug, c]));
+    const deBereavementCard = cardBySlug.get("germany-bereavement-checklist")!;
+    const deTerminalCard = cardBySlug.get("terminal-illness-admin-germany")!;
+    const usTerminalCard = cardBySlug.get("terminal-illness-admin-us")!;
+    const uaeBereavementCard = cardBySlug.get("uae-bereavement-checklist")!;
+    const franceGermanyCard = cardBySlug.get("france-germany-bereavement-checklist")!;
+    const franceUkCard = cardBySlug.get("france-uk-bereavement-checklist")!;
+
+    expect(countryMatchScore(deBereavementCard, "acte de décès")).toBe(0);
+    expect(countryMatchScore(deTerminalCard, "fin de vie")).toBe(0);
+    expect(countryMatchScore(usTerminalCard, "power of attorney")).toBe(0);
+    expect(countryMatchScore(uaeBereavementCard, "after a death")).toBe(0);
+    expect(countryMatchScore(deBereavementCard, "de")).toBe(1);
+    expect(countryMatchScore(deBereavementCard, "de acte de décès")).toBe(1);
+    expect(countryMatchScore(franceGermanyCard, "france acte de décès")).toBe(
+      countryMatchScore(franceUkCard, "france acte de décès"),
+    );
   });
 
   it("prioritizes selected site language (fr, de, lu) across Phase 3 multi-locale guides", () => {
