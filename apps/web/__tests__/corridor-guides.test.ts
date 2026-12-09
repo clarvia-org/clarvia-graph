@@ -55,7 +55,11 @@ function extractStepNumericTokens(stepHtml: string): string[] {
     /(?<![A-Za-z0-9])\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?(?![A-Za-z0-9])|(?<![A-Za-z0-9])\d{2,}(?:[.,]\d+)?(?![A-Za-z0-9])/g;
   for (const m of plain.matchAll(re)) {
     const raw = m[0].replace(/\s+/g, "");
-    if (/^\d{1,3}(?:[.,]\d{3})+$/.test(raw)) {
+    if (/^\d{1,3}(?:\.\d{3})+,\d+$/.test(raw)) {
+      nums.add(raw.replace(/\./g, "").replace(",", "."));
+    } else if (/^\d{1,3}(?:,\d{3})+\.\d+$/.test(raw)) {
+      nums.add(raw.replace(/,/g, ""));
+    } else if (/^\d{1,3}(?:[.,]\d{3})+$/.test(raw)) {
       nums.add(raw.replace(/[.,]/g, ""));
     } else {
       nums.add(raw.replace(",", "."));
@@ -667,6 +671,18 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const esHerencia = search("spain herencia");
     expect(esHerencia.some((c) => c.slug === "spain-bereavement-checklist")).toBe(true);
 
+    // Trailing/leading punctuation must not break queries
+    expect(
+      search("ireland, probate?").some((c) => c.slug === "ireland-bereavement-checklist"),
+    ).toBe(true);
+    expect(
+      search("germany, sterbeurkunde!").some((c) => c.slug === "germany-bereavement-checklist"),
+    ).toBe(true);
+
+    // Short generic words must not false-match via topic-alias substrings (e.g. test/testament, enter/enterrement, post/apostille)
+    expect(search("enter").length).toBeLessThan(20);
+    expect(search("test").length).toBeLessThan(50);
+
     // 2-letter country codes must never be polluted by multi-word prepositional aliases
     const deCodeOnly = search("de");
     expect(deCodeOnly.length).toBeGreaterThan(0);
@@ -837,6 +853,18 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         .replace(/\s+/g, " ")
         .trim();
 
+    const observedLegacyHttpSlugs = new Set<string>();
+    const observedLegacyHostMismatchSlugs = new Set<string>();
+
+    expect(extractStepNumericTokens("<p>EUR 1.234,56 and 2.907.136 TL</p>")).toEqual([
+      "1234.56",
+      "2907136",
+    ]);
+    expect(extractStepNumericTokens("<p>EUR 1,234.56 and 2,907,136 TL</p>")).toEqual([
+      "1234.56",
+      "2907136",
+    ]);
+
     for (const enGuide of allCorridorGuides()) {
       const c1 = enGuide.countryOfDeathCode;
       const c2 = enGuide.citizenshipCountryCode;
@@ -991,10 +1019,11 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
           ).toContain("апостил");
         }
 
+        const verifiedDate = getGuideSourcesVerifiedDate(enGuide);
         const requireHttps =
-          enGuide.lastReviewed >= "2026-11-14" || !LEGACY_HTTP_SLUGS.has(enGuide.slug);
+          verifiedDate >= "2026-11-14" || !LEGACY_HTTP_SLUGS.has(enGuide.slug);
         const requireHostParity =
-          enGuide.lastReviewed >= "2026-11-14" ||
+          verifiedDate >= "2026-11-14" ||
           !LEGACY_CONTACT_HOST_MISMATCH_SLUGS.has(enGuide.slug);
         const sourceMap = new Map(view.sources.map((s) => [s.id, s.url]));
         for (const m of combinedHtml.matchAll(/<a\s+href="([^"]+)"[^>]*>\[(\d+)\]<\/a>/g)) {
@@ -1014,6 +1043,9 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             isNfcNormalizedUrl(inlineUrl),
             `${prefix} non-NFC inline URL: ${inlineUrl}`,
           ).toBe(true);
+          if (!inlineUrl.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
           if (requireHttps) {
             expect(
               inlineUrl.startsWith("https://"),
@@ -1043,17 +1075,23 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             linkedSource,
             `${prefix} contact ${c.name} missing source_id=${c.source_id}`,
           ).toBeDefined();
+          if (!c.website.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
           if (requireHttps) {
             expect(
               c.website.startsWith("https://"),
               `${prefix} non-HTTPS contact URL: ${c.website}`,
             ).toBe(true);
           }
+          const contactHost = new URL(c.website).hostname.toLowerCase().replace(/^www\./, "");
+          const sourceHost = new URL(linkedSource!.url).hostname
+            .toLowerCase()
+            .replace(/^www\./, "");
+          if (contactHost !== sourceHost) {
+            observedLegacyHostMismatchSlugs.add(enGuide.slug);
+          }
           if (requireHostParity) {
-            const contactHost = new URL(c.website).hostname.toLowerCase().replace(/^www\./, "");
-            const sourceHost = new URL(linkedSource!.url).hostname
-              .toLowerCase()
-              .replace(/^www\./, "");
             expect(
               contactHost,
               `${prefix} contact ${c.name} host mismatch with source [${c.source_id}]`,
@@ -1073,6 +1111,9 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
             isNfcNormalizedUrl(s.url),
             `${prefix} non-NFC source URL: ${s.url}`,
           ).toBe(true);
+          if (!s.url.startsWith("https://")) {
+            observedLegacyHttpSlugs.add(enGuide.slug);
+          }
           if (requireHttps) {
             expect(
               s.url.startsWith("https://"),
@@ -1091,7 +1132,7 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
           expect(locStepCites, `${prefix} step citation parity vs EN`).toEqual(
             enStepCites,
           );
-          if (enGuide.lastReviewed >= "2026-12-09" && loc !== "ar") {
+          if (verifiedDate >= "2026-12-09" && loc !== "ar") {
             const locStepNums = view.steps.map((s) => extractStepNumericTokens(s.html));
             expect(locStepNums, `${prefix} step numeric parity vs EN`).toEqual(enStepNums);
           }
@@ -1108,6 +1149,14 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         }
       }
     }
+
+    // Ratchet-shrink assertions: remove allowlisted slugs once their legacy URLs/hosts are refreshed
+    expect(Array.from(observedLegacyHttpSlugs).sort()).toEqual(
+      Array.from(LEGACY_HTTP_SLUGS).sort(),
+    );
+    expect(Array.from(observedLegacyHostMismatchSlugs).sort()).toEqual(
+      Array.from(LEGACY_CONTACT_HOST_MISMATCH_SLUGS).sort(),
+    );
   });
 
   it("optimizes SERP titles, meta descriptions, self-referencing hreflang, and 196/196 same-country sibling cross-links", () => {

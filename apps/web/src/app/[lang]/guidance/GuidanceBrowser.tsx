@@ -257,7 +257,7 @@ export const TOPIC_SEARCH_ALIASES: Record<
 
 const COMPILED_TOPIC_ALIASES: Record<
   GuidanceCardItem["category"],
-  { phraseRes: readonly RegExp[]; tokenHaystack: string }
+  { phraseRes: readonly RegExp[]; tokens: readonly string[] }
 > = {
   "domestic-bereavement": compileTopicAliases(TOPIC_SEARCH_ALIASES["domestic-bereavement"]),
   "cross-border-bereavement": compileTopicAliases(TOPIC_SEARCH_ALIASES["cross-border-bereavement"]),
@@ -268,15 +268,17 @@ const COMPILED_TOPIC_ALIASES: Record<
 function compileTopicAliases(entry: {
   phrases: readonly string[];
   tokens: readonly string[];
-}): { phraseRes: readonly RegExp[]; tokenHaystack: string } {
+}): { phraseRes: readonly RegExp[]; tokens: readonly string[] } {
   return {
     phraseRes: entry.phrases.map((phrase) => {
       const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "g");
     }),
-    tokenHaystack: entry.tokens.join(" "),
+    tokens: entry.tokens,
   };
 }
+
+const QUERY_SPLIT_RE = /[\s,;?!:()[\]"]+/;
 
 const DISPLAY_NAMES_CACHE: Record<string, string> = {};
 const INTL_LOCALES = ["en", "fr", "de"] as const;
@@ -344,13 +346,16 @@ export function matchesGuidanceSearch(
     }
   }
 
-  const tokens = remainingQuery.split(/\s+/).filter(Boolean);
+  const tokens = remainingQuery.split(QUERY_SPLIT_RE).filter(Boolean);
   if (tokens.length === 0) return matchedTopicPhrase;
 
   return tokens.every(
     (tok) =>
       matchesTokenInText(tok, haystack) ||
-      (tok.length >= 4 && compiledTopics.tokenHaystack.includes(tok)),
+      (tok.length >= 4 &&
+        compiledTopics.tokens.some(
+          (alias) => alias === tok || (tok.length >= 6 && alias.startsWith(tok)),
+        )),
   );
 }
 
@@ -363,7 +368,7 @@ function countryMatchScore(item: GuidanceCardItem, normalizedQuery: string): num
   const countryHaystack = foldSearchText(
     `${item.countryOfDeath} ${item.countryOfDeathEn ?? ""} ${item.countryOfDeathCode} ${item.subdivisionName ?? ""} ${item.subdivisionCode ?? ""} ${getMultilingualCountryAliases(item.countryOfDeathCode)} ${item.citizenshipCountry} ${item.citizenshipCountryEn ?? ""} ${item.citizenshipCountryCode} ${getMultilingualCountryAliases(item.citizenshipCountryCode)}`,
   );
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  const tokens = normalizedQuery.split(QUERY_SPLIT_RE).filter(Boolean);
   let score = 0;
   for (const tok of tokens) {
     if (matchesTokenInText(tok, countryHaystack)) {
