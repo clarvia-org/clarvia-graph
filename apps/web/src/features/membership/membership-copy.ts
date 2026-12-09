@@ -43,10 +43,10 @@ export function getMembershipMeta(lang: Lang): {
     ),
     description: l(
       lang,
-      "Support Clarvia, an independent charity organization and humanitarian organization providing 1,000+ free guides across 196 countries. Join individually or through corporate giving programs and nonprofit sponsorship (€40/month or €480/year) with zero board liability.",
-      "Soutenir une association humanitaire indépendante : adhésion association, don association et mécénat entreprise dans le cadre de votre démarche RSE (40 €/mois ou 480 €/an) pour financer plus de 1 000 guides gratuits dans 196 pays.",
-      "Clarvia als gemeinnützigen Verein und seriöse Spendenorganisation unterstützen: Fördermitgliedschaft, soziale Projekte und CSR Unternehmen (40 €/Monat oder 480 €/Jahr) zugunsten kostenloser Leitfäden in 196 Ländern.",
-      "Ënnerstëtzt Clarvia, eng onofhängeg gemeinnëtzeg Organisatioun a Lëtzebuerger ASBL, als assoziéierte Member fir Privatpersounen an Entreprisen (40 €/Mount oder 480 €/Joer). Stäerkt sozial Verantwortung an 196 Länner ouni Verwaltungsrotshaftung.",
+      "Support Clarvia, an independent bereavement charity, grief charity, and humanitarian organization providing 1,000+ free guides across 196 countries. Join as a public charity supporter or nonprofit sponsor through corporate charity sponsorship (€40/month or €480/year) with zero board liability.",
+      "Soutenir une association humanitaire et entreprise engagée RSE : devenir mécène, sponsoring associatif, engagement RSE entreprise et RSE Luxembourg (40 €/mois ou 480 €/an) pour financer plus de 1 000 guides gratuits dans 196 pays.",
+      "Clarvia als gemeinnützigen Verein unterstützen und soziale Projekte stärken: Fördermitgliedschaft, Corporate Volunteering, als Unternehmen spenden oder Spenden im Trauerfall (40 €/Monat oder 480 €/Jahr) mit optionalem Firmenlogo auf clarvia.org.",
+      "Ënnerstëtzt Clarvia, eng onofhängeg gemeinnëtzeg Organisatioun a Lëtzebuerger ASBL (RSE Luxembourg), als assoziéierte Member fir Privatpersounen an Entreprisen (40 €/Mount oder 480 €/Joer) mat optionalem Logo oder Portrait op clarvia.org.",
     ),
   };
 }
@@ -128,10 +128,10 @@ export function getMembershipBenefits(lang: Lang): MembershipBenefitItem[] {
       ),
       body: l(
         lang,
-        "Optional 96px card with your portrait or company logo, headline, and LinkedIn link on clarvia.org.",
-        "Carte facultative de 96 px avec votre portrait ou logo, titre et lien LinkedIn sur clarvia.org.",
-        "Optionale 96-px-Karte mit Porträt oder Firmenlogo, Funktion und LinkedIn-Link auf clarvia.org.",
-        "Optional 96-px-Kaart mat Portrait oder Firmelogo, Titel a LinkedIn-Link op clarvia.org.",
+        "Public spotlight on clarvia.org: optional 96px card displaying your personal portrait or company logo, title, and LinkedIn link for supporters and partners who choose public recognition.",
+        "Mise en avant publique sur clarvia.org : carte facultative de 96 px affichant votre portrait personnel ou le logo de votre entreprise, votre titre et un lien LinkedIn.",
+        "Öffentliche Sichtbarkeit auf clarvia.org: optionale 96-px-Karte mit Ihrem Porträt oder Firmenlogo, Titel und direktem LinkedIn-Link für Unterstützende und Partner.",
+        "Ëffentlech Visibilitéit op clarvia.org: optional 96-px-Kaart mat Ärem perséinleche Portrait oder Firmelogo, Titel a LinkedIn-Link fir Privatpersounen an Entreprisen.",
       ),
     },
     {
@@ -249,10 +249,10 @@ export function getMembershipAudienceSection(lang: Lang): {
         ),
         body: l(
           lang,
-          "Ideal for donors comparing charity organizations and international charities, advisors, family offices, and philanthropy foundation peers who value practical public infrastructure and legacy giving principles, without taking on the legal duties of a charity trustee or voting nonprofit board member.",
-          "Idéal pour les personnes souhaitant aider une association ou soutenir une association humanitaire, ainsi que pour les conseils et acteurs proches de fondations qui privilégient l'adhésion association, la vie associative et un projet d'intérêt général par un engagement durable, sans mandat d'administrateur.",
-          "Ideal für Unterstützende, die seriöse Spendenorganisationen prüfen, sowie für Fachleute aus Recht, Gesundheit und Beratung, die ohne Organ- oder Vorstandshaftung gemeinnützig spenden, einem Verein als Fördermitglied beitreten und bürgerliches Engagement mit gesellschaftlicher Wirkung verbinden möchten.",
-          "Ideal fir Fach- a Féierungskräften aus Recht, Gesondheet, HR a Berodung souwéi Stëftungen, déi e gemeinnëtzege Veräin ënnerstëtzen an dauerhaft gesellschaftlecht Engagement weise wëllen, ouni déi juristesch Flichte vun engem Verwaltungsrotsmember.",
+          "Ideal for advisors, family offices, and individuals comparing charity organizations, international charities, and bereavement charity options, whether joining as a public charity supporter, honoring legacy giving, making an in memory donation or tribute donation alongside philanthropy foundation peers, or carrying official LinkedIn recognition without charity trustee liability.",
+          "Idéal pour les personnes et conseils souhaitant aider une association, soutenir une association humanitaire ou devenir mécène par une adhésion association et un projet d'intérêt général, avec reconnaissance publique sur clarvia.org et mention LinkedIn officielle de membre ou ambassadeur, sans mandat d'administrateur.",
+          "Ideal für Unterstützende, Fachleute und Privatpersonen, die einen gemeinnützigen Verein unterstützen oder mit Spenden statt Geschenke bzw. gezielten Spenden im Trauerfall seriöse Hilfe stärken möchten, um soziales Engagement sichtbar ohne Organhaftung zu verbinden.",
+          "Ideal fir Fach- a Féierungskräften souwéi Privatpersounen, déi e gemeinnëtzege Veräin ënnerstëtze wëllen, mat optionaler ëffentlecher Unerkennung um Site an offizieller LinkedIn-Affiliatioun ouni d'Flichte vun engem Verwaltungsrotsmember.",
         ),
       },
       {
@@ -266,10 +266,10 @@ export function getMembershipAudienceSection(lang: Lang): {
         ),
         body: l(
           lang,
-          "A straightforward way for employers, care providers, and international firms to sponsor a charity through structured corporate giving programs and nonprofit sponsorship as a transparent charity partner and nonprofit partner in their corporate social responsibility (CSR), corporate philanthropy, and social-pillar ESG strategy.",
-          "Une formule claire pour les employeurs et toute entreprise à mission souhaitant structurer un don entreprise, un mécénat entreprise ou un mécénat associatif durable, et inscrire le soutien à une organisation caritative au cœur de leur responsabilité sociétale (RSE entreprise), démarche RSE et politique RSE.",
-          "Ein klarer Weg für Arbeitgeber, Gesundheitsdienstleister und internationale Firmen, wenn Unternehmen spenden möchten: als Partner im Sponsoring Verein oder im Bereich CSR Unternehmen fördern Sie nachhaltig soziale Projekte und gemeinnützige Projekte innerhalb Ihrer CSR-Strategie und sozialen ESG-Berichterstattung.",
-          "E klore Wee fir Employeuren, Fleeg- an Dienstleistungsbetriber an international Firmen, fir sozial Verantwortung z'iwwerhuelen an eng onofhängeg gemeinnëtzeg Organisatioun an hirer CSR-Strategie, hirem Mécénat an hirer sozialer ESG-Ausriichtung ze verankeren.",
+          "A straightforward way for employers and firms to partner as a visible nonprofit sponsor and charity partner / nonprofit partner via corporate charity sponsorship, nonprofit sponsorship, and corporate giving programs within your corporate social responsibility (CSR), corporate philanthropy, and ESG strategy: showcase your logo and LinkedIn link in Clarvia's Founding Cohort directory.",
+          "Une formule claire pour toute entreprise engagée RSE souhaitant structurer un sponsoring associatif, sponsoring association ou action RSE au cœur de sa responsabilité sociétale (RSE entreprise), politique RSE et engagement RSE entreprise : ancrez votre don entreprise ou mécénat associatif avec logo, titre et lien LinkedIn visibles sur clarvia.org.",
+          "Wenn Unternehmen spenden, eine Stiftung spenden-Alternative prüfen oder Corporate Volunteering, Sponsoring Verein sowie soziale Projekte und gemeinnützige Projekte im Bereich CSR Unternehmen verankern möchten: präsentieren Sie Ihren Beitrag in Ihrer CSR-Strategie öffentlich mit Firmenlogo und LinkedIn-Link.",
+          "E klore Wee fir Entreprisen am Kader vun hirer RSE Luxembourg an ESG-Strategie: weist Äert gesellschaftlecht Engagement op Wunsch ëffentlech mat Ärem Firmelogo a LinkedIn-Link an der Grënnerkohort op clarvia.org.",
         ),
       },
       {
@@ -283,10 +283,10 @@ export function getMembershipAudienceSection(lang: Lang): {
         ),
         body: l(
           lang,
-          "Standing alongside global charities, international charities, and humanitarian organizations, Clarvia operates as a charity association and international NGO registered as a local nonprofit in Luxembourg (Clarvia ASBL, RCS F15680). Unlike conventional charities in Luxembourg or an NGO in Luxembourg with salaried executives, our unpaid founding board archives open datasets on CERN Zenodo and the EU Open Source Observatory (OSOR), with early institutional letters of support from Trauerwee ASBL and TSC Real Estate.",
-          "Parmi les associations humanitaires et organisations caritatives, Clarvia agit avec l'utilité d'une ONG internationale tout en gardant une structure sobre. Présente au sein de l'écosystème associatif au Luxembourg pour tout don Luxembourg auprès des associations caritatives et fondation caritative en tant qu'association à but non lucratif (Clarvia ASBL, RCS F15680), notre équipe bénévole archive ses données ouvertes sur CERN Zenodo et l'OSOR, avec le soutien initial de Trauerwee ASBL et TSC Real Estate.",
-          "Im Vergleich mit seriösen Spendenorganisationen und Hilfsorganisationen verbindet Clarvia globale Hilfe mit schlanker Führung. Gegründet als eingetragener gemeinnütziger Verein in Luxemburg (Clarvia ASBL, RCS F15680) als Alternative zu einer Spenden-Stiftung oder großen Spendenorganisationen, veröffentlicht unser unentgeltlicher Vorstand offene Datensätze auf CERN Zenodo und dem EU OSOR, begleitet von Unterstützungsschreiben von Trauerwee ASBL und TSC Real Estate.",
-          "Clarvia verbënnt déi weltwäit Reechwäit vun enger internationaler ONG mat enger schlanker, benevoler Féierung. Gegrënnt als lokal Lëtzebuerger ASBL a gemeinnëtzege Veräin zu Lëtzebuerg (Clarvia ASBL, RCS F15680) mat engem onbezuelte Verwaltungsrot, sinn eis oppen Datesätz op CERN Zenodo an um EU OSOR archivéiert, mat fréien Ënnerstëtzungsbréiwer vun Trauerwee ASBL an TSC Real Estate.",
+          "Standing alongside global charities and grief charity peers, Clarvia operates as a charity association and international NGO registered as a local nonprofit among charities in Luxembourg and NGO in Luxembourg peers (Clarvia ASBL, RCS F15680). Our unpaid founding board archives open datasets on CERN Zenodo and the EU OSOR, with support letters from Trauerwee ASBL and TSC Real Estate.",
+          "Acteur de la RSE Luxembourg et de l'écosystème associatif au Luxembourg pour tout don Luxembourg auprès des associations caritatives et fondation caritative (Clarvia ASBL, RCS F15680), notre conseil bénévole archive ses données ouvertes sur CERN Zenodo et l'OSOR, avec le soutien initial de Trauerwee ASBL et TSC Real Estate.",
+          "Gegründet als gemeinnütziger Verein in Luxemburg (Clarvia ASBL, RCS F15680) verbindet Clarvia globale Trauerhilfe mit maximaler Kostendisziplin als Alternative zu einer klassischen Spenden-Stiftung. Unser ehrenamtlicher Vorstand archiviert offene Datensätze auf CERN Zenodo und dem EU OSOR, begleitet von Trauerwee ASBL und TSC Real Estate.",
+          "Clarvia verbënnt déi weltwäit Reechwäit vun enger internationaler ONG mat enger schlanker, benevoler Féierung. Gegrënnt als lokal Lëtzebuerger ASBL (Clarvia ASBL, RCS F15680) sinn eis oppen Datesätz op CERN Zenodo an um EU OSOR archivéiert, mat Ënnerstëtzungsbréiwer vun Trauerwee ASBL an TSC Real Estate.",
         ),
       },
     ],
@@ -316,10 +316,10 @@ export function getMembershipTransparencySection(lang: Lang): {
     ),
     intro: l(
       lang,
-      "If you are researching reputable charities to donate to, nonprofits to donate to, or corporate giving programs with measurable public output, here is how Clarvia governs every euro.",
-      "Si vous comparez plusieurs associations caritatives pour faire un don association, une adhésion association ou un partenariat RSE entreprise, voici nos engagements vérifiables.",
-      "Wer nach Fragen wie „Wohin spenden?“ oder einer seriösen Hilfsorganisationen Liste über soziale Hilfsorganisationen sucht, erwartet belegbare Fakten. So setzt Clarvia jeden Förderbeitrag direkt ein.",
-      "Wien sech iwwer gemeinnëtzeg Organisatiounen a konkret Sozialprojeten informéiert, erwaart kloer a préifbar Fakten. Hei sinn eis Prinzipien.",
+      "If you are researching reputable charities to donate to, nonprofits to donate to, corporate charity sponsorship, or a public nonprofit sponsor partnership with measurable output, here is how Clarvia governs every euro and recognizes public allies.",
+      "Si vous comparez plusieurs associations caritatives pour faire un don association, structurer un engagement RSE entreprise ou devenir mécène avec reconnaissance publique sur clarvia.org, voici nos engagements vérifiables.",
+      "Wer sich fragt „Wohin spenden?“, seriöse Spendenorganisationen prüft, Corporate Volunteering plant oder als Unternehmen spenden und öffentlich als Partner sichtbar sein möchte, findet bei Clarvia belegbare Fakten.",
+      "Wien sech iwwer gemeinnëtzeg Organisatiounen, RSE Luxembourg a konkret Sozialprojeten informéiert, erwaart kloer a préifbar Fakten. Hei sinn eis Prinzipien.",
     ),
     items: [
       {
@@ -486,9 +486,9 @@ export function getMembershipFaqs(lang: Lang): MembershipFaqItem[] {
       ),
       answer: l(
         lang,
-        "Yes. Supporters who prefer a one-time contribution rather than monthly membership or corporate giving programs can make a custom one-time gift anytime via our Support page.",
-        "Oui. Les particuliers ou entreprises qui préfèrent un don ponctuel plutôt qu'une adhésion mensuelle ou un programme de mécénat entreprise peuvent effectuer un don libre à tout moment sur la page Soutenir.",
-        "Ja. Wer statt einer monatlichen Fördermitgliedschaft lieber gezielt soziale Projekte oder diese Spenden Aktion einmalig unterstützen möchte, kann jederzeit einen freien Beitrag über unsere Spendenseite leisten.",
+        "Yes. Supporters who prefer a one-time contribution, in memory donation, or tribute donation rather than recurring Associate Membership or corporate giving programs can make a custom one-time gift anytime via our Support page.",
+        "Oui. Les particuliers ou entreprises qui préfèrent une action RSE ponctuelle ou un don libre plutôt qu'une adhésion mensuelle ou un sponsoring associatif annuel peuvent contribuer à tout moment sur la page Soutenir.",
+        "Ja. Wer statt einer monatlichen Fördermitgliedschaft lieber gezielt soziale Projekte, Spenden im Trauerfall oder Spenden statt Geschenke einmalig unterstützen möchte, kann jederzeit über unsere Spendenseite beitragen.",
         "Jo. Wien léiwer en eenzelnen Don amplaz vun enger monatlecher Memberschaft mécht, kann zu all Moment iwwer eis Spendesäit en individuellen Bäitrag leeschten.",
       ),
     },
