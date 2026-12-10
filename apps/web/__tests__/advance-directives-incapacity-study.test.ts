@@ -36,19 +36,19 @@ function stripHtml(html: string): string {
 }
 
 describe("Global Atlas of Advance Directives, Incapacity Mandates & Cross-Border Portability (196 Countries + 40 Corridors)", () => {
-  it("covers all 196 sovereign terminal-illness-admin guides and all 40 cross-border-terminal-illness corridors (236 guides, 1,938 citations, 1,170 contacts)", () => {
+  it("covers all 196 sovereign terminal-illness-admin guides and all 40 cross-border-terminal-illness corridors (236 guides, 2,003 citations, 1,174 contacts)", () => {
     const study = getAdvanceDirectivesIncapacityStudy();
 
     expect(study.totalCountries).toBe(196);
     expect(study.totalCorridors).toBe(40);
     expect(study.totalGuidesInStudy).toBe(236);
     expect(study.macroRegionCount).toBe(5);
-    expect(study.totalVerifiedCitationsIn196Guides).toBe(1541);
-    expect(study.totalVerifiedContactsIn196Guides).toBe(852);
+    expect(study.totalVerifiedCitationsIn196Guides).toBe(1606);
+    expect(study.totalVerifiedContactsIn196Guides).toBe(856);
     expect(study.totalVerifiedCitationsIn40Corridors).toBe(397);
     expect(study.totalVerifiedContactsIn40Corridors).toBe(318);
-    expect(study.totalVerifiedCitationsCombined).toBe(1938);
-    expect(study.totalVerifiedContactsCombined).toBe(1170);
+    expect(study.totalVerifiedCitationsCombined).toBe(2003);
+    expect(study.totalVerifiedContactsCombined).toBe(1174);
     expect(study.rows).toHaveLength(196);
     expect(study.corridorRows).toHaveLength(40);
 
@@ -346,7 +346,7 @@ describe("Global Atlas of Advance Directives, Incapacity Mandates & Cross-Border
     };
     expect(parsedJson.summary.totalCountries).toBe(196);
     expect(parsedJson.summary.totalCorridors).toBe(40);
-    expect(parsedJson.summary.totalVerifiedCitationsCombined).toBe(1938);
+    expect(parsedJson.summary.totalVerifiedCitationsCombined).toBe(2003);
     expect(parsedJson.rows).toHaveLength(196);
     expect(parsedJson.corridorRows).toHaveLength(40);
 
