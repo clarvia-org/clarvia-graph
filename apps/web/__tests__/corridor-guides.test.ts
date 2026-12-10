@@ -1238,6 +1238,27 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     expect(shortGuideCardTitle(ukFranceTerminal)).toBe(
       "Terminal Illness & Advance Care: UK & France",
     );
+
+    const countryShortAliases: Record<string, string[]> = {
+      GB: ["UK", "United Kingdom"],
+      US: ["US", "United States"],
+      TR: ["Turkey", "Türkiye"],
+    };
+    for (const g of [...domestic, ...terminal]) {
+      if (getGuideSourcesVerifiedDate(g) >= "2026-12-10") {
+        const cardTitle = shortGuideCardTitle(g).toLowerCase();
+        const accepted = [
+          g.countryOfDeath.toLowerCase(),
+          ...(countryShortAliases[g.countryOfDeathCode] ?? []).map((s) =>
+            s.toLowerCase(),
+          ),
+        ];
+        expect(
+          accepted.some((tok) => cardTitle.includes(tok)),
+          `${g.slug}: shortGuideCardTitle "${shortGuideCardTitle(g)}" stripped country name`,
+        ).toBe(true);
+      }
+    }
   });
 
   it("keeps sharded guides/index.json and per-slug JSON files in exact 1:1 sync", () => {
