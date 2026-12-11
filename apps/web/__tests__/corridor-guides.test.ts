@@ -92,7 +92,6 @@ const LEGACY_CONTACT_HOST_MISMATCH_SLUGS = new Set([
   "mongolia-bereavement-checklist",
   "panama-bereavement-checklist",
   "philippines-us-bereavement-checklist",
-  "singapore-bereavement-checklist",
   "terminal-illness-admin-bangladesh",
   "terminal-illness-admin-ecuador",
   "terminal-illness-admin-panama",

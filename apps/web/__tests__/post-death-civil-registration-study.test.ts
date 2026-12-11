@@ -36,8 +36,8 @@ describe("Global Post-Death Civil Registration & Estate Administration Atlas (19
 
     expect(study.totalCountries).toBe(196);
     expect(study.macroRegionCount).toBe(5);
-    expect(study.totalVerifiedCitationsIn196Guides).toBe(2136);
-    expect(study.totalVerifiedContactsIn196Guides).toBe(876);
+    expect(study.totalVerifiedCitationsIn196Guides).toBe(2265);
+    expect(study.totalVerifiedContactsIn196Guides).toBe(893);
     expect(study.rows).toHaveLength(196);
 
     const seenCodes = new Set<string>();
@@ -290,7 +290,7 @@ describe("Global Post-Death Civil Registration & Estate Administration Atlas (19
       rows: unknown[];
     };
     expect(parsedJson.summary.totalCountries).toBe(196);
-    expect(parsedJson.summary.totalVerifiedCitationsIn196Guides).toBe(2136);
+    expect(parsedJson.summary.totalVerifiedCitationsIn196Guides).toBe(2265);
     expect(parsedJson.rows).toHaveLength(196);
 
     for (const relPath of [
