@@ -1238,6 +1238,7 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     );
 
     const countryShortAliases: Record<string, string[]> = {
+      AE: ["UAE", "United Arab Emirates"],
       GB: ["UK", "United Kingdom"],
       US: ["US", "United States"],
       TR: ["Turkey", "Türkiye"],
