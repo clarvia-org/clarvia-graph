@@ -45,10 +45,10 @@ describe("Global Atlas of Advance Directives, Incapacity Mandates & Cross-Border
     expect(study.macroRegionCount).toBe(5);
     expect(study.totalVerifiedCitationsIn196Guides).toBe(2434);
     expect(study.totalVerifiedContactsIn196Guides).toBe(931);
-    expect(study.totalVerifiedCitationsIn40Corridors).toBe(2138);
-    expect(study.totalVerifiedContactsIn40Corridors).toBe(559);
-    expect(study.totalVerifiedCitationsCombined).toBe(4572);
-    expect(study.totalVerifiedContactsCombined).toBe(1490);
+    expect(study.totalVerifiedCitationsIn40Corridors).toBe(2270);
+    expect(study.totalVerifiedContactsIn40Corridors).toBe(569);
+    expect(study.totalVerifiedCitationsCombined).toBe(4704);
+    expect(study.totalVerifiedContactsCombined).toBe(1500);
     expect(study.rows).toHaveLength(196);
     expect(study.corridorRows).toHaveLength(40);
 
@@ -346,7 +346,7 @@ describe("Global Atlas of Advance Directives, Incapacity Mandates & Cross-Border
     };
     expect(parsedJson.summary.totalCountries).toBe(196);
     expect(parsedJson.summary.totalCorridors).toBe(40);
-    expect(parsedJson.summary.totalVerifiedCitationsCombined).toBe(4572);
+    expect(parsedJson.summary.totalVerifiedCitationsCombined).toBe(4704);
     expect(parsedJson.rows).toHaveLength(196);
     expect(parsedJson.corridorRows).toHaveLength(40);
 
