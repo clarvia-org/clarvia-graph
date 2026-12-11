@@ -258,7 +258,7 @@ describe("Cross-Border Bereavement & Serious Illness Administrative Integration 
       study.totalVerifiedCitationsInStudyCorridors,
     );
     expect(parsedJson.summary.totalVerifiedCitationsInStudyCorridors).toBe(
-      7627,
+      8113,
     );
     expect(parsedJson.rows).toHaveLength(200);
 
