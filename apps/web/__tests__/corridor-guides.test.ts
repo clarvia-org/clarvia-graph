@@ -97,7 +97,6 @@ const LEGACY_CONTACT_HOST_MISMATCH_SLUGS = new Set([
   "terminal-illness-admin-ecuador",
   "terminal-illness-admin-panama",
   "terminal-illness-admin-serbia",
-  "terminal-illness-admin-ukraine",
 ]);
 
 function extractWordShingles(text: string, n = 5): Set<string> {
