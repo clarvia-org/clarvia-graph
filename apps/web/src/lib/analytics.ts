@@ -226,6 +226,34 @@ export function trackMembershipComplete(params: {
   }
 }
 
+export function trackMembershipFormInteract(params: {
+  field: "member_kind" | "billing_frequency";
+  value: string;
+  language?: string;
+}): void {
+  trackEvent("membership_form_interact", {
+    field: params.field,
+    value: params.value,
+    item_category: "associate_membership",
+    landing_variant: "membership",
+    ...(params.language ? { language: params.language } : {}),
+  });
+}
+
+export function trackMembershipCtaClick(params: {
+  source_surface: string;
+  target_type?: "individual" | "organization";
+  guide_slug?: string;
+  language?: string;
+}): void {
+  trackEvent("membership_cta_click", {
+    source_surface: params.source_surface.slice(0, 80),
+    ...(params.target_type ? { target_type: params.target_type } : {}),
+    ...(params.guide_slug ? { guide_slug: params.guide_slug.slice(0, 80) } : {}),
+    ...(params.language ? { language: params.language } : {}),
+  });
+}
+
 export function trackOfficialSourceClick(params: {
   slug: string;
   language?: string;

@@ -237,26 +237,16 @@ describe("associate-members helpers", () => {
       "utf8",
     );
     for (const phrase of [
-      "nonprofit organization",
-      "corporate social responsibility",
-      "corporate philanthropy",
-      "ESG strategy",
-      "charity partner",
-      "nonprofit partner",
-      "charity trustee",
-      "philanthropy foundation",
-      "international NGO",
-      "legacy giving",
-      "Luxembourg ASBL",
+      "Founding Patron",
+      "Mécène fondateur",
+      "Gründungsförderer",
+      "Grënnungsmäzen",
+      "Clarvia ASBL",
       "RCS F15680",
-      "association à but non lucratif",
-      "responsabilité sociétale",
-      "mécénat d'entreprise",
-      "intérêt général",
-      "gemeinnütziger Verein",
-      "Fördermitgliedschaft",
-      "CSR-Strategie",
-      "soziales Engagement",
+      "Articles 7 and 8",
+      "CERN Zenodo",
+      "EU OSOR",
+      "Stripe",
     ]) {
       expect(copySource, `membership-copy.ts must include "${phrase}"`).toContain(
         phrase,
@@ -265,48 +255,23 @@ describe("associate-members helpers", () => {
 
     const combinedMembershipCopy = `${pageSource}\n${copySource}`.toLowerCase();
     for (const phrase of [
-      "charity organizations",
-      "humanitarian organizations",
-      "global charities",
-      "international charities",
-      "support a charity",
-      "best charities to donate to",
-      "charities to donate to",
-      "nonprofit sponsorship",
-      "charity association",
-      "corporate giving programs",
-      "sponsor a charity",
-      "charities in luxembourg",
-      "ngo in luxembourg",
-      "top charities",
-      "donate to nonprofit",
-      "charities to support",
-      "nonprofits to donate to",
-      "association humanitaire",
-      "adhésion association",
-      "don association",
-      "faire un don association",
-      "aider une association",
-      "soutenir une association",
-      "mécénat associatif",
-      "mécénat entreprise",
-      "don entreprise",
-      "seriöse spendenorganisationen",
-      "hilfsorganisationen liste",
-      "gemeinnütziger verein spenden",
-      "gemeinnützige organisation",
-      "sponsoring verein",
-      "soziale projekte",
-      "unternehmen spenden",
-      "csr unternehmen",
-      "gemeinnützige projekte",
-      "wohin spenden",
+      "founding patron",
+      "mécène fondateur",
+      "gründungsförderer",
+      "grënnungsmäzen",
+      "196 countries",
+      "stripe invoice",
     ]) {
       expect(
         combinedMembershipCopy,
-        `Membership landing copy must include active keyword intent "${phrase}"`,
+        `Membership landing copy must include "${phrase}"`,
       ).toContain(phrase);
     }
+
+    // Ensure Ad Grants charity keyword stuffing is removed
+    expect(combinedMembershipCopy).not.toContain("best charities to donate to");
+    expect(combinedMembershipCopy).not.toContain("hilfsorganisationen liste");
+    expect(combinedMembershipCopy).not.toContain("wohin spenden");
 
     const routePageSource = fs.readFileSync(
       path.join(
@@ -337,6 +302,11 @@ describe("associate-members helpers", () => {
       "utf8",
     );
     expect(formSource).not.toContain("MarketingConsent");
+    expect(formSource).not.toContain("ambassadorAgreed");
+    expect(formSource).toContain('searchParams.get("type")');
+    expect(formSource).toContain('searchParams.get("billing")');
+    expect(formSource).toContain("trackMembershipFormInteract");
+    expect(formSource).toContain("accounting records");
 
     const showcaseSource = fs.readFileSync(
       path.join(
@@ -350,6 +320,13 @@ describe("associate-members helpers", () => {
       "utf8",
     );
     expect(showcaseSource).toContain("w-24 h-24");
+    expect(showcaseSource).toContain("SUPPORTERS");
+    expect(showcaseSource).not.toContain("Open Founding Seat");
+    expect(showcaseSource).not.toContain("remainingSlots");
+
+    expect(pageSource).toContain("SAMPLE");
+    expect(pageSource).toContain("Admission Certificate PDF");
+    expect(pageSource).toContain("LinkedIn Title & President Welcome");
   });
 });
 
@@ -397,6 +374,8 @@ describe("/api/donate associate_membership branch", () => {
     expect(mockSessionCreate).toHaveBeenCalledTimes(1);
     const arg = mockSessionCreate.mock.calls[0][0];
     expect(arg.mode).toBe("subscription");
+    expect(arg.tax_id_collection).toEqual({ enabled: true });
+    expect(arg.billing_address_collection).toBe("auto");
     expect(arg.line_items[0].price_data.unit_amount).toBe(48000);
     expect(arg.line_items[0].price_data.recurring.interval).toBe("year");
     expect(arg.success_url).toBe(
@@ -404,11 +383,14 @@ describe("/api/donate associate_membership branch", () => {
     );
     expect(arg.metadata).toMatchObject({
       program: "associate_membership",
+      patron_tier: "founding_patron",
       accounting_code: "7200",
       billing_interval: "year",
       member_display_name: "Dr. Claire Martin",
       ambassador_agreed: "true",
+      member_application: "true",
       publish_member: "true",
+      linkedin_welcome: "true",
       linkedin_url: "https://www.linkedin.com/in/claire-martin",
       marketing_opt_in: "true",
     });
@@ -416,7 +398,7 @@ describe("/api/donate associate_membership branch", () => {
     expect(arg.subscription_data.metadata).toEqual(arg.metadata);
   });
 
-  it("creates a monthly €40 Stripe subscription for private registration without LinkedIn URL", async () => {
+  it("creates a monthly €40 Stripe subscription without ambassadorAgreed and without LinkedIn URL", async () => {
     const res = await POST(
       makePostRequest(
         {
@@ -424,7 +406,6 @@ describe("/api/donate associate_membership branch", () => {
           type: "monthly",
           lang: "../../evil", // Unsafe lang must sanitize to "en"
           memberName: "Jean Dupont",
-          ambassadorAgreed: true,
           publishMember: false,
         },
         "198.51.100.12",
@@ -433,13 +414,18 @@ describe("/api/donate associate_membership branch", () => {
 
     expect(res.status).toBe(200);
     const arg = mockSessionCreate.mock.calls[0][0];
+    expect(arg.tax_id_collection).toEqual({ enabled: true });
+    expect(arg.billing_address_collection).toBe("auto");
     expect(arg.line_items[0].price_data.unit_amount).toBe(4000);
     expect(arg.line_items[0].price_data.recurring.interval).toBe("month");
     expect(arg.success_url).toBe(
       "https://clarvia.org/en/membership?joined=true&session_id={CHECKOUT_SESSION_ID}",
     );
+    expect(arg.metadata.patron_tier).toBe("founding_patron");
+    expect(arg.metadata.member_application).toBe("true");
     expect(arg.metadata.donation_type).toBe("monthly");
     expect(arg.metadata.publish_member).toBe("false");
+    expect(arg.metadata.linkedin_welcome).toBe("false");
     expect(arg.metadata.linkedin_url).toBeUndefined();
   });
 
@@ -452,8 +438,8 @@ describe("/api/donate associate_membership branch", () => {
           type: "annual",
           lang: "en",
           memberName: "Nordisk Care Partners",
-          ambassadorAgreed: true,
           publishMember: true,
+          linkedinWelcome: true,
           linkedinUrl: "linkedin.com/company/nordisk-care?trk=org",
         },
         "198.51.100.16",
@@ -464,30 +450,32 @@ describe("/api/donate associate_membership branch", () => {
     const arg = mockSessionCreate.mock.calls[0][0];
     expect(arg.metadata).toMatchObject({
       program: "associate_membership",
+      patron_tier: "founding_patron",
       accounting_code: "7200",
       member_kind: "organization",
       billing_interval: "year",
       member_display_name: "Nordisk Care Partners",
+      member_application: "true",
       publish_member: "true",
+      linkedin_welcome: "true",
       linkedin_url: "https://www.linkedin.com/company/nordisk-care",
     });
     expect(arg.metadata.marketing_opt_in).toBeUndefined();
     expect(arg.subscription_data.metadata).toEqual(arg.metadata);
   });
 
-  it("rejects missing ambassador agreement or invalid LinkedIn URL when publishMember is true", async () => {
-    const noCharter = await POST(
+  it("rejects invalid memberName or invalid LinkedIn URL when publishMember is true", async () => {
+    const shortName = await POST(
       makePostRequest(
         {
           program: "associate_membership",
           type: "monthly",
-          memberName: "Jean Dupont",
-          ambassadorAgreed: false,
+          memberName: "A",
         },
         "198.51.100.13",
       ),
     );
-    expect(noCharter.status).toBe(400);
+    expect(shortName.status).toBe(400);
 
     const badLinkedIn = await POST(
       makePostRequest(
@@ -495,7 +483,6 @@ describe("/api/donate associate_membership branch", () => {
           program: "associate_membership",
           type: "monthly",
           memberName: "Jean Dupont",
-          ambassadorAgreed: true,
           publishMember: true,
           linkedinUrl: "https://www.linkedin.com/posts/update-123",
         },

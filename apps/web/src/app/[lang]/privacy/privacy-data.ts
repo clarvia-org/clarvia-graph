@@ -18,7 +18,7 @@ export type PolicyData = {
 export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
   en: {
     title: "Privacy & Cookie Policy",
-    lastUpdated: "Last updated: 6 December 2026",
+    lastUpdated: "Last updated: 15 December 2026",
     sections: [
       {
         heading: "1. What Clarvia.org collects",
@@ -106,12 +106,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
         },
       },
       {
-        heading: "4. Donations, Associate Membership, and external payment services",
+        heading: "4. Donations, Founding Patrons (Associate Membership), and external payment services",
         body: [
           "Clarvia.org may link to or redirect you to external payment and donation services, such as Stripe, GitHub Sponsors, or Open Collective.",
           "Those services are separate from Clarvia.org and operate under their own privacy and cookie policies. Clarvia ASBL is not responsible for cookies or tracking used on external websites.",
-          "If you apply to join Clarvia ASBL as an Associate Member (as an individual or on behalf of an organisation), we record your name or organisation name and designated contact, email address, admission date, billing interval, and membership status in our internal Register of Associate Members as required under our Articles of Association and Luxembourg non-profit law (Articles 6(1)(b) and 6(1)(c) GDPR).",
-          "Public recognition in the Associate Members directory (displaying your name or organisation name, portrait or company logo, short headline, and personal or company LinkedIn link) is strictly optional and processed only with your explicit opt-in consent (Article 6(1)(a) GDPR). You may withdraw publication consent and request removal of your public card at any time via our Contact form without affecting your membership.",
+          "If you apply to join Clarvia ASBL as a Founding Patron (statutorily recorded as a non-voting Associate Member, either as an individual or on behalf of an organisation), we record your name or organisation name and designated contact, email address, admission date, billing interval, and membership status in our internal Register of Associate Members as required under our Articles of Association and Luxembourg non-profit law (Articles 6(1)(b) and 6(1)(c) GDPR). During Stripe Checkout, you may optionally provide a billing address, company name, and Tax or VAT ID so Stripe can issue an accounting invoice and receipt.",
+          "Public recognition on Clarvia.org and an optional public thank-you and welcome post on LinkedIn by Clarvia's President (displaying your name or organisation name, portrait or company logo, short title, and personal or company LinkedIn link) are strictly optional and processed only with your explicit opt-in consent (Article 6(1)(a) GDPR). You may withdraw publication consent and request removal of your public listing at any time via our Contact form without affecting your membership.",
           "Please do not include sensitive family, health, or bereavement details in payment references or donation messages.",
         ],
       },
@@ -170,7 +170,7 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
 
   fr: {
     title: "Politique de confidentialité et de cookies",
-    lastUpdated: "Dernière mise à jour : 6 décembre 2026",
+    lastUpdated: "Dernière mise à jour : 15 décembre 2026",
     sections: [
       {
         heading: "1. Ce que Clarvia.org collecte",
@@ -258,12 +258,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
         },
       },
       {
-        heading: "4. Dons, adhésion de membres adhérents et services de paiement externes",
+        heading: "4. Dons, mécènes fondateurs (membres adhérents) et services de paiement externes",
         body: [
           "Clarvia.org peut contenir des liens vers des services de paiement et de don externes ou vous y rediriger, notamment Stripe, GitHub Sponsors ou Open Collective.",
           "Ces services sont distincts de Clarvia.org et fonctionnent selon leurs propres politiques de confidentialité et de cookies. Clarvia ASBL n’est pas responsable des cookies ou du suivi utilisés sur des sites externes.",
-          "Si vous adhérez à Clarvia ASBL en tant que membre adhérent (à titre individuel ou pour une organisation), nous inscrivons votre nom ou la dénomination de l’organisation et du contact désigné, votre adresse e-mail, la date d’admission, la périodicité de cotisation et votre statut dans notre registre interne des membres adhérents conformément à nos statuts et au droit luxembourgeois des associations (articles 6(1)(b) et 6(1)(c) du RGPD).",
-          "La publication dans le répertoire des membres adhérents sur Clarvia.org (nom ou dénomination, photo ou logo, titre court et lien LinkedIn personnel ou d’entreprise) est strictement facultative et repose sur votre consentement explicite (article 6(1)(a) du RGPD). Vous pouvez retirer ce consentement et demander le retrait de votre mention publique à tout moment via notre formulaire de contact sans affecter votre adhésion.",
+          "Si vous rejoignez Clarvia ASBL comme mécène fondateur (statutairement inscrit en tant que membre adhérent sans droit de vote, à titre individuel ou pour une organisation), nous inscrivons votre nom ou la dénomination de l’organisation et du contact désigné, votre adresse e-mail, la date d’admission, la périodicité de cotisation et votre statut dans notre registre interne des membres adhérents conformément à nos statuts et au droit luxembourgeois des associations (articles 6(1)(b) et 6(1)(c) du RGPD). Lors du paiement Stripe, vous pouvez facultativement indiquer une adresse de facturation, une raison sociale et un numéro de TVA pour votre facture comptable.",
+          "La mention publique sur Clarvia.org et un message de bienvenue facultatif sur LinkedIn par le président de Clarvia (nom ou dénomination, photo ou logo, titre court et lien LinkedIn personnel ou d’entreprise) sont strictement facultatifs et reposent sur votre consentement explicite (article 6(1)(a) du RGPD). Vous pouvez retirer ce consentement et demander le retrait de votre mention publique à tout moment via notre formulaire de contact sans affecter votre adhésion.",
           "Veuillez ne pas inclure d’informations sensibles concernant votre famille, votre santé ou un deuil dans les références de paiement ou les messages de don.",
         ],
       },
@@ -322,7 +322,7 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
 
   de: {
     title: "Datenschutz- und Cookie-Richtlinie",
-    lastUpdated: "Zuletzt aktualisiert: 6. Dezember 2026",
+    lastUpdated: "Zuletzt aktualisiert: 15. Dezember 2026",
     sections: [
       {
         heading: "1. Was Clarvia.org erhebt",
@@ -410,12 +410,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
         },
       },
       {
-        heading: "4. Spenden, assoziierte Mitgliedschaft und externe Zahlungsdienste",
+        heading: "4. Spenden, Gründungsförderer (assoziierte Mitgliedschaft) und externe Zahlungsdienste",
         body: [
           "Clarvia.org kann auf externe Zahlungs- und Spendendienste wie Stripe, GitHub Sponsors oder Open Collective verlinken oder Sie dorthin weiterleiten.",
           "Diese Dienste sind von Clarvia.org getrennt und unterliegen ihren eigenen Datenschutz- und Cookie-Richtlinien. Clarvia ASBL ist nicht verantwortlich für Cookies oder Tracking auf externen Websites.",
-          "Wenn Sie Clarvia ASBL als assoziiertes Mitglied beitreten (als Einzelperson oder für ein Unternehmen bzw. eine Organisation), erfassen wir Ihren Namen bzw. den Unternehmensnamen und die Kontaktperson, Ihre E-Mail-Adresse, das Aufnahmedatum, das Abrechnungsintervall und Ihren Mitgliedsstatus im internen Register der assoziierten Mitglieder gemäß unserer Satzung und dem luxemburgischen Vereinsrecht (Artikel 6 Absatz 1 Buchstaben b und c DSGVO).",
-          "Die öffentliche Nennung im Verzeichnis auf Clarvia.org (Name bzw. Unternehmensname, Porträt oder Unternehmenslogo, Kurzbezeichnung und persönlicher oder Unternehmens-LinkedIn-Link) ist freiwillig und erfolgt ausschließlich auf Grundlage Ihrer ausdrücklichen Einwilligung (Artikel 6 Absatz 1 Buchstabe a DSGVO). Sie können diese Einwilligung jederzeit über unser Kontaktformular widerrufen, ohne dass Ihre Mitgliedschaft davon berührt wird.",
+          "Wenn Sie Clarvia ASBL als Gründungsförderer beitreten (satzungsgemäß erfasst als stimmrechtsloses assoziiertes Mitglied, als Einzelperson oder für ein Unternehmen bzw. eine Organisation), erfassen wir Ihren Namen bzw. den Unternehmensnamen und die Kontaktperson, Ihre E-Mail-Adresse, das Aufnahmedatum, das Abrechnungsintervall und Ihren Mitgliedsstatus im internen Register der assoziierten Mitglieder gemäß unserer Satzung und dem luxemburgischen Vereinsrecht (Artikel 6 Absatz 1 Buchstaben b und c DSGVO). Im Stripe-Checkout können Sie optional eine Rechnungsadresse, einen Firmennamen und eine Umsatzsteuer-ID für Ihre Buchhaltungsrechnung angeben.",
+          "Die öffentliche Nennung auf Clarvia.org sowie eine optionale öffentliche Begrüßung auf LinkedIn durch den Präsidenten von Clarvia (Name bzw. Unternehmensname, Porträt oder Unternehmenslogo, Kurzbezeichnung und persönlicher oder Unternehmens-LinkedIn-Link) sind freiwillig und erfolgen ausschließlich auf Grundlage Ihrer ausdrücklichen Einwilligung (Artikel 6 Absatz 1 Buchstabe a DSGVO). Sie können diese Einwilligung jederzeit über unser Kontaktformular widerrufen, ohne dass Ihre Mitgliedschaft davon berührt wird.",
           "Bitte geben Sie keine sensiblen Informationen zu Familie, Gesundheit oder Trauerfällen in Zahlungsreferenzen oder Spendennachrichten an.",
         ],
       },
