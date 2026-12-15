@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { type Lang, l } from "@/lib/i18n";
+import { type Lang, adsLanguageCode, l } from "@/lib/i18n";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import { headlineStyle } from "../data";
 
 export default function HomeMissionSection({ lang }: { lang: Lang }) {
@@ -37,13 +38,27 @@ export default function HomeMissionSection({ lang }: { lang: Lang }) {
             "Clarvia ass eng Associatioun ouni Gewënnzweck. Mir froe keng Fraisen, weisen keng Reklammen a verdéngen net un perséinlechen Donnéeën. Et gëtt keng Premium-Offeren a keng bezuelte Funktiounen. All Servicer si fir all Famill gratis."
           )}
         </p>
-        <p>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href={`/${lang}/about`}
             className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2 transition-colors"
           >
             {l(lang, "About Clarvia →", "À propos de Clarvia →", "Über Clarvia →", "Iwwer Clarvia →")}
           </Link>
+          <PatronCtaLink
+            href={`/${lang}/membership`}
+            sourceSurface="home_mission"
+            language={adsLanguageCode(lang)}
+            className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2 transition-colors"
+          >
+            {l(
+              lang,
+              "Support Clarvia as a Founding Patron →",
+              "Soutenir Clarvia comme mécène fondateur →",
+              "Clarvia als Gründungsförderer unterstützen →",
+              "Clarvia als Grënnungsmäzen ënnerstëtzen →",
+            )}
+          </PatronCtaLink>
         </p>
       </div>
     </section>

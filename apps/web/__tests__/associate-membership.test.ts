@@ -9,6 +9,7 @@ import {
   COHORT_ARCHETYPE_SLOTS,
   computeMemberInitials,
   getRemainingArchetypeSlots,
+  isPatronCalloutEligibleGuide,
   normalizeLinkedInProfileUrl,
 } from "@/content/associate-members";
 
@@ -681,4 +682,31 @@ describe("/api/donate associate_membership branch", () => {
     expect(bankDetailsSource).not.toContain("\u2014");
     expect(bankDetailsSource).not.toContain("\u2013");
   });
+
+  it.each([
+    { code1: "US", code2: "US", lang: "en", expected: true },
+    { code1: "ES", code2: "GB", lang: "en", expected: true },
+    { code1: "US", code2: "MX", lang: "en", expected: true },
+    { code1: "MA", code2: "FR", lang: "fr", expected: true },
+    { code1: "TR", code2: "DE", lang: "de", expected: true },
+    { code1: "LU", code2: "LU", lang: "lu", expected: true },
+    { code1: "KP", code2: "KP", lang: "en", expected: false },
+    { code1: "YE", code2: "YE", lang: "en", expected: false },
+    { code1: "SO", code2: "SO", lang: "en", expected: false },
+    { code1: "IN", code2: "IN", lang: "en", expected: false },
+    { code1: "BR", code2: "BR", lang: "en", expected: false },
+    { code1: "US", code2: "MX", lang: "es", expected: false },
+    { code1: "TR", code2: "DE", lang: "tr", expected: false },
+    { code1: "MA", code2: "FR", lang: "ar", expected: false },
+  ])(
+    "filters Founding Patron callouts selectively ($code1/$code2 on $lang -> $expected)",
+    ({ code1, code2, lang, expected }) => {
+      expect(
+        isPatronCalloutEligibleGuide(
+          { countryOfDeathCode: code1, citizenshipCountryCode: code2 },
+          lang,
+        ),
+      ).toBe(expected);
+    },
+  );
 });

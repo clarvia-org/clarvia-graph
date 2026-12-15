@@ -1,8 +1,9 @@
 import { type Metadata } from "next";
 import Link from "next/link";
-import { type Lang, LANGUAGES, l, tr } from "@/lib/i18n";
+import { type Lang, LANGUAGES, adsLanguageCode, l, tr } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import FooterSection from "../sections/FooterSection";
 import { headlineStyle } from "../data";
 
@@ -118,15 +119,21 @@ export default async function ForInstitutionsPage({
           <Link href={`/${lang}/contact`} className="btn-primary px-6 py-3 text-base text-center">
             {tr(lang, "Discuss institutional reuse")}
           </Link>
-          <Link href={`/${lang}/membership`} className="btn-secondary px-6 py-3 text-base text-center">
+          <PatronCtaLink
+            href={`/${lang}/membership?type=org&billing=annual`}
+            sourceSurface="for_institutions"
+            targetType="organization"
+            language={adsLanguageCode(lang)}
+            className="btn-secondary px-6 py-3 text-base text-center"
+          >
             {l(
               lang,
-              "Join as Associate Member",
-              "Devenir membre adhérent",
-              "Fördermitglied werden",
-              "Assoziéierte Member ginn",
+              "Become a Founding Patron",
+              "Devenir mécène fondateur",
+              "Gründungsförderer werden",
+              "Grënnungsmäzen ginn",
             )}
-          </Link>
+          </PatronCtaLink>
         </div>
       </main>
       <FooterSection lang={lang} />

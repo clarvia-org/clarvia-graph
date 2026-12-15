@@ -182,6 +182,11 @@ Clarvia is built by volunteers who care about making administrative guidance cle
 
 Want to see your name here? Check out [good first issues](https://github.com/clarvia-org/clarvia-graph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or read the [First Contribution Guide](docs/FIRST_CONTRIBUTION.md).
 
+## Support Clarvia
+
+Clarvia ASBL operates 100% free, ad-free guidance across 196 countries with an unpaid founding board.
+Individuals and organisations can sustain this open infrastructure as a **[Founding Patron](https://clarvia.org/en/membership?type=org&billing=annual)** (€40/month or €480/year, instant Stripe accounting receipt, optional public listing).
+
 ## License
 
 Path-scoped open licenses — enforced via [`REUSE.toml`](REUSE.toml):

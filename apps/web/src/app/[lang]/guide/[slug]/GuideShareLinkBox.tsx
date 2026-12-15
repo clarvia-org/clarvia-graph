@@ -5,7 +5,8 @@ import { type HTMLAttributes, useEffect, useId, useMemo, useRef } from "react";
 import { headlineStyle } from "@/app/[lang]/data";
 import { getGuideUiCopy } from "@/content/corridor-guide-ui";
 import { trackGuideShareCopy } from "@/lib/analytics";
-import type { Lang } from "@/lib/i18n";
+import { type Lang, adsLanguageCode, l } from "@/lib/i18n";
+import PatronCtaLink from "@/components/PatronCtaLink";
 
 export type CopyKind = "url" | "html" | "text";
 
@@ -157,6 +158,7 @@ export default function GuideShareLinkBox({
   body,
   snippetSuffix,
   plainTextOverride,
+  showPatronCallout = false,
 }: {
   slug: string;
   lang: string;
@@ -168,6 +170,7 @@ export default function GuideShareLinkBox({
   body?: string;
   snippetSuffix?: string;
   plainTextOverride?: string;
+  showPatronCallout?: boolean;
 }) {
   const ui = useMemo(() => getGuideUiCopy(lang), [lang]);
   const baseId = useId();
@@ -442,6 +445,27 @@ export default function GuideShareLinkBox({
           </p>
         </div>
       </details>
+
+      {showPatronCallout ? (
+        <p className="mt-4 pt-3 border-t border-calm-blue-100 text-xs text-calm-blue-600">
+          <PatronCtaLink
+            href={`/${siteLang}/membership?type=org&billing=annual`}
+            sourceSurface="guide_share_box"
+            targetType="organization"
+            guideSlug={slug}
+            language={adsLanguageCode(siteLang)}
+            className="font-medium text-calm-blue-700 underline hover:text-calm-blue-900"
+          >
+            {l(
+              siteLang,
+              "Sharing this guide with clients or employees? Help keep it free as a Founding Patron (€480/yr) →",
+              "Vous partagez ce guide avec des clients ou salariés ? Aidez à le garder gratuit comme mécène fondateur (480 €/an) →",
+              "Teilen Sie diesen Leitfaden mit Mandanten oder Mitarbeitenden? Halten Sie ihn als Gründungsförderer kostenlos (480 €/Jahr) →",
+              "Deelt Dir dëse Guide mat Clienten oder Mataarbechter? Hëlleft en als Grënnungsmäzen gratis ze halen (480 €/Joer) →",
+            )}
+          </PatronCtaLink>
+        </p>
+      ) : null}
     </div>
   );
 }

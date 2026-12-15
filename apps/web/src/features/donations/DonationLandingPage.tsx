@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Image from "next/image";
-import { type Lang, l } from "@/lib/i18n";
+import { type Lang, adsLanguageCode, l } from "@/lib/i18n";
 import { headlineStyle, TESTIMONIALS } from "@/app/[lang]/data";
 import FooterSection from "@/app/[lang]/sections/FooterSection";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import BankTransferDetails, { PostLuxembourgNote } from "./BankTransferDetails";
 import DonationForm from "./DonationForm";
 import DonationSuccessTracker from "./DonationSuccessTracker";
@@ -172,6 +173,46 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
                     )}
                   </p>
                 </div>
+              </div>
+            )}
+
+            {/* Compact Founding Patrons callout near top of /support */}
+            {config.showCorporateSponsors && (
+              <div className="rounded-2xl border border-calm-lilac-300/70 bg-white/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-calm-blue-800">
+                    {l(
+                      lang,
+                      "Joining for yourself or your organisation (€40/mo or €480/yr)?",
+                      "Adhérer à titre personnel ou pour votre organisation (40 €/mois ou 480 €/an) ?",
+                      "Privat oder als Unternehmen fördern (40 €/Monat oder 480 €/Jahr)?",
+                      "Privat oder fir Är Entreprise ënnerstëtzen (40 €/Mount oder 480 €/Joer)?",
+                    )}
+                  </p>
+                  <p className="text-xs text-calm-blue-600 mt-0.5">
+                    {l(
+                      lang,
+                      "Become a Founding Patron with an instant Admission Certificate, Stripe accounting receipt, and optional public recognition.",
+                      "Devenez mécène fondateur avec certificat d'admission, facture Stripe et mention publique facultative.",
+                      "Werden Sie Gründungsförderer mit sofortigem Zertifikat, Stripe-Rechnung und optionaler Nennung.",
+                      "Gitt Grënnungsmäzen mat direkt Zertifikat, Stripe-Rechnung an optionaler Ernimmung.",
+                    )}
+                  </p>
+                </div>
+                <PatronCtaLink
+                  href={`/${lang}/membership`}
+                  sourceSurface="support_page"
+                  language={adsLanguageCode(lang)}
+                  className="btn-secondary text-xs sm:text-sm px-4 py-2 min-h-11 inline-flex items-center justify-center shrink-0 whitespace-nowrap"
+                >
+                  {l(
+                    lang,
+                    "Founding Patrons →",
+                    "Mécènes fondateurs →",
+                    "Gründungsförderer →",
+                    "Grënnungsmäzen →",
+                  )}
+                </PatronCtaLink>
               </div>
             )}
 
@@ -451,7 +492,7 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
           </section>
         )}
 
-        {/* Associate Membership & Corporate sponsors blocks */}
+        {/* Founding Patrons & Corporate sponsors blocks */}
         {config.showCorporateSponsors && (
           <section
             className="mt-16 pt-12 border-t border-calm-blue-200/50 space-y-10"
@@ -464,34 +505,36 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
               >
                 {l(
                   lang,
-                  "Associate Membership & Mission Ambassadors",
-                  "Membres adhérents et ambassadeurs de la mission",
-                  "Assoziierte Mitgliedschaft & Botschafter",
-                  "Assoziéiert Memberschaft & Ambassadeuren",
+                  "Founding Patrons (Individuals & Organisations)",
+                  "Mécènes fondateurs (particuliers et organisations)",
+                  "Gründungsförderer (Einzelpersonen & Unternehmen)",
+                  "Grënnungsmäzen (Privatpersounen & Entreprisen)",
                 )}
               </h2>
               <div className="glass-panel p-6 border border-white/60">
                 <p className="text-sm text-calm-blue-600 leading-relaxed mb-3">
                   {l(
                     lang,
-                    "Individuals and companies sustaining Clarvia's live, free non-profit guidance across 196 countries and sharing our mission in their networks may join as Associate Members (€40/month or €480/year, zero liability, optional LinkedIn recognition).",
-                    "Particuliers et entreprises soutenant durablement le service gratuit à but non lucratif de Clarvia dans 196 pays et le relayant dans leur réseau peuvent adhérer comme membres adhérents (40 €/mois ou 480 €/an, sans responsabilité, mention LinkedIn facultative).",
-                    "Einzelpersonen und Unternehmen, die Clarvias kostenlosen Non-Profit-Dienst in 196 Ländern dauerhaft fördern und in ihrem Netzwerk teilen möchten, können als assoziiertes Mitglied beitreten (40 €/Monat oder 480 €/Jahr, ohne Haftung, optionale LinkedIn-Nennung).",
-                    "Privatpersounen an Entreprisen, déi de gratis Non-Profit-Service vu Clarvia an 196 Länner dauerhaft ënnerstëtzen an an hirem Netzwierk deele wëllen, kënnen als assoziéierte Member bäitrieden (40 €/Mount oder 480 €/Joer, ouni Haftung, optional LinkedIn-Ernimmung).",
+                    "Individuals and companies sustaining Clarvia's live, free non-profit guidance across 196 countries may join as Founding Patrons (€40/month or €480/year, non-voting Associate Member status with zero liability, instant Stripe accounting receipt, and optional LinkedIn recognition).",
+                    "Particuliers et entreprises soutenant durablement le service gratuit à but non lucratif de Clarvia dans 196 pays peuvent rejoindre les mécènes fondateurs (40 €/mois ou 480 €/an, statut statutaire sans droit de vote ni responsabilité, facture Stripe immédiate et mention LinkedIn facultative).",
+                    "Einzelpersonen und Unternehmen, die Clarvias kostenlosen Non-Profit-Dienst in 196 Ländern dauerhaft fördern möchten, können als Gründungsförderer beitreten (40 €/Monat oder 480 €/Jahr, stimmrechtsloser Satzungsstatus ohne Haftung, sofortige Stripe-Rechnung und optionale LinkedIn-Nennung).",
+                    "Privatpersounen an Entreprisen, déi de gratis Non-Profit-Service vu Clarvia an 196 Länner dauerhaft ënnerstëtze wëllen, kënnen als Grënnungsmäzen bäitrieden (40 €/Mount oder 480 €/Joer, ouni Stëmmrecht an ouni Haftung, direkt Stripe-Rechnung an optional LinkedIn-Ernimmung).",
                   )}
                 </p>
-                <Link
+                <PatronCtaLink
                   href={`/${lang}/membership`}
+                  sourceSurface="support_page"
+                  language={adsLanguageCode(lang)}
                   className="btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
                 >
                   {l(
                     lang,
-                    "Explore Associate Membership →",
-                    "Découvrir le statut de membre adhérent →",
-                    "Assoziierte Mitgliedschaft ansehen →",
-                    "Assoziéiert Memberschaft entdecken →",
+                    "Explore Founding Patrons →",
+                    "Découvrir les mécènes fondateurs →",
+                    "Gründungsförderer ansehen →",
+                    "Grënnungsmäzen entdecken →",
                   )}
-                </Link>
+                </PatronCtaLink>
               </div>
             </div>
 
@@ -528,12 +571,29 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
                     "Sponsore kënne fir hir Ënnerstëtzung genannt ginn, mee Sponsoring gëtt keen Afloss op d'Orientéierung, keen Zougang zu Benotzerdonnéeën, keng Recommandatiounen, keng bevorzugt Plazéierung, keng Exklusivitéit a keng Ënnerstëtzungsempfehlung."
                   )}
                 </p>
-                <Link
-                  href={`/${lang}/contact`}
-                  className="btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
-                >
-                  {l(lang, "Get in touch", "Nous contacter", "Kontakt aufnehmen", "Mellt Iech bei eis")}
-                </Link>
+                <div className="flex flex-wrap gap-3">
+                  <PatronCtaLink
+                    href={`/${lang}/membership?type=org&billing=annual`}
+                    sourceSurface="support_page"
+                    targetType="organization"
+                    language={adsLanguageCode(lang)}
+                    className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                  >
+                    {l(
+                      lang,
+                      "Join as Corporate Founding Patron (€480/yr) →",
+                      "Rejoindre comme mécène entreprise (480 €/an) →",
+                      "Als Unternehmensförderer beitreten (480 €/Jahr) →",
+                      "Als Entreprise-Mäzen bäitrieden (480 €/Joer) →",
+                    )}
+                  </PatronCtaLink>
+                  <Link
+                    href={`/${lang}/contact`}
+                    className="btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
+                  >
+                    {l(lang, "Get in touch", "Nous contacter", "Kontakt aufnehmen", "Mellt Iech bei eis")}
+                  </Link>
+                </div>
               </div>
             </div>
           </section>

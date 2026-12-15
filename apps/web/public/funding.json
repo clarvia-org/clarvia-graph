@@ -48,6 +48,12 @@
         "type": "bank",
         "address": "https://clarvia.org/en/support",
         "description": "Bank-transfer details for Clarvia ASBL are published on this page. Institutional funders may contact opensource@clarvia.org for due-diligence and transfer documentation."
+      },
+      {
+        "guid": "clarvia-patron",
+        "type": "other",
+        "address": "https://clarvia.org/en/membership?type=org&billing=annual",
+        "description": "Self-serve Founding Patron subscription (€40/month or €480/year) for individuals and organisations via Stripe Checkout (statutory non-voting Associate Member status with instant accounting receipt and optional public listing)."
       }
     ],
     "plans": [
@@ -61,6 +67,30 @@
         "frequency": "one-time",
         "channels": [
           "clarvia-bank"
+        ]
+      },
+      {
+        "guid": "founding-patron-monthly",
+        "status": "active",
+        "name": "Founding Patron (Monthly)",
+        "description": "Monthly Founding Patron contribution (€40/month) sustaining free, source-verified 196-country guidance, open datasets, and continuous verification.",
+        "amount": 40,
+        "currency": "EUR",
+        "frequency": "monthly",
+        "channels": [
+          "clarvia-patron"
+        ]
+      },
+      {
+        "guid": "founding-patron-annual",
+        "status": "active",
+        "name": "Founding Patron (Annual)",
+        "description": "Annual Founding Patron contribution (€480/year) for organisations and individuals, including instant Stripe accounting receipt and optional public listing on clarvia.org.",
+        "amount": 480,
+        "currency": "EUR",
+        "frequency": "yearly",
+        "channels": [
+          "clarvia-patron"
         ]
       },
       {
