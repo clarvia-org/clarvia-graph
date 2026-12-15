@@ -22,6 +22,9 @@ function switchLangPath(pathname: string, nextLang: Lang): string {
   if (rest[0] === "research" && nextLang !== "en") {
     return `/${nextLang}/for-institutions`;
   }
+  if (rest[0] === "resources" && nextLang !== "en") {
+    return `/${nextLang}/for-institutions`;
+  }
   return rest.length ? `/${nextLang}/${rest.join("/")}` : `/${nextLang}`;
 }
 

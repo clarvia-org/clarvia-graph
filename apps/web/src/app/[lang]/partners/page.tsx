@@ -130,12 +130,35 @@ export default async function PartnersPage({
           </p>
         </section>
 
-        <p className="text-base text-calm-blue-600 leading-relaxed mb-8">
+        <p className="text-base text-calm-blue-600 leading-relaxed mb-4">
           {tr(lang, "Questions about a partnership or a ref slug:")}{" "}
           <Link href={`/${lang}/contact`} className="underline font-medium text-calm-blue-700">
             {tr(lang, "Contact Clarvia")}
           </Link>.
         </p>
+
+        <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-4 mb-8 space-y-2 text-sm text-calm-blue-700">
+          <p className="font-semibold text-calm-blue-800">
+            Employer, HR &amp; legal practitioner references (EN)
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              <Link href="/en/resources/workplace-bereavement-kit" className="underline font-medium hover:text-calm-blue-900">
+                Free Workplace Bereavement Resource Kit (copy-paste intranet &amp; manager templates)
+              </Link>
+            </li>
+            <li>
+              <Link href="/en/resources/global-employer-bereavement-caregiver-leave" className="underline font-medium hover:text-calm-blue-900">
+                Global Employer Bereavement &amp; Caregiver Leave Reference (196 Countries)
+              </Link>
+            </li>
+            <li>
+              <Link href="/en/resources/cross-border-estate-apostille-reference" className="underline font-medium hover:text-calm-blue-900">
+                Cross-Border Estate, Probate &amp; Apostille Desk Reference
+              </Link>
+            </li>
+          </ul>
+        </div>
 
         <div className="glass-panel p-5 border border-white/75 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-calm-blue-600 leading-relaxed">

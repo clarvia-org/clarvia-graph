@@ -4,6 +4,7 @@ import {
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
   RESEARCH_REDIRECTS,
+  RESOURCES_REDIRECTS,
 } from "./src/lib/i18n";
 import {
   API_NO_STORE_HEADER_LIST,
@@ -47,6 +48,7 @@ const nextConfig: NextConfig = {
       ...ASK_PATH_REDIRECTS,
       ...LEGACY_GUIDANCE_REDIRECTS,
       ...RESEARCH_REDIRECTS,
+      ...RESOURCES_REDIRECTS,
     ];
   },
 };

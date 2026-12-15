@@ -82,12 +82,34 @@ export default async function ForInstitutionsPage({
           <h2 className="text-xl font-semibold text-calm-blue-800 mb-3" style={headlineStyle}>
             {tr(lang, "Who it is for")}
           </h2>
-          <p className="text-base text-calm-blue-600 leading-relaxed">
+          <p className="text-base text-calm-blue-600 leading-relaxed mb-4">
             {tr(
               lang,
               "Public-interest teams can inspect, reuse, and adapt this infrastructure. Official source material remains subject to its own terms.",
             )}
           </p>
+          <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-4 space-y-2 text-sm text-calm-blue-700">
+            <p className="font-semibold text-calm-blue-800">
+              Practitioner &amp; HR desk references (English)
+            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>
+                <Link href="/en/resources/global-employer-bereavement-caregiver-leave" className="underline font-medium hover:text-calm-blue-900">
+                  Global Employer Bereavement &amp; Caregiver Leave Reference (196 Countries)
+                </Link>
+              </li>
+              <li>
+                <Link href="/en/resources/cross-border-estate-apostille-reference" className="underline font-medium hover:text-calm-blue-900">
+                  Cross-Border Estate, Probate &amp; Apostille Desk Reference (196 Countries &amp; 200 Corridors)
+                </Link>
+              </li>
+              <li>
+                <Link href="/en/resources/workplace-bereavement-kit" className="underline font-medium hover:text-calm-blue-900">
+                  Free Workplace Bereavement Resource Kit for Employers &amp; HR
+                </Link>
+              </li>
+            </ul>
+          </div>
         </section>
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">

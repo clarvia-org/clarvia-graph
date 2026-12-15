@@ -704,6 +704,23 @@ export default async function ResearchHubPage({
           </ul>
         </section>
 
+        <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-5 mb-6 space-y-2 text-sm text-calm-blue-700">
+          <p className="font-semibold text-calm-blue-800">
+            Practitioner Desk References Derived From These Datasets
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+            <Link href="/en/resources/global-employer-bereavement-caregiver-leave" className="underline font-medium hover:text-calm-blue-900">
+              Employer Bereavement &amp; Caregiver Leave (196 Countries) →
+            </Link>
+            <Link href="/en/resources/cross-border-estate-apostille-reference" className="underline font-medium hover:text-calm-blue-900">
+              Estate, Probate &amp; Apostille Desk Reference →
+            </Link>
+            <Link href="/en/resources/workplace-bereavement-kit" className="underline font-medium hover:text-calm-blue-900">
+              Workplace Bereavement Kit →
+            </Link>
+          </div>
+        </div>
+
         <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <p className="font-semibold text-calm-blue-800">
