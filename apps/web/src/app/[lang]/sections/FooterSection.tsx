@@ -51,10 +51,10 @@ export default function FooterSection({ lang }: { lang: Lang }) {
           href: `/${lang}/membership`,
           label: l(
             lang,
-            "Associate Membership",
-            "Membre adhérent",
-            "Assoziierte Mitgliedschaft",
-            "Assoziéiert Memberschaft",
+            "Founding Patrons",
+            "Mécènes fondateurs",
+            "Gründungsförderer",
+            "Grënnungsmäzen",
           ),
         },
         {

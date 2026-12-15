@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import FooterSection from "../../sections/FooterSection";
 import { headlineStyle } from "../../data";
 import GuideShareLinkBox from "../../guide/[slug]/GuideShareLinkBox";
@@ -1126,8 +1127,28 @@ export default async function GlobalPostDeathCivilRegistrationAtlasPage({
           />
         </div>
 
+        <div className="max-w-3xl mt-8 rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold text-calm-blue-800">
+              Support this open research
+            </p>
+            <p className="text-sm text-calm-blue-600 mt-0.5">
+              Help keep Clarvia’s 196-country civil-registration datasets and guides open and free as a Founding Patron (€40/mo or €480/yr).
+            </p>
+          </div>
+          <PatronCtaLink
+            href="/en/membership?type=org&billing=annual"
+            sourceSurface="research_study"
+            targetType="organization"
+            language="en"
+            className="btn-secondary px-4 py-2.5 text-sm inline-flex items-center shrink-0 whitespace-nowrap"
+          >
+            Become a Founding Patron →
+          </PatronCtaLink>
+        </div>
+
         {/* Support signpost for families */}
-        <div className="max-w-3xl mt-10 rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-3xl mt-6 rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-calm-blue-800">
               Looking for practical administrative guidance for your own country?

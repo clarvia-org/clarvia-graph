@@ -1,8 +1,9 @@
 import { type Metadata } from "next";
 import Link from "next/link";
-import { type Lang, LANGUAGES, l, tr } from "@/lib/i18n";
+import { type Lang, LANGUAGES, adsLanguageCode, l, tr } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import FooterSection from "../sections/FooterSection";
 import { headlineStyle } from "../data";
 import PartnerLinkBuilder from "./PartnerLinkBuilder";
@@ -140,24 +141,27 @@ export default async function PartnersPage({
           <p className="text-sm text-calm-blue-600 leading-relaxed">
             {l(
               lang,
-              "Organisations and CSR teams wishing to support Clarvia's free 196-country guidance library financially can also join our Founding Cohort as non-voting Associate Members (€40/month or €480/year).",
-              "Les organisations et équipes RSE souhaitant soutenir financièrement les guides gratuits de Clarvia dans 196 pays peuvent également adhérer comme membres adhérents sans droit de vote (40 €/mois ou 480 €/an).",
-              "Unternehmen und CSR-Teams, die Clarvias kostenlose Leitfäden in 196 Ländern finanziell fördern möchten, können unserer Gründerkohorte als stimmrechtslose Fördermitglieder beitreten (40 €/Monat oder 480 €/Jahr).",
-              "Organisatiounen an CSR-Ekippen, déi d'gratis Guiden vu Clarvia an 196 Länner finanziell ënnerstëtze wëllen, kënnen eiser Grënnerkohort als assoziéiert Memberen ouni Stëmmrecht bäitrieden (40 €/Mount oder 480 €/Joer).",
+              "Organisations and CSR teams wishing to support Clarvia's free 196-country guidance library financially can join as Founding Patrons (€40/month or €480/year, non-voting Associate Member status with instant Stripe accounting receipt).",
+              "Les organisations et équipes RSE souhaitant soutenir financièrement les guides gratuits de Clarvia dans 196 pays peuvent devenir mécènes fondateurs (40 €/mois ou 480 €/an, statut statutaire sans droit de vote et facture Stripe immédiate).",
+              "Unternehmen und CSR-Teams, die Clarvias kostenlose Leitfäden in 196 Ländern finanziell fördern möchten, können als Gründungsförderer beitreten (40 €/Monat oder 480 €/Jahr, stimmrechtsloser Status mit sofortiger Stripe-Rechnung).",
+              "Organisatiounen an CSR-Ekippen, déi d'gratis Guiden vu Clarvia an 196 Länner finanziell ënnerstëtze wëllen, kënnen als Grënnungsmäzen bäitrieden (40 €/Mount oder 480 €/Joer, ouni Stëmmrecht a mat direkter Stripe-Rechnung).",
             )}
           </p>
-          <Link
-            href={`/${lang}/membership`}
+          <PatronCtaLink
+            href={`/${lang}/membership?type=org&billing=annual`}
+            sourceSurface="partners"
+            targetType="organization"
+            language={adsLanguageCode(lang)}
             className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm shrink-0"
           >
             {l(
               lang,
-              "Explore Associate Membership →",
-              "Découvrir le statut de membre adhérent →",
-              "Fördermitgliedschaft ansehen →",
-              "Assoziéiert Memberschaft entdecken →",
+              "Become a Founding Patron →",
+              "Devenir mécène fondateur →",
+              "Gründungsförderer werden →",
+              "Grënnungsmäzen ginn →",
             )}
-          </Link>
+          </PatronCtaLink>
         </div>
       </main>
       <FooterSection lang={lang} />

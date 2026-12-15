@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import FooterSection from "../sections/FooterSection";
 import { headlineStyle } from "../data";
 import { pageMetadata } from "@/lib/page-meta";
@@ -702,6 +703,26 @@ export default async function ResearchHubPage({
             </li>
           </ul>
         </section>
+
+        <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <p className="font-semibold text-calm-blue-800">
+              Support this open research
+            </p>
+            <p className="text-sm text-calm-blue-600 mt-0.5">
+              Clarvia ASBL publishes all 196-country datasets under CC BY 4.0 with an unpaid board. Help sustain our open research and free guides as a Founding Patron (€40/mo or €480/yr).
+            </p>
+          </div>
+          <PatronCtaLink
+            href="/en/membership?type=org&billing=annual"
+            sourceSurface="research_hub"
+            targetType="organization"
+            language="en"
+            className="btn-secondary px-4 py-2.5 text-sm inline-flex items-center shrink-0 whitespace-nowrap"
+          >
+            Become a Founding Patron →
+          </PatronCtaLink>
+        </div>
 
         <div className="rounded-xl border border-calm-blue-200 bg-white/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

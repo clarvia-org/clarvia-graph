@@ -4,6 +4,28 @@ export const ASSOCIATE_MONTHLY_EUR = 40;
 export const ASSOCIATE_ANNUAL_EUR = 480;
 export const FOUNDING_COHORT_YEARS = "2026-2027";
 
+const PATRON_CALLOUT_SITE_LANGS = new Set(["en", "fr", "de", "lu"]);
+
+/** High-income / OECD / corporate-expat markets where Founding Patron outreach is contextually relevant. */
+export const PATRON_CALLOUT_ELIGIBLE_COUNTRIES: ReadonlySet<string> = new Set([
+  "US", "CA", "GB", "IE", "AU", "NZ",
+  "LU", "CH", "LI", "MC", "DE", "AT", "FR", "BE", "NL",
+  "NO", "SE", "DK", "FI", "IS",
+  "ES", "IT", "PT", "MT", "CY",
+  "SG", "JP", "KR", "AE", "HK", "IL", "QA",
+]);
+
+export function isPatronCalloutEligibleGuide(
+  guide: { countryOfDeathCode: string; citizenshipCountryCode: string },
+  lang: string,
+): boolean {
+  if (!PATRON_CALLOUT_SITE_LANGS.has(lang)) return false;
+  return (
+    PATRON_CALLOUT_ELIGIBLE_COUNTRIES.has(guide.countryOfDeathCode) ||
+    PATRON_CALLOUT_ELIGIBLE_COUNTRIES.has(guide.citizenshipCountryCode)
+  );
+}
+
 export type MemberKind = "individual" | "organization";
 
 export type LocalisedMemberCopy = {

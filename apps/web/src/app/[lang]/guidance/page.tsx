@@ -1,9 +1,10 @@
 import { type Metadata } from "next";
 import Link from "next/link";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, LANGUAGES, tr } from "@/lib/i18n";
+import { type Lang, LANGUAGES, adsLanguageCode, l, tr } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import FooterSection from "../sections/FooterSection";
 import { headlineStyle } from "../data";
 import {
@@ -333,14 +334,29 @@ export default async function GuidanceHubPage({
 
         <GuidanceBrowser lang={lang} countries={countries} items={items} />
 
-        <p className="mt-10">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
           <Link
             href={siteAskHref(lang)}
             className="text-calm-blue-700 font-medium underline"
           >
             {tr(lang, "Ask Clarvia")}
           </Link>
-        </p>
+          <PatronCtaLink
+            href={`/${lang}/membership?type=org&billing=annual`}
+            sourceSurface="guidance_hub"
+            targetType="organization"
+            language={adsLanguageCode(lang)}
+            className="text-sm text-calm-blue-600 hover:text-calm-blue-900 underline underline-offset-2"
+          >
+            {l(
+              lang,
+              "Keep these 196-country guides free as a Founding Patron →",
+              "Garder ces guides gratuits comme mécène fondateur →",
+              "Diese Leitfäden als Gründungsförderer kostenlos halten →",
+              "Dës Guiden als Grënnungsmäzen gratis halen →",
+            )}
+          </PatronCtaLink>
+        </div>
       </main>
       <FooterSection lang={lang} />
     </>

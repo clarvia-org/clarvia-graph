@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, l, LANGUAGES, hreflangLanguages, tr } from "@/lib/i18n";
+import { type Lang, adsLanguageCode, l, LANGUAGES, hreflangLanguages, tr } from "@/lib/i18n";
 import Header from "@/components/Header";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import { headlineStyle } from "../data";
 import FooterSection from "../sections/FooterSection";
 import FoundingSection from "../sections/FoundingSection";
@@ -279,23 +280,25 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p>
               {l(
                 lang,
-                "Our operations are supported by donations, Associate Members, corporate sponsors, grant funding, and volunteer contributions. Our tools, data, and source code are all freely available to the public.",
-                "Nos activités sont soutenues par les dons, les membres adhérents, les sponsors d'entreprise, les subventions et les contributions bénévoles. Nos outils, nos données et notre code source sont librement accessibles au public.",
-                "Unsere Arbeit wird durch Spenden, assoziierte Mitglieder, Unternehmenssponsoren, Fördermittel und ehrenamtliche Beiträge ermöglicht. Unsere Werkzeuge, Daten und unser Quellcode sind der Öffentlichkeit frei zugänglich.",
-                "Eis Aarbecht gëtt duerch Spenden, assoziéiert Memberen, Entreprisesponsoren, Subventiounen a fräiwëlleg Bäiträg ënnerstëtzt. Eis Tools, Donnéeën an eise Quellcode si fir de Public fräi zougänglech.",
+                "Our operations are supported by donations, Founding Patrons (statutory non-voting Associate Members), corporate sponsors, grant funding, and volunteer contributions. Our tools, data, and source code are all freely available to the public.",
+                "Nos activités sont soutenues par les dons, les mécènes fondateurs (membres adhérents sans droit de vote), les sponsors d'entreprise, les subventions et les contributions bénévoles. Nos outils, nos données et notre code source sont librement accessibles au public.",
+                "Unsere Arbeit wird durch Spenden, Gründungsförderer (stimmrechtslose assoziierte Mitglieder), Unternehmenssponsoren, Fördermittel und ehrenamtliche Beiträge ermöglicht. Unsere Werkzeuge, Daten und unser Quellcode sind der Öffentlichkeit frei zugänglich.",
+                "Eis Aarbecht gëtt duerch Spenden, Grënnungsmäzen (assoziéiert Memberen ouni Stëmmrecht), Entreprisesponsoren, Subventiounen a fräiwëlleg Bäiträg ënnerstëtzt. Eis Tools, Donnéeën an eise Quellcode si fir de Public fräi zougänglech.",
               )}{" "}
-              <Link
+              <PatronCtaLink
                 href={`/${lang}/membership`}
+                sourceSurface="about_page"
+                language={adsLanguageCode(lang)}
                 className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2"
               >
                 {l(
                   lang,
-                  "Associate Membership →",
-                  "Adhérer comme membre adhérent →",
-                  "Assoziierte Mitgliedschaft →",
-                  "Assoziéiert Memberschaft →",
+                  "Founding Patrons →",
+                  "Mécènes fondateurs →",
+                  "Gründungsförderer →",
+                  "Grënnungsmäzen →",
                 )}
-              </Link>
+              </PatronCtaLink>
             </p>
             <p>
               {l(

@@ -159,5 +159,22 @@ describe("GuideShareLinkBox", () => {
     expect(html).toContain(GUIDE_UI_COPY.ar.shareBoxHeading);
     expect(html).toContain('href="/en/partners"');
     expect(html).toContain('dir="ltr"');
+    expect(html).not.toContain("/membership");
+  });
+
+  it("renders the Founding Patron link only when showPatronCallout is enabled", () => {
+    const html = renderToStaticMarkup(
+      createElement(GuideShareLinkBox, {
+        slug: "mexico-us-bereavement-checklist",
+        lang: "en",
+        siteLang: "en",
+        canonicalUrl: "https://clarvia.org/en/guide/mexico-us-bereavement-checklist",
+        anchorTitle: "Mexico & US Bereavement Checklist",
+        showPatronCallout: true,
+      }),
+    );
+
+    expect(html).toContain('href="/en/membership?type=org&amp;billing=annual"');
+    expect(html).toContain("Founding Patron");
   });
 });

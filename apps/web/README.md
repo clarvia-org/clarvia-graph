@@ -65,6 +65,10 @@ Personal case intake, user accounts, case management, unpublished reviewer notes
 
 Issues and PRs go to [`clarvia-org/clarvia-graph`](https://github.com/clarvia-org/clarvia-graph). See the root [CONTRIBUTING.md](../../CONTRIBUTING.md) and org [community guide](https://github.com/clarvia-org/.github/blob/main/CONTRIBUTING.md).
 
+## Support Clarvia
+
+Individuals and organisations wishing to keep `clarvia.org` free and ad-free across 196 countries can join as a **[Founding Patron](https://clarvia.org/en/membership?type=org&billing=annual)** (€40/month or €480/year, instant Stripe accounting receipt, optional public listing).
+
 ## License
 
 Code: [Apache-2.0](LICENSE). Graph-derived content may be under CC-BY-4.0 as published by the data layer.
