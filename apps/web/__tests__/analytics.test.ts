@@ -13,6 +13,8 @@ import {
   trackDonationComplete,
   trackGuideShareCopy,
   trackMembershipComplete,
+  trackMembershipCtaClick,
+  trackMembershipFormInteract,
   trackMembershipSepaExpand,
   trackOfficialSourceClick,
   trackPageView,
@@ -377,6 +379,35 @@ describe("Google Ads / GA4 helpers", () => {
         language: "lb",
       });
       expect(gtag.mock.calls.some((call) => call[1] === "official_source_click")).toBe(false);
+      expect(gtag.mock.calls.some((call) => call[1] === "conversion")).toBe(false);
+    });
+
+    it("fires informational membership_form_interact and membership_cta_click without Ads conversion pings", () => {
+      trackMembershipFormInteract({
+        field: "member_kind",
+        value: "organization",
+        language: "en",
+      });
+      expect(gtag).toHaveBeenCalledWith("event", "membership_form_interact", {
+        field: "member_kind",
+        value: "organization",
+        item_category: "associate_membership",
+        landing_variant: "membership",
+        language: "en",
+      });
+
+      trackMembershipCtaClick({
+        source_surface: "guide_share_box",
+        target_type: "organization",
+        guide_slug: "mexico-us-bereavement-checklist",
+        language: "en",
+      });
+      expect(gtag).toHaveBeenCalledWith("event", "membership_cta_click", {
+        source_surface: "guide_share_box",
+        target_type: "organization",
+        guide_slug: "mexico-us-bereavement-checklist",
+        language: "en",
+      });
       expect(gtag.mock.calls.some((call) => call[1] === "conversion")).toBe(false);
     });
   });

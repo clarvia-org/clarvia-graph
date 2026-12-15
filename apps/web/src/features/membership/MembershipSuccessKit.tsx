@@ -11,6 +11,7 @@ import {
 } from "@/content/associate-members";
 import { trackMembershipComplete } from "@/lib/analytics";
 import { type Lang, l } from "@/lib/i18n";
+import { getPatronTitle } from "./membership-copy";
 
 export interface MembershipSuccessKitProps {
   lang: Lang;
@@ -112,10 +113,10 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
       >
         {l(
           lang,
-          "Verifying your Associate Membership session with Stripe...",
-          "Vérification de votre adhésion auprès de Stripe...",
-          "Ihre Mitgliedschaftssitzung wird bei Stripe geprüft...",
-          "Är Memberschaft gëtt bei Stripe iwwerpréift...",
+          "Verifying your Founding Patron confirmation with Stripe...",
+          "Vérification de votre confirmation auprès de Stripe...",
+          "Ihre Bestätigung wird bei Stripe geprüft...",
+          "Är Bestätegung gëtt bei Stripe iwwerpréift...",
         )}
       </div>
     );
@@ -130,19 +131,19 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
         <p className="font-semibold text-calm-blue-800">
           {l(
             lang,
-            "Associate Membership application received: awaiting payment settlement",
-            "Demande d'adhésion enregistrée : en attente de compensation bancaire",
-            "Aufnahmeantrag eingegangen: Zahlungsausgleich ausstehend",
-            "Opnamufro registréiert: Bezuelung gëtt nach ofgewéckelt",
+            "Founding Patron registration received: awaiting payment settlement",
+            "Enregistrement de mécène fondateur reçu : en attente de règlement bancaire",
+            "Registrierung als Gründungsförderer eingegangen: Zahlungsausgleich ausstehend",
+            "Registréierung als Grënnungsmäzen eragaangen: Bezuelung gëtt nach ofgewéckelt",
           )}
         </p>
         <p className="text-pretty">
           {l(
             lang,
-            "Thank you. Stripe has recorded your subscription mandate and will issue your confirmation once the bank transfer clears.",
-            "Merci. Stripe a bien enregistré votre mandat et vous adressera votre confirmation dès réception du règlement bancaire.",
-            "Vielen Dank. Stripe hat Ihr Mandat erfasst und sendet Ihre Bestätigung, sobald die Bankzahlung abgeschlossen ist.",
-            "Merci. Stripe huet Äert Mandat registréiert a schéckt Är Bestätegung, soubal d'Bankbezuelung ofgeschloss ass.",
+            "Thank you. Stripe has recorded your mandate and will issue your invoice and confirmation once the bank transfer clears.",
+            "Merci. Stripe a bien enregistré votre mandat et vous adressera votre facture et confirmation dès réception du règlement.",
+            "Vielen Dank. Stripe hat Ihr Mandat erfasst und sendet Ihre Rechnung und Bestätigung, sobald die Zahlung abgeschlossen ist.",
+            "Merci. Stripe huet Äert Mandat registréiert a schéckt Är Rechnung a Bestätegung, soubal d'Bezuelung ofgeschloss ass.",
           )}
         </p>
       </div>
@@ -159,38 +160,33 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
     }
   }
 
-  const linkedinRoleTitle = l(
-    lang,
-    `Associate Member & Mission Ambassador (Founding Cohort ${FOUNDING_COHORT_YEARS})`,
-    `Membre adhérent et ambassadeur (Cohorte fondatrice ${FOUNDING_COHORT_YEARS})`,
-    `Assoziiertes Mitglied & Botschafter (Gründerkohorte ${FOUNDING_COHORT_YEARS})`,
-    `Assoziéierte Member & Ambassadeur (Grënnerkohort ${FOUNDING_COHORT_YEARS})`,
-  );
+  const patronTitle = getPatronTitle(lang);
+  const linkedinRoleTitle = `${patronTitle} · Clarvia (${FOUNDING_COHORT_YEARS})`;
 
   const linkedinProfileBio = l(
     lang,
-    "Associate Member of Clarvia, an independent nonprofit organization providing 1,000+ free, official-source guides across 196 countries and 14 languages (https://clarvia.org).",
-    "Membre adhérent de Clarvia, association à but non lucratif indépendante mettant à disposition plus de 1 000 guides gratuits et sourcés dans 196 pays et 14 langues (https://clarvia.org).",
-    "Fördermitglied von Clarvia, einer unabhängigen gemeinnützigen Organisation mit über 1.000 kostenlosen, amtlich belegten Leitfäden in 196 Ländern und 14 Sprachen (https://clarvia.org).",
-    "Assoziéierte Member vu Clarvia, enger onofhängeger gemeinnëtzeger Organisatioun mat iwwer 1.000 gratis, op offiziellen Quelle baséierte Guiden an 196 Länner a 14 Sproochen (https://clarvia.org).",
+    "Founding Patron of Clarvia, an independent nonprofit organization providing 1,000+ free, official-source serious-illness and bereavement guides across 196 countries and 14 languages (https://clarvia.org).",
+    "Mécène fondateur de Clarvia, association à but non lucratif indépendante mettant à disposition plus de 1 000 guides gratuits et sourcés dans 196 pays et 14 langues (https://clarvia.org).",
+    "Gründungsförderer von Clarvia, einer unabhängigen gemeinnützigen Organisation mit über 1.000 kostenlosen, amtlich belegten Leitfäden in 196 Ländern und 14 Sprachen (https://clarvia.org).",
+    "Grënnungsmäzen vu Clarvia, enger onofhängeger gemeinnëtzeger Organisatioun mat iwwer 1.000 gratis, op offiziellen Quelle baséierte Guiden an 196 Länner a 14 Sproochen (https://clarvia.org).",
   );
 
   const postDraftOne = l(
     lang,
-    "When a family faces serious illness or post-loss administration, especially across borders and languages, statutory deadlines begin immediately.\n\nWe have joined Clarvia, an independent nonprofit organization, as an Associate Member in its Founding Cohort to help keep its live 1,000+ guide library across 196 countries 100% free and ad-free for families worldwide: https://clarvia.org/en/membership",
-    "Lorsqu'une famille fait face à la maladie grave ou au décès d'un proche, en particulier entre plusieurs pays ou langues, les démarches administratives s'imposent immédiatement.\n\nNous avons rejoint l'association à but non lucratif Clarvia en tant que membre adhérent au sein de sa cohorte fondatrice afin de contribuer à maintenir ses plus de 1 000 guides couvrant 196 pays 100 % gratuits et sans publicité : https://clarvia.org/fr/membership",
-    "Wenn eine Familie mit schwerer Krankheit oder einem Todesfall konfrontiert wird, besonders über Ländergrenzen und Sprachbarrieren hinweg, beginnen behördliche Fristen sofort.\n\nWir unterstützen den gemeinnützigen Verein Clarvia als Fördermitglied der Gründerkohorte, damit über 1.000 Leitfäden in 196 Ländern dauerhaft kostenlos und werbefrei für alle Familien bleiben: https://clarvia.org/de/membership",
-    "Wann eng Famill mat schwéierer Krankheet oder engem Doudesfall konfrontéiert gëtt, besonnesch iwwer Landesgrenzen a Sproochen ewech, fänken déi administrativ Fristen direkt un.\n\nMir sinn der gemeinnëtzeger Organisatioun Clarvia als assoziéierte Member an der Grënnerkohort bäigetrueden, fir ze hëllefen, iwwer 1.000 Guiden an 196 Länner fir all Famill gratis ze halen: https://clarvia.org/lu/membership",
+    "When a family faces serious illness or bereavement, especially across borders and languages, administrative deadlines start immediately.\n\nWe have joined Clarvia as a Founding Patron to help keep its 1,000+ official-source guide library across 196 countries 100% free and ad-free for families worldwide: https://clarvia.org/en/membership",
+    "Lorsqu'une famille fait face à la maladie grave ou au décès d'un proche, en particulier entre plusieurs pays ou langues, les démarches administratives s'imposent immédiatement.\n\nNous avons rejoint Clarvia en tant que mécène fondateur pour contribuer à maintenir ses plus de 1 000 guides couvrant 196 pays 100 % gratuits et sans publicité : https://clarvia.org/fr/membership",
+    "Wenn eine Familie mit schwerer Krankheit oder einem Todesfall konfrontiert wird, besonders über Ländergrenzen hinweg, beginnen behördliche Fristen sofort.\n\nWir unterstützen Clarvia als Gründungsförderer, damit über 1.000 amtlich belegte Leitfäden in 196 Ländern dauerhaft kostenlos und werbefrei für alle Familien bleiben: https://clarvia.org/de/membership",
+    "Wann eng Famill mat schwéierer Krankheet oder engem Doudesfall konfrontéiert gëtt, besonnesch iwwer Landesgrenzen ewech, fänken déi administrativ Fristen direkt un.\n\nMir ënnerstëtze Clarvia als Grënnungsmäzen, fir ze hëllefen, iwwer 1.000 Guiden an 196 Länner fir all Famill gratis ze halen: https://clarvia.org/lu/membership",
   );
 
   const displayMemberName =
     certificateName.trim() ||
     l(
       lang,
-      "Admitted Associate Member",
-      "Membre adhérent admis",
-      "Aufgenommenes Mitglied",
-      "Opgehollene Member",
+      "Admitted Founding Patron",
+      "Mécène fondateur admis",
+      "Aufgenommener Gründungsförderer",
+      "Opgeholle Grënnungsmäzen",
     );
 
   return (
@@ -212,34 +208,34 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
         <h2
           id="welcome-member-heading"
           className="text-2xl sm:text-3xl font-semibold text-calm-blue-800 mb-2 text-balance"
-          style={{ fontFamily: headlineStyle.fontFamily }}
+          style={headlineStyle}
         >
           {l(
             lang,
-            "Welcome to Clarvia's Founding Cohort",
-            "Bienvenue au sein de la cohorte fondatrice de Clarvia",
-            "Willkommen in der Gründerkohorte von Clarvia",
-            "Wëllkomm an der Grënnerkohort vu Clarvia",
+            "Welcome as a Founding Patron of Clarvia",
+            "Bienvenue parmi les mécènes fondateurs de Clarvia",
+            "Willkommen als Gründungsförderer von Clarvia",
+            "Wëllkomm als Grënnungsmäzen vu Clarvia",
           )}
         </h2>
         <p className="text-sm sm:text-base text-calm-blue-600 leading-relaxed text-pretty">
           {l(
             lang,
-            "Thank you for supporting free guidance for families worldwide. Stripe has emailed your receipt; if you opted in to public recognition, your portrait or company logo card will go live within 1 to 2 business days.",
-            "Merci de soutenir nos ressources gratuites dans le monde entier. Stripe vous a envoyé votre reçu ; si vous avez choisi la publication, votre carte avec photo ou logo sera mise en ligne sous 1 à 2 jours ouvrés.",
-            "Vielen Dank für Ihre Unterstützung. Stripe hat Ihnen Ihren Beleg per E-Mail gesendet; bei aktivierter Veröffentlichung erscheint Ihre Porträt- oder Logokarte innerhalb von 1 bis 2 Werktagen.",
-            "Merci fir Är Ënnerstëtzung. Stripe huet Iech Är Quittung per E-Mail geschéckt; wann Dir d'Verëffentlechung gewielt hutt, gëtt Är Kaart bannent 1 bis 2 Aarbechtsdeeg opgeschalt.",
+            "Thank you for keeping Clarvia free for families worldwide. Stripe has emailed your invoice and receipt; if you opted in to public recognition, your card will go live and Clarvia's President will share a personal thank-you and welcome on LinkedIn within 1 to 2 business days.",
+            "Merci de garder Clarvia gratuit dans le monde entier. Stripe vous a envoyé votre facture et reçu ; si vous avez choisi la mention publique, votre carte sera mise en ligne et le président de Clarvia vous adressera un mot de bienvenue sur LinkedIn sous 1 à 2 jours ouvrés.",
+            "Vielen Dank für Ihre Unterstützung. Stripe hat Ihnen Rechnung und Beleg per E-Mail gesendet; bei aktivierter öffentlicher Nennung erscheint Ihre Karte innerhalb von 1 bis 2 Werktagen und Clarvias Präsident begrüßt Sie persönlich auf LinkedIn.",
+            "Merci fir Är Ënnerstëtzung. Stripe huet Iech Är Rechnung a Quittung per E-Mail geschéckt; wann Dir d'ëffentlech Ernimmung gewielt hutt, geet Är Kaart bannent 1 bis 2 Aarbechtsdeeg online an de President begréisst Iech perséinlech op LinkedIn.",
           )}
         </p>
 
-        {/* Member Ambassador Kit */}
+        {/* Patron LinkedIn Kit */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <div className="rounded-xl border border-calm-blue-200 bg-calm-blue-50/60 p-4 flex flex-col justify-between">
             <div>
               <h3 className="text-sm font-semibold text-calm-blue-800 mb-1">
                 {l(
                   lang,
-                  "1. LinkedIn Credentials (Personal or Company)",
+                  "1. LinkedIn Title (Personal or Company)",
                   "1. Mention LinkedIn (profil personnel ou entreprise)",
                   "1. LinkedIn-Eintrag (Person oder Unternehmen)",
                   "1. LinkedIn-Andrag (Persoun oder Entreprise)",
@@ -248,10 +244,10 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
               <p className="text-xs text-calm-blue-600 mb-2">
                 {l(
                   lang,
-                  "Use on your personal profile, company LinkedIn page, or designated contact person:",
-                  "Utilisable sur votre profil personnel, votre page entreprise ou par un contact désigné :",
-                  "Für Ihr persönliches Profil, Ihre Unternehmensseite oder eine benannte Kontaktperson:",
-                  "Fir Äre perséinleche Profil, Är Firmesäit oder eng designéiert Kontaktpersoun:",
+                  "Ready to copy for your profile, company page, or designated contact:",
+                  "Prêt à copier sur votre profil, page entreprise ou contact désigné :",
+                  "Zum Kopieren für Ihr Profil, Ihre Unternehmensseite oder Kontaktperson:",
+                  "Prett fir op Äre Profil, Är Firmesäit oder eng Kontaktpersoun:",
                 )}
               </p>
               <div className="rounded-lg bg-white border border-calm-blue-200/80 p-2.5 text-xs text-calm-blue-700 space-y-1">
@@ -266,11 +262,11 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
                 type="button"
                 onClick={() =>
                   copySnippet(
-                    `${linkedinRoleTitle}\nClarvia\n\n${linkedinProfileBio}`,
+                    `${linkedinRoleTitle}\n\n${linkedinProfileBio}`,
                     "credential",
                   )
                 }
-                className="btn-secondary text-xs px-3.5 py-2 min-h-10"
+                className="btn-secondary text-xs px-3.5 py-2 min-h-11"
               >
                 {copiedKey === "credential"
                   ? l(lang, "Copied!", "Copié !", "Kopiert!", "Kopéiert!")
@@ -318,7 +314,7 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
               <button
                 type="button"
                 onClick={() => copySnippet(postDraftOne, "post")}
-                className="btn-secondary text-xs px-3.5 py-2 min-h-10"
+                className="btn-secondary text-xs px-3.5 py-2 min-h-11"
               >
                 {copiedKey === "post"
                   ? l(lang, "Copied!", "Copié !", "Kopiert!", "Kopéiert!")
@@ -345,10 +341,10 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
             >
               {l(
                 lang,
-                "Member or company name on your Admission Certificate",
-                "Nom du membre ou de l'entreprise sur le certificat",
-                "Mitglieds- oder Unternehmensname auf dem Zertifikat",
-                "Numm vum Member oder der Entreprise um Zertifikat",
+                "Patron or company name on your Admission Certificate",
+                "Nom du mécène ou de l'entreprise sur le certificat",
+                "Name oder Unternehmen auf dem Zertifikat",
+                "Numm vum Mäzen oder der Entreprise um Zertifikat",
               )}
             </label>
             <input
@@ -411,10 +407,10 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
           <p className="text-xs font-semibold uppercase tracking-widest text-calm-lilac-600 mb-2">
             {l(
               lang,
-              `Certificate of Admission · Founding Cohort (${FOUNDING_COHORT_YEARS})`,
-              `Certificat d'admission · Cohorte fondatrice (${FOUNDING_COHORT_YEARS})`,
-              `Aufnahmebestätigung · Gründerkohorte (${FOUNDING_COHORT_YEARS})`,
-              `Opnambestätegung · Grënnerkohort (${FOUNDING_COHORT_YEARS})`,
+              `Certificate of Admission · ${patronTitle} (${FOUNDING_COHORT_YEARS})`,
+              `Certificat d'admission · ${patronTitle} (${FOUNDING_COHORT_YEARS})`,
+              `Aufnahmebestätigung · ${patronTitle} (${FOUNDING_COHORT_YEARS})`,
+              `Opnambestätegung · ${patronTitle} (${FOUNDING_COHORT_YEARS})`,
             )}
           </p>
           <h3
@@ -426,10 +422,10 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
           <p className="text-sm text-calm-blue-700 leading-relaxed mb-6">
             {l(
               lang,
-              "is hereby admitted as a Contributing Associate Member of Clarvia pursuant to Articles 7 and 8 of the Articles of Association, supporting free, multilingual administrative guidance for families across 196 countries.",
-              "est admis(e) en qualité de membre adhérent cotisant de Clarvia conformément aux articles 7 et 8 des statuts, en soutien à un accompagnement administratif gratuit et multilingue pour les familles dans 196 pays.",
-              "wird hiermit gemäß Artikel 7 und 8 der Satzung als beitragendes assoziiertes Mitglied von Clarvia aufgenommen, zur Unterstützung kostenloser, mehrsprachiger Orientierung für Familien in 196 Ländern.",
-              "gëtt heimat geméiss Artikel 7 an 8 vun de Statuten als assoziéierte Member vu Clarvia opgeholl, fir gratis méisproocheg Orientéierung fir Familljen an 196 Länner z'ënnerstëtzen.",
+              `is hereby admitted as a ${patronTitle} of Clarvia, supporting free, multilingual serious-illness and bereavement guidance for families across 196 countries.`,
+              `est admis(e) en qualité de ${patronTitle} de Clarvia, en soutien à un accompagnement administratif gratuit et multilingue pour les familles dans 196 pays.`,
+              `wird hiermit als ${patronTitle} von Clarvia aufgenommen, zur Unterstützung kostenloser, mehrsprachiger Orientierung für Familien in 196 Ländern.`,
+              `gëtt heimat als ${patronTitle} vu Clarvia opgeholl, fir gratis méisproocheg Orientéierung fir Familljen an 196 Länner z'ënnerstëtzen.`,
             )}
           </p>
 
@@ -447,22 +443,13 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
                 </span>{" "}
                 {viewState.admittedDate}
               </p>
-              <p>
-                <span className="font-semibold text-calm-blue-800">
-                  {l(
-                    lang,
-                    "Membership category:",
-                    "Catégorie :",
-                    "Kategorie:",
-                    "Kategorie:",
-                  )}
-                </span>{" "}
+              <p className="mt-1">
                 {l(
                   lang,
-                  "Contributing Associate Member (non-voting, zero liability)",
-                  "Membre adhérent cotisant (sans droit de vote, sans responsabilité)",
-                  "Beitragendes assoziiertes Mitglied (stimmrechtslos, ohne Haftung)",
-                  "Assoziéierte Member (ouni Stëmmrecht, ouni Haftung)",
+                  "Recorded in the statutory register as a non-voting Contributing Associate Member pursuant to Articles 7 and 8 of the Articles of Association (zero fiduciary liability).",
+                  "Inscrit au registre statutaire en qualité de membre adhérent cotisant sans droit de vote conformément aux articles 7 et 8 des statuts (sans responsabilité).",
+                  "Satzungsgemäß erfasst als beitragendes stimmrechtsloses assoziiertes Mitglied gemäß Artikel 7 und 8 der Satzung (ohne Haftung).",
+                  "Statutaresch erfaasst als bäidroenden assoziéierte Member ouni Stëmmrecht geméiss Artikel 7 an 8 vun de Statuten (ouni Haftung).",
                 )}
               </p>
             </div>

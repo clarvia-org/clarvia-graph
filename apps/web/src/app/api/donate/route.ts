@@ -63,28 +63,28 @@ function getMembershipProductCopy(
 ): { name: string; description: string } {
   if (lang === "fr" || lang === "lu") {
     return {
-      name: "Clarvia (association \u00e0 but non lucratif) : Membre adh\u00e9rent",
+      name: "Clarvia (association \u00e0 but non lucratif) : M\u00e9c\u00e8ne fondateur",
       description:
         interval === "year"
-          ? `${amount} \u20AC/an \u00b7 Cotisation de membre adh\u00e9rent sans droit de vote`
-          : `${amount} \u20AC/mois \u00b7 Cotisation de membre adh\u00e9rent sans droit de vote`,
+          ? `${amount} \u20AC/an \u00b7 Cotisation statutaire de membre adh\u00e9rent sans droit de vote`
+          : `${amount} \u20AC/mois \u00b7 Cotisation statutaire de membre adh\u00e9rent sans droit de vote`,
     };
   }
   if (lang === "de") {
     return {
-      name: "Clarvia Non-Profit: Assoziiertes Mitglied",
+      name: "Clarvia Non-Profit: Gr\u00fcndungsf\u00f6rderer",
       description:
         interval === "year"
-          ? `${amount} \u20AC/Jahr \u00b7 Satzungsm\u00e4\u00dfiger Beitrag ohne Stimmrecht`
-          : `${amount} \u20AC/Monat \u00b7 Satzungsm\u00e4\u00dfiger Beitrag ohne Stimmrecht`,
+          ? `${amount} \u20AC/Jahr \u00b7 Satzungsm\u00e4\u00dfiger Beitrag als assoziiertes Mitglied ohne Stimmrecht`
+          : `${amount} \u20AC/Monat \u00b7 Satzungsm\u00e4\u00dfiger Beitrag als assoziiertes Mitglied ohne Stimmrecht`,
     };
   }
   return {
-    name: "Clarvia Non-Profit: Associate Membership",
+    name: "Clarvia Non-Profit: Founding Patron",
     description:
       interval === "year"
-        ? `\u20AC${amount}/year \u00b7 Non-voting Associate Member contribution`
-        : `\u20AC${amount}/month \u00b7 Non-voting Associate Member contribution`,
+        ? `\u20AC${amount}/year \u00b7 Statutory non-voting Associate Member contribution`
+        : `\u20AC${amount}/month \u00b7 Statutory non-voting Associate Member contribution`,
   };
 }
 
@@ -169,6 +169,7 @@ export async function POST(req: NextRequest) {
     memberName?: string;
     ambassadorAgreed?: boolean;
     publishMember?: boolean;
+    linkedinWelcome?: boolean;
     linkedinUrl?: string;
     marketingOptIn?: boolean;
     consentTextVersion?: string;
@@ -197,18 +198,11 @@ export async function POST(req: NextRequest) {
   const stripeLocale: Stripe.Checkout.SessionCreateParams["locale"] =
     lang === "fr" || lang === "lu" ? "fr" : lang === "de" ? "de" : "en";
 
-  // ── Branch 1: Statutory Associate Membership (Account 7200) ───────────
+  // ── Branch 1: Statutory Associate Membership / Founding Patron (Account 7200) ───────────
   if (body.program === "associate_membership") {
     if (body.type !== "monthly" && body.type !== "annual") {
       return NextResponse.json(
         { error: "Invalid membership billing interval." },
-        { status: 400, headers: withNoStoreHeaders() },
-      );
-    }
-
-    if (body.ambassadorAgreed !== true) {
-      return NextResponse.json(
-        { error: "Ambassador charter agreement is required." },
         { status: 400, headers: withNoStoreHeaders() },
       );
     }
@@ -248,18 +242,24 @@ export async function POST(req: NextRequest) {
     const amount =
       billingInterval === "year" ? ASSOCIATE_ANNUAL_EUR : ASSOCIATE_MONTHLY_EUR;
     const amountCents = amount * 100;
+    const linkedinWelcome = publishMember && body.linkedinWelcome !== false;
 
     const metadata: Record<string, string> = {
       program: "associate_membership",
+      patron_tier: "founding_patron",
       accounting_code: "7200",
       member_kind: memberKind,
       billing_interval: billingInterval,
       locale: lang,
       member_display_name: cleanMemberName,
-      ambassador_agreed: "true",
+      member_application: "true",
       publish_member: publishMember ? "true" : "false",
+      linkedin_welcome: linkedinWelcome ? "true" : "false",
     };
 
+    if (body.ambassadorAgreed === true) {
+      metadata.ambassador_agreed = "true";
+    }
     if (billingInterval === "month") {
       metadata.donation_type = "monthly";
     }
@@ -269,7 +269,7 @@ export async function POST(req: NextRequest) {
 
     attachSharedMetadata(metadata, {
       ...body,
-      consentTextVersion: body.consentTextVersion || "associate-member-v1",
+      consentTextVersion: body.consentTextVersion || "founding-patron-v3",
       landingVariant: body.landingVariant || "membership",
     });
 
@@ -284,6 +284,8 @@ export async function POST(req: NextRequest) {
     try {
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
+        tax_id_collection: { enabled: true },
+        billing_address_collection: "auto",
         metadata,
         subscription_data: {
           metadata,

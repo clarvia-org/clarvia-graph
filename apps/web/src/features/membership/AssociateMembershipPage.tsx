@@ -19,81 +19,42 @@ import CohortShowcase from "./CohortShowcase";
 import MembershipForm from "./MembershipForm";
 import MembershipSuccessKit from "./MembershipSuccessKit";
 import {
-  getMembershipAudienceSection,
-  getMembershipBenefits,
   getMembershipFaqs,
+  getMembershipHighlights,
   getMembershipProofStats,
-  getMembershipTransparencySection,
-  type MembershipAudienceCard,
-  type MembershipBenefitItem,
+  getPatronTitle,
+  type MembershipHighlightItem,
 } from "./membership-copy";
 
 const STRIPE_BILLING_PORTAL_URL =
   process.env.NEXT_PUBLIC_STRIPE_BILLING_PORTAL_URL ??
   "https://billing.stripe.com/p/login/cNieVd5j90I9dOs2d3b3q00";
 
-function BenefitIcon({ icon }: { icon: MembershipBenefitItem["icon"] }) {
-  switch (icon) {
-    case "linkedin":
+function HighlightIcon({ id }: { id: MembershipHighlightItem["id"] }) {
+  switch (id) {
+    case "access":
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-          <path d="M19 3A2 2 0 0121 5v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-        </svg>
-      );
-    case "portrait":
-      return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="12" cy="8.5" r="3.5" />
-          <path strokeLinecap="round" d="M5 19.5c1.6-3 4.1-4.5 7-4.5s5.4 1.5 7 4.5" />
-        </svg>
-      );
-    case "cohort":
-      return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l2.5 5.1 5.6.8-4.1 4 1 5.6L12 15.8 7 18.5l1-5.6-4.1-4 5.6-.8L12 3z" />
-        </svg>
-      );
-    case "certificate":
-      return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="2" />
-          <path strokeLinecap="round" d="M8 9h8M8 13h8M8 17h5" />
-        </svg>
-      );
-    case "shield":
-      return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v6c0 4.5-3 7.9-7 9-4-1.1-7-4.5-7-9V6l7-3z" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
-        </svg>
-      );
-    case "globe":
-      return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-4 h-4 stroke-current" fill="none" strokeWidth="1.9" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <path strokeLinecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18" />
         </svg>
       );
-  }
-}
-
-function AudienceCardIcon({ id }: { id: MembershipAudienceCard["id"] }) {
-  switch (id) {
-    case "individuals":
+    case "recognition":
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 20a8 8 0 0116 0" />
+        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+          <path d="M19 3A2 2 0 0121 5v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
         </svg>
       );
-    case "corporate":
+    case "receipts":
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2m2 0h2M9 14h2m2 0h2" />
+        <svg viewBox="0 0 24 24" className="w-4 h-4 stroke-current" fill="none" strokeWidth="1.9" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path strokeLinecap="round" d="M8 9h8M8 13h8M8 17h5" />
         </svg>
       );
     case "governance":
       return (
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="1.8" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-4 h-4 stroke-current" fill="none" strokeWidth="1.9" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v6c0 4.5-3 7.9-7 9-4-1.1-7-4.5-7-9V6l7-3z" />
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
         </svg>
@@ -122,10 +83,16 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
   const sepaTrackedRef = useRef(false);
 
   const proofStats = getMembershipProofStats(lang);
-  const benefits = getMembershipBenefits(lang);
-  const audienceSection = getMembershipAudienceSection(lang);
-  const transparencySection = getMembershipTransparencySection(lang);
+  const highlights = getMembershipHighlights(lang);
   const faqs = getMembershipFaqs(lang);
+  const patronTitle = getPatronTitle(lang);
+
+  const isOrgPreview = previewKind === "organization";
+  const displayPreviewName =
+    previewName.trim() ||
+    (isOrgPreview
+      ? l(lang, "Nordisk Care Group", "Groupe Nordisk Care", "Nordisk Care GmbH", "Nordisk Care S.A.")
+      : l(lang, "Dr. Claire Martin", "Dr Claire Martin", "Dr. Claire Martin", "Dr. Claire Martin"));
 
   return (
     <>
@@ -133,21 +100,21 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
 
       <main
         id="main-content"
-        className="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 py-12 relative z-10"
+        className="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12 relative z-10"
       >
         <MembershipSuccessKit lang={lang} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start no-print">
-          {/* LEFT COLUMN: Global Nonprofit Mission, Proof Strip & Benefits */}
-          <div className="lg:col-span-7 space-y-8">
+        {/* SECTION 1: Above-the-fold Value, Visual Deliverables Preview & Enrollment Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start no-print">
+          <div className="lg:col-span-7 space-y-6">
             <div className="space-y-4">
               <span className="badge badge-build">
                 {l(
                   lang,
-                  `Registered Nonprofit Organization · Founding Cohort ${FOUNDING_COHORT_YEARS}`,
-                  `Association à but non lucratif · Cohorte ${FOUNDING_COHORT_YEARS}`,
-                  `Eingetragene gemeinnützige Organisation · Kohorte ${FOUNDING_COHORT_YEARS}`,
-                  `Gemeinnëtzeg Organisatioun · Kohort ${FOUNDING_COHORT_YEARS}`,
+                  `Registered Nonprofit Organization · Founding Patrons ${FOUNDING_COHORT_YEARS}`,
+                  `Association à but non lucratif · Mécènes fondateurs ${FOUNDING_COHORT_YEARS}`,
+                  `Gemeinnützige Organisation · Gründungsförderer ${FOUNDING_COHORT_YEARS}`,
+                  `Gemeinnëtzeg Organisatioun · Grënnungsmäzen ${FOUNDING_COHORT_YEARS}`,
                 )}
               </span>
 
@@ -157,39 +124,29 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               >
                 {l(
                   lang,
-                  "Support an Independent Charity Organization & Global Nonprofit",
-                  "Soutenir une association humanitaire, don et mécénat d'entreprise",
-                  "Seriöse Spendenorganisation & gemeinnützigen Verein unterstützen",
-                  "Gemeinnëtzeg Organisatioun ënnerstëtzen & assoziéierte Member ginn",
+                  "Become a Founding Patron of Clarvia",
+                  "Devenir mécène fondateur de Clarvia",
+                  "Gründungsförderer von Clarvia werden",
+                  "Grënnungsmäzen vu Clarvia ginn",
                 )}
               </h1>
 
-              <p className="text-lg text-calm-blue-700 leading-relaxed font-semibold text-pretty">
+              <p className="text-lg text-calm-blue-700 leading-relaxed font-medium text-pretty">
                 {l(
                   lang,
-                  `Clarvia stands among independent charity organizations and humanitarian organizations providing 1,000+ free, official-source guides for families facing serious illness and bereavement across 196 countries. Support a charity built on open data: individuals and companies join our Founding Cohort (€${ASSOCIATE_MONTHLY_EUR}/month or €${ASSOCIATE_ANNUAL_EUR}/year) through personal Associate Membership, corporate giving programs, or nonprofit sponsorship to keep this resource 100% free and ad-free.`,
-                  `Clarvia agit parmi les associations humanitaires et organisations d'intérêt général en mettant à disposition plus de 1 000 guides gratuits et sourcés pour accompagner les familles face à la maladie grave et au deuil dans 196 pays. Aider une association et soutenir une association reste simple : particuliers et entreprises rejoignent notre cohorte par une adhésion association, un don association ou un mécénat entreprise (${ASSOCIATE_MONTHLY_EUR} €/mois ou ${ASSOCIATE_ANNUAL_EUR} €/an) pour pérenniser ce service sans publicité.`,
-                  `Clarvia zählt zu den unabhängigen gemeinnützigen Organisationen und stellt über 1.000 kostenlose, amtlich belegte Leitfäden für Familien bei schwerer Krankheit und im Trauerfall in 196 Ländern bereit. Wenn Privatpersonen oder Unternehmen spenden und soziale Projekte fördern möchten, bietet unsere Fördermitgliedschaft (${ASSOCIATE_MONTHLY_EUR} €/Monat oder ${ASSOCIATE_ANNUAL_EUR} €/Jahr) eine seriöse Spendenorganisation mit voller Transparenz und 100 % werbefreiem Zugang.`,
-                  `Clarvia ass eng onofhängeg gemeinnëtzeg Organisatioun, déi iwwer 1.000 gratis, op offiziellen Quelle baséiert Guiden fir Familljen bei schwéierer Krankheet an no engem Doudesfall an 196 Länner a 14 Sproochen ubitt. Fachleit, Philanthropen a verantwortungsvoll Entreprisen trieden eiser Grënnerkohort (${ASSOCIATE_MONTHLY_EUR} €/Mount oder ${ASSOCIATE_ANNUAL_EUR} €/Joer) bäi, fir dës Ressource weltwäit zu 100 % gratis an ouni Reklamm ze halen.`,
-                )}
-              </p>
-
-              <p className="text-base text-calm-blue-600 leading-relaxed text-pretty">
-                {l(
-                  lang,
-                  "Whether you are evaluating the best charities to donate to, comparing global charities and international charities, or selecting corporate charity partners, Associate Membership carries zero fiduciary liability and zero committee meetings. Support privately or list Clarvia on your personal or company LinkedIn page while pointing colleagues, HR teams, and families to clarvia.org.",
-                  "Que vous compariez les associations caritatives pour faire un don association, que vous prépariez une démarche RSE ou une politique RSE, cet engagement associatif reste libre : aucune responsabilité fiduciaire ni réunion de comité. Soutenez discrètement ou mentionnez Clarvia sur votre profil LinkedIn personnel ou d'entreprise.",
-                  "Ob Sie eine seriöse Hilfsorganisationen Liste für privates Fördern prüfen, im Bereich CSR Unternehmen und Sponsoring Verein ein verlässliches Modell aufbauen oder eine echte Alternative zu einer klassischen gemeinnützigen Stiftung suchen: die Fördermitgliedschaft ist ohne Organ- und Vorstandshaftung, ohne Gremiensitzungen und jederzeit frei gestaltbar.",
-                  "Anescht wéi e stëmmberechtegt Mandat am Verwaltungsrot bréngt dës assoziéiert Memberschaft keng Haftung, keng Komiteessëtzungen a keng Zäitquoten mat sech. Är Roll bleift ganz fräi: nennt Clarvia op Ärem perséinlechen oder Firmen-LinkedIn-Profil, deelt optional e Post aus eisem Kit oder weist Kollegen, HR-Ekippen a Familljen op clarvia.org hin.",
+                  `Keep 1,000+ official-source serious-illness and bereavement guides free and ad-free across 196 countries: €${ASSOCIATE_MONTHLY_EUR}/month or €${ASSOCIATE_ANNUAL_EUR}/year for individuals and organisations.`,
+                  `Gardez plus de 1 000 guides vérifiés sur la maladie grave et le deuil gratuits et sans publicité dans 196 pays : ${ASSOCIATE_MONTHLY_EUR} €/mois ou ${ASSOCIATE_ANNUAL_EUR} €/an pour particuliers et organisations.`,
+                  `Halten Sie über 1.000 amtlich belegte Leitfäden bei schwerer Krankheit und im Trauerfall in 196 Ländern kostenlos und werbefrei: ${ASSOCIATE_MONTHLY_EUR} €/Monat oder ${ASSOCIATE_ANNUAL_EUR} €/Jahr für Privatpersonen und Unternehmen.`,
+                  `Haalt iwwer 1.000 offiziell beleet Guiden bei schwéierer Krankheet an am Trauerfall an 196 Länner gratis an ouni Reklamm: ${ASSOCIATE_MONTHLY_EUR} €/Mount oder ${ASSOCIATE_ANNUAL_EUR} €/Joer fir Privatpersounen an Entreprisen.`,
                 )}
               </p>
 
               {/* Compact Factual Proof Strip */}
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                 {proofStats.map((stat) => (
                   <div
                     key={stat.value}
-                    className="rounded-xl bg-white/70 border border-calm-blue-200/70 px-3 py-2.5 flex flex-col-reverse justify-end"
+                    className="rounded-xl bg-white/75 border border-calm-blue-200/80 px-3 py-2.5 flex flex-col-reverse justify-end"
                   >
                     <dt className="text-[11px] text-calm-blue-600 leading-snug mt-0.5">
                       {stat.label}
@@ -202,45 +159,133 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               </dl>
             </div>
 
-            <div>
-              <h2
-                className="text-xl font-semibold text-calm-blue-800 mb-4 text-balance"
-                style={{ fontFamily: headlineStyle.fontFamily }}
-              >
-                {l(
-                  lang,
-                  "What Associate Membership includes",
-                  "Ce que comprend le statut de membre adhérent",
-                  "Was die Fördermitgliedschaft umfasst",
-                  "Wat d'assoziéiert Memberschaft ëmfaasst",
-                )}
-              </h2>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {benefits.map((item) => (
-                  <div
-                    key={item.id}
-                    className="glass-panel p-4 border border-white/75 flex flex-col gap-2"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-full bg-calm-blue-50 border border-calm-blue-200 text-calm-blue-700 flex items-center justify-center shrink-0">
-                        <BenefitIcon icon={item.icon} />
-                      </div>
-                      <h3 className="text-sm font-semibold text-calm-blue-800 leading-snug">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="text-xs text-calm-blue-600 leading-relaxed text-pretty">
+            {/* 4 Crisp Highlights */}
+            <ul className="space-y-3" aria-label={l(lang, "What is included", "Ce qui est inclus", "Was enthalten ist", "Wat abegraff ass")}>
+              {highlights.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-start gap-3 rounded-xl bg-white/70 border border-white/80 px-4 py-3"
+                >
+                  <div className="w-8 h-8 rounded-full bg-calm-blue-50 border border-calm-blue-200 text-calm-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <HighlightIcon id={item.id} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-calm-blue-800 leading-snug">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-calm-blue-600 leading-relaxed mt-0.5 text-pretty">
                       {item.body}
                     </p>
                   </div>
-                ))}
+                </li>
+              ))}
+            </ul>
+
+            {/* 2 Visual Previews of Instant Deliverables */}
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-calm-blue-600">
+                {l(
+                  lang,
+                  "Preview what unlocks after checkout",
+                  "Aperçu de ce que vous recevez immédiatement",
+                  "Vorschau Ihrer sofortigen Unterlagen",
+                  "Virschau vun deem wat direkt fräigeschalt gëtt",
+                )}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* Preview 1: Watermarked Sample Admission Certificate */}
+                <div className="relative overflow-hidden rounded-2xl border border-calm-blue-200 bg-white/90 p-4 shadow-sm">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
+                  >
+                    <span className="-rotate-12 text-3xl font-bold tracking-widest uppercase text-calm-blue-300/35">
+                      {l(lang, "SAMPLE", "EXEMPLE", "MUSTER", "BEISPILL")}
+                    </span>
+                  </div>
+                  <div className="relative z-10 space-y-2">
+                    <div className="flex items-center justify-between border-b border-calm-blue-100 pb-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-calm-lilac-600">
+                        {l(
+                          lang,
+                          "Admission Certificate PDF",
+                          "Certificat d'admission PDF",
+                          "Aufnahmebestätigung PDF",
+                          "Opnam-Zertifikat PDF",
+                        )}
+                      </span>
+                      <span className="text-[10px] font-semibold text-calm-blue-500">
+                        {FOUNDING_COHORT_YEARS}
+                      </span>
+                    </div>
+                    <p
+                      className="text-base font-semibold text-calm-blue-900 truncate"
+                      style={{ fontFamily: headlineStyle.fontFamily }}
+                    >
+                      {displayPreviewName}
+                    </p>
+                    <p className="text-[11px] text-calm-blue-700 leading-snug">
+                      {`${patronTitle} · Clarvia`}
+                    </p>
+                    <p className="text-[10px] text-calm-blue-500 leading-snug pt-1 border-t border-calm-blue-100">
+                      {l(
+                        lang,
+                        "Non-voting statutory admission (Articles 7-8) · Instant print/PDF",
+                        "Admission statutaire sans droit de vote (art. 7-8) · PDF immédiat",
+                        "Stimmrechtslose Satzungsaufnahme (Art. 7-8) · Sofort als PDF",
+                        "Statutaresch Opnam ouni Stëmmrecht (Art. 7-8) · Direkt als PDF",
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Preview 2: Sample LinkedIn Affiliation & President Welcome */}
+                <div className="rounded-2xl border border-calm-blue-200 bg-white/90 p-4 shadow-sm flex flex-col justify-between space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-calm-blue-100 pb-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-calm-blue-700">
+                      {l(
+                        lang,
+                        "LinkedIn Title & President Welcome",
+                        "Titre LinkedIn et mot d'accueil",
+                        "LinkedIn-Titel & Begrüßung",
+                        "LinkedIn-Titel & Begréissung",
+                      )}
+                    </span>
+                    <span className="inline-flex items-center text-calm-blue-700" aria-hidden="true">
+                      <HighlightIcon id="recognition" />
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-calm-blue-900 leading-snug">
+                      {`${patronTitle} · Clarvia`}
+                    </p>
+                    <p className="text-[11px] text-calm-blue-600 leading-snug text-pretty">
+                      {l(
+                        lang,
+                        `"Thank you and welcome to ${displayPreviewName} as a ${patronTitle} helping keep Clarvia free across 196 countries."`,
+                        `« Merci et bienvenue à ${displayPreviewName} comme ${patronTitle} pour garder Clarvia gratuit dans 196 pays. »`,
+                        `„Vielen Dank und willkommen ${displayPreviewName} als ${patronTitle} für kostenlose Hilfe in 196 Ländern.“`,
+                        `„Merci a wëllkomm un ${displayPreviewName} als ${patronTitle} fir gratis Hëllef an 196 Länner.“`,
+                      )}
+                    </p>
+                  </div>
+                  <p className="text-[10px] text-calm-blue-500 pt-1 border-t border-calm-blue-100">
+                    {l(
+                      lang,
+                      "Copy-ready profile credential + optional President welcome post",
+                      "Mention prête à copier + accueil facultatif par le président",
+                      "Kopierfertiger Eintrag + optionaler Begrüßungsbeitrag",
+                      "Prett fir ze kopéieren + op Wonsch Begréissungspost",
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Sticky Enrollment Card & SEPA Bank Transfer */}
-          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-8">
+          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-8">
             <div className="glass-panel p-6 border border-white/85 shadow-lg">
               <h2
                 id="membership-form-heading"
@@ -249,19 +294,19 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               >
                 {l(
                   lang,
-                  "Apply for Associate Membership",
-                  "Adhérer comme membre adhérent",
-                  "Als Fördermitglied beitreten",
-                  "Als assoziéierte Member bäitrieden",
+                  "Join Clarvia's Founding Patrons",
+                  "Rejoindre les mécènes fondateurs",
+                  "Gründungsförderer werden",
+                  "Grënnungsmäzen ginn",
                 )}
               </h2>
               <p className="text-xs text-calm-blue-600 mb-4">
                 {l(
                   lang,
-                  "For individuals & companies · Instant online admission",
-                  "Particuliers et entreprises · Admission immédiate",
-                  "Für Einzelpersonen & Unternehmen · Sofortige Aufnahme",
-                  "Fir Privatpersounen & Entreprisen · Direkt Opnam",
+                  "Individuals & organisations · Instant online admission",
+                  "Particuliers et organisations · Admission immédiate",
+                  "Privatpersonen & Unternehmen · Sofortige Aufnahme",
+                  "Privatpersounen & Entreprisen · Direkt Opnam",
                 )}
               </p>
 
@@ -276,10 +321,10 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
                 <p className="text-xs text-calm-blue-600">
                   {l(
                     lang,
-                    "Already an Associate Member?",
-                    "Déjà membre adhérent ?",
-                    "Bereits assoziiertes Mitglied?",
-                    "Schonn assoziéierte Member?",
+                    "Already a Founding Patron?",
+                    "Déjà mécène fondateur ?",
+                    "Bereits Förderer?",
+                    "Schonn Mäzen?",
                   )}{" "}
                   <a
                     href={STRIPE_BILLING_PORTAL_URL}
@@ -289,8 +334,8 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
                   >
                     {l(
                       lang,
-                      "Manage membership",
-                      "Gérer mon adhésion",
+                      "Manage plan",
+                      "Gérer mon soutien",
                       "Mitgliedschaft verwalten",
                       "Memberschaft verwalten",
                     )}
@@ -345,10 +390,10 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               <p className="text-xs text-calm-blue-600 leading-relaxed">
                 {l(
                   lang,
-                  "Not ready for membership?",
-                  "Pas encore prêt(e) à adhérer ?",
-                  "Noch nicht bereit für eine Mitgliedschaft?",
-                  "Nach net prett fir eng Memberschaft?",
+                  "Prefer a one-time gift?",
+                  "Vous préférez un don ponctuel ?",
+                  "Lieber einmalig unterstützen?",
+                  "Léiwer eng Kéier spenden?",
                 )}{" "}
                 <Link
                   href={`/${lang}/support`}
@@ -356,133 +401,18 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
                 >
                   {l(
                     lang,
-                    "Make a custom one-time gift on our Support page →",
+                    "Make a custom gift on our Support page →",
                     "Faire un don libre sur la page Soutenir →",
                     "Freie Einzelspende auf unserer Spendenseite →",
                     "Fräien Don op eiser Spendesäit →",
                   )}
-                </Link>{" "}
-                {l(lang, "or explore", "ou découvrir", "oder", "oder entdeckt")}{" "}
-                <Link
-                  href={`/${lang}/guidance`}
-                  className="text-calm-blue-700 hover:text-calm-blue-900 font-medium underline underline-offset-2"
-                >
-                  {l(
-                    lang,
-                    "clarvia.org/guidance",
-                    "nos guides gratuits",
-                    "unsere kostenlosen Leitfäden",
-                    "eis gratis Guiden",
-                  )}
                 </Link>
-                .
               </p>
             </div>
           </div>
         </div>
 
-        {/* WHO JOINS & WHY: Individual Philanthropy, Corporate CSR/ESG, and Governance */}
-        <section
-          aria-labelledby="who-joins-heading"
-          className="mt-14 pt-12 border-t border-calm-blue-200/50 no-print"
-        >
-          <div className="max-w-3xl mb-8">
-            <span className="badge badge-build mb-3">{audienceSection.badge}</span>
-            <h2
-              id="who-joins-heading"
-              className="text-2xl sm:text-3xl font-semibold text-calm-blue-800 mb-3 text-balance"
-              style={{ fontFamily: headlineStyle.fontFamily }}
-            >
-              {audienceSection.heading}
-            </h2>
-            <p className="text-base text-calm-blue-600 leading-relaxed text-pretty">
-              {audienceSection.intro}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {audienceSection.cards.map((card) => (
-              <div
-                key={card.id}
-                className="glass-panel p-6 border border-white/80 flex flex-col gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-calm-blue-50 border border-calm-blue-200 text-calm-blue-700 flex items-center justify-center shrink-0">
-                    <AudienceCardIcon id={card.id} />
-                  </div>
-                  <h3 className="text-base font-semibold text-calm-blue-800 leading-snug text-balance">
-                    {card.title}
-                  </h3>
-                </div>
-                <p className="text-sm text-calm-blue-600 leading-relaxed text-pretty">
-                  {card.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="transparency-heading"
-          className="mt-14 pt-12 border-t border-calm-blue-200/50 no-print"
-        >
-          <div className="max-w-3xl mb-8">
-            <span className="badge badge-build mb-3">{transparencySection.badge}</span>
-            <h2
-              id="transparency-heading"
-              className="text-2xl sm:text-3xl font-semibold text-calm-blue-800 mb-3 text-balance"
-              style={{ fontFamily: headlineStyle.fontFamily }}
-            >
-              {transparencySection.heading}
-            </h2>
-            <p className="text-base text-calm-blue-600 leading-relaxed text-pretty">
-              {transparencySection.intro}{" "}
-              <Link
-                href={`/${lang}/how-it-works`}
-                className="text-calm-blue-700 hover:text-calm-blue-900 font-medium underline underline-offset-2"
-              >
-                {l(
-                  lang,
-                  "See how sources are checked",
-                  "Voir la vérification des sources",
-                  "Quellenprüfung ansehen",
-                  "Quellen-Iwwerpréiwung kucken",
-                )}
-              </Link>{" "}
-              ·{" "}
-              <Link
-                href={`/${lang}/about`}
-                className="text-calm-blue-700 hover:text-calm-blue-900 font-medium underline underline-offset-2"
-              >
-                {l(
-                  lang,
-                  "About governance & statutes",
-                  "Gouvernance et statuts",
-                  "Struktur & Satzung",
-                  "Gouvernance & Statuten",
-                )}
-              </Link>
-              .
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {transparencySection.items.map((item) => (
-              <div
-                key={item.id}
-                className="glass-panel p-5 border border-white/80 flex flex-col gap-2"
-              >
-                <h3 className="text-base font-semibold text-calm-blue-800 leading-snug">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-calm-blue-600 leading-relaxed text-pretty">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
+        {/* SECTION 2: Stewardship, Early Mission Supporters & Founding Patrons */}
         <CohortShowcase
           lang={lang}
           previewName={previewName}
@@ -490,6 +420,7 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
           previewKind={previewKind}
         />
 
+        {/* SECTION 3: Short Plain-English FAQ + TrustStrip */}
         <section
           aria-labelledby="membership-faq-heading"
           className="mt-14 pt-12 border-t border-calm-blue-200/50 no-print"

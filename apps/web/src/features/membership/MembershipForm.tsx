@@ -8,14 +8,33 @@ import {
   normalizeLinkedInProfileUrl,
   type MemberKind,
 } from "@/content/associate-members";
-import { trackBeginCheckout } from "@/lib/analytics";
-import { type Lang, l } from "@/lib/i18n";
+import {
+  trackBeginCheckout,
+  trackMembershipFormInteract,
+} from "@/lib/analytics";
+import { type Lang, adsLanguageCode, l } from "@/lib/i18n";
 
 export interface MembershipFormProps {
   lang: Lang;
   onNameChange?: (name: string) => void;
   onPublishChange?: (publish: boolean) => void;
   onMemberKindChange?: (kind: MemberKind) => void;
+}
+
+function parseInitialMemberKind(raw: string | null): MemberKind {
+  const val = raw?.trim().toLowerCase();
+  if (val === "org" || val === "organization" || val === "company") {
+    return "organization";
+  }
+  return "individual";
+}
+
+function parseInitialFrequency(raw: string | null): "monthly" | "annual" {
+  const val = raw?.trim().toLowerCase();
+  if (val === "annual" || val === "year" || val === "yearly") {
+    return "annual";
+  }
+  return "monthly";
 }
 
 function MembershipFormInner({
@@ -28,17 +47,17 @@ function MembershipFormInner({
   const baseId = useId();
   const nameId = `${baseId}-member-name`;
   const nameErrorId = `${baseId}-member-name-error`;
-  const charterId = `${baseId}-charter`;
-  const charterErrorId = `${baseId}-charter-error`;
   const publishId = `${baseId}-publish`;
   const linkedinId = `${baseId}-linkedin`;
   const linkedinHintId = `${baseId}-linkedin-hint`;
   const linkedinErrorId = `${baseId}-linkedin-error`;
 
-  const [memberKind, setMemberKind] = useState<MemberKind>("individual");
-  const [frequency, setFrequency] = useState<"monthly" | "annual">("monthly");
+  const initialKind = parseInitialMemberKind(searchParams.get("type"));
+  const initialFrequency = parseInitialFrequency(searchParams.get("billing"));
+
+  const [memberKind, setMemberKind] = useState<MemberKind>(initialKind);
+  const [frequency, setFrequency] = useState<"monthly" | "annual">(initialFrequency);
   const [memberName, setMemberName] = useState("");
-  const [ambassadorAgreed, setAmbassadorAgreed] = useState(false);
   const [publishMember, setPublishMember] = useState(false);
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -46,15 +65,14 @@ function MembershipFormInner({
 
   const [nameEdited, setNameEdited] = useState(false);
   const [nameShowError, setNameShowError] = useState(false);
-  const [charterShowError, setCharterShowError] = useState(false);
   const [linkedinEdited, setLinkedinEdited] = useState(false);
   const [linkedinShowError, setLinkedinShowError] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const nameRef = useRef<HTMLInputElement>(null);
-  const charterRef = useRef<HTMLInputElement>(null);
   const linkedinRef = useRef<HTMLInputElement>(null);
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const interactTrackedRef = useRef(false);
 
   const attribution = {
     source: searchParams.get("utm_source") || undefined,
@@ -64,6 +82,12 @@ function MembershipFormInner({
     content: searchParams.get("utm_content") || undefined,
     gclid: searchParams.get("gclid") || undefined,
   };
+
+  useEffect(() => {
+    if (initialKind === "organization") {
+      onMemberKindChange?.("organization");
+    }
+  }, [initialKind, onMemberKindChange]);
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -79,6 +103,19 @@ function MembershipFormInner({
       }
     };
   }, []);
+
+  function trackInteractOnce(
+    field: "member_kind" | "billing_frequency",
+    value: string,
+  ) {
+    if (interactTrackedRef.current) return;
+    interactTrackedRef.current = true;
+    trackMembershipFormInteract({
+      field,
+      value,
+      language: adsLanguageCode(lang),
+    });
+  }
 
   const isOrg = memberKind === "organization";
   const isNameValid =
@@ -102,13 +139,6 @@ function MembershipFormInner({
         "Bitte geben Sie Ihren vollständigen Namen (2 bis 120 Zeichen) ein.",
         "Gitt wgl. Äre ganzen Numm (2 bis 120 Zeechen) un.",
       );
-  const charterErrorText = l(
-    lang,
-    "Please confirm the Associate Member and Ambassador agreement before continuing.",
-    "Veuillez confirmer l'engagement de membre adhérent et d'ambassadeur avant de continuer.",
-    "Bitte bestätigen Sie die Erklärung für assoziierte Mitglieder und Botschafter, um fortzufahren.",
-    "Bestätegt wgl. d'Erklärung fir assoziéiert Memberen an Ambassadeuren, ier Dir weidergitt.",
-  );
   const linkedinErrorText = l(
     lang,
     "Enter a LinkedIn URL in the format https://www.linkedin.com/in/name or https://www.linkedin.com/company/name.",
@@ -139,19 +169,15 @@ function MembershipFormInner({
     setServerError(null);
 
     const nameFail = !isNameValid;
-    const charterFail = !ambassadorAgreed;
     const linkedinFail = publishMember && !normalizedLinkedIn;
 
     setNameShowError(nameFail);
-    setCharterShowError(charterFail);
     setLinkedinShowError(linkedinFail);
 
-    if (nameFail || charterFail || linkedinFail) {
+    if (nameFail || linkedinFail) {
       clearPoliteAnnouncement();
       if (nameFail) {
         nameRef.current?.focus();
-      } else if (charterFail) {
-        charterRef.current?.focus();
       } else if (linkedinFail) {
         linkedinRef.current?.focus();
       }
@@ -172,10 +198,10 @@ function MembershipFormInner({
           type: frequency,
           lang,
           memberName: memberName.trim(),
-          ambassadorAgreed: true,
           publishMember,
+          linkedinWelcome: publishMember,
           linkedinUrl: publishMember ? normalizedLinkedIn : undefined,
-          consentTextVersion: "associate-member-v2",
+          consentTextVersion: "founding-patron-v3",
           landingVariant: "membership",
           attribution,
         }),
@@ -199,7 +225,7 @@ function MembershipFormInner({
         data.error ||
           l(
             lang,
-            "Something went wrong creating your membership session. Please try bank transfer below.",
+            "Something went wrong creating your session. Please try bank transfer below.",
             "Une erreur est survenue lors de la création de votre session. Veuillez utiliser le virement bancaire ci-dessous.",
             "Beim Erstellen Ihrer Zahlungssitzung ist ein Fehler aufgetreten. Bitte nutzen Sie die Banküberweisung unten.",
             "Eppes ass schifgaangen. Probéiert wgl. d'Bankiwwerweisung ënnen.",
@@ -221,7 +247,6 @@ function MembershipFormInner({
   }
 
   const nameInvalidActive = nameShowError && !isNameValid;
-  const charterInvalidActive = charterShowError && !ambassadorAgreed;
   const linkedinInvalidActive =
     publishMember && linkedinShowError && !isLinkedinValid;
   const displayAmount =
@@ -243,7 +268,7 @@ function MembershipFormInner({
       {/* Member Kind Selector: Individual vs Company / Organisation */}
       <fieldset>
         <legend className="sr-only">
-          {l(lang, "Member type", "Type de membre", "Mitgliedsart", "Memberstyp")}
+          {l(lang, "Supporter type", "Type de mécène", "Förderart", "Mäzenatentyp")}
         </legend>
         <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-calm-blue-100/70 border border-calm-blue-200/80">
           <div>
@@ -256,12 +281,13 @@ function MembershipFormInner({
               onChange={() => {
                 setMemberKind("individual");
                 onMemberKindChange?.("individual");
+                trackInteractOnce("member_kind", "individual");
               }}
               className="peer sr-only"
             />
             <label
               htmlFor={`${baseId}-kind-ind`}
-              className="flex items-center justify-center min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold text-calm-blue-700 cursor-pointer select-none peer-checked:bg-white peer-checked:text-calm-blue-900 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-calm-blue-500"
+              className="flex items-center justify-center min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold text-calm-blue-700 cursor-pointer select-none peer-checked:bg-white peer-checked:text-calm-blue-900 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-calm-blue-500"
             >
               {l(lang, "Individual", "Particulier", "Einzelperson", "Privatpersoun")}
             </label>
@@ -276,12 +302,13 @@ function MembershipFormInner({
               onChange={() => {
                 setMemberKind("organization");
                 onMemberKindChange?.("organization");
+                trackInteractOnce("member_kind", "organization");
               }}
               className="peer sr-only"
             />
             <label
               htmlFor={`${baseId}-kind-org`}
-              className="flex items-center justify-center min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold text-calm-blue-700 cursor-pointer select-none peer-checked:bg-white peer-checked:text-calm-blue-900 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-calm-blue-500"
+              className="flex items-center justify-center min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold text-calm-blue-700 cursor-pointer select-none peer-checked:bg-white peer-checked:text-calm-blue-900 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-calm-blue-500"
             >
               {l(lang, "Company / Org", "Entreprise / Org.", "Unternehmen", "Entreprise")}
             </label>
@@ -289,15 +316,15 @@ function MembershipFormInner({
         </div>
       </fieldset>
 
-      {/* Membership contribution frequency radio fieldset */}
+      {/* Contribution frequency radio fieldset */}
       <fieldset className="space-y-2">
         <legend className="text-xs font-semibold uppercase tracking-wider text-calm-blue-600 mb-1">
           {l(
             lang,
-            "Membership Contribution",
-            "Cotisation",
-            "Mitgliedsbeitrag",
-            "Membersbäitrag",
+            "Patron Contribution",
+            "Cotisation de mécène",
+            "Förderbeitrag",
+            "Mäzene-Bäitrag",
           )}
         </legend>
 
@@ -309,7 +336,10 @@ function MembershipFormInner({
               name="frequency"
               value="monthly"
               checked={frequency === "monthly"}
-              onChange={() => setFrequency("monthly")}
+              onChange={() => {
+                setFrequency("monthly");
+                trackInteractOnce("billing_frequency", "monthly");
+              }}
               className="peer sr-only"
             />
             <label
@@ -328,10 +358,10 @@ function MembershipFormInner({
               <span className="text-xs text-calm-blue-600 mt-0.5">
                 {l(
                   lang,
-                  "Monthly subscription",
-                  "Prélèvement mensuel",
+                  "Monthly · Cancel anytime",
+                  "Mensuel · Sans engagement",
                   "Monatlich kündbar",
-                  "Monatlech Ofrechnung",
+                  "Monatlech · Kënnegbar",
                 )}
               </span>
             </label>
@@ -344,7 +374,10 @@ function MembershipFormInner({
               name="frequency"
               value="annual"
               checked={frequency === "annual"}
-              onChange={() => setFrequency("annual")}
+              onChange={() => {
+                setFrequency("annual");
+                trackInteractOnce("billing_frequency", "annual");
+              }}
               className="peer sr-only"
             />
             <label
@@ -363,10 +396,10 @@ function MembershipFormInner({
               <span className="text-xs text-calm-blue-600 mt-0.5">
                 {l(
                   lang,
-                  "Single annual payment",
-                  "Un seul versement annuel",
-                  "Jährliche Zahlung",
-                  "Jährlech Bezuelung",
+                  "Single annual invoice",
+                  "Facture annuelle unique",
+                  "Jährliche Rechnung",
+                  "Eenzeg jährlech Rechnung",
                 )}
               </span>
             </label>
@@ -461,64 +494,8 @@ function MembershipFormInner({
         )}
       </div>
 
-      {/* Required Checkbox: Positive Ambassador Agreement */}
-      <div className="space-y-1.5">
-        <div
-          className={`flex items-start gap-3 p-3.5 rounded-xl border bg-white/75 shadow-sm ${
-            charterInvalidActive ? "border-red-600 bg-red-50/50" : "border-calm-blue-200"
-          }`}
-        >
-          <div className="flex items-center h-5 mt-0.5">
-            <input
-              ref={charterRef}
-              id={charterId}
-              name="ambassadorAgreed"
-              type="checkbox"
-              required
-              checked={ambassadorAgreed}
-              aria-invalid={charterInvalidActive ? "true" : "false"}
-              aria-describedby={charterInvalidActive ? charterErrorId : undefined}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setAmbassadorAgreed(checked);
-                if (checked) {
-                  setCharterShowError(false);
-                  clearPoliteAnnouncement();
-                } else if (charterShowError) {
-                  schedulePoliteAnnouncement(charterErrorText);
-                }
-              }}
-              className="h-4.5 w-4.5 rounded border-calm-blue-300 accent-calm-blue-700 focus-visible:outline-2 focus-visible:outline-calm-blue-500 cursor-pointer"
-            />
-          </div>
-          <label
-            htmlFor={charterId}
-            className="text-xs text-calm-blue-700 leading-relaxed select-none cursor-pointer"
-          >
-            {l(
-              lang,
-              "I apply to join Clarvia as a non-voting Associate Member and agree to act as a positive ambassador helping spread awareness of Clarvia's free nonprofit mission worldwide.",
-              "Je demande l'admission à Clarvia comme membre adhérent sans droit de vote et m'engage à être un ambassadeur positif faisant connaître la mission gratuite de Clarvia dans le monde.",
-              "Ich beantrage die Aufnahme als stimmrechtsloses Fördermitglied von Clarvia und erkläre mich bereit, als positiver Botschafter auf Clarvias kostenlose gemeinnützige Arbeit weltweit aufmerksam zu machen.",
-              "Ech froen d'Opnam als assoziéierte Member ouni Stëmmrecht bei Clarvia un an erklären mech bereet, als positiven Ambassadeur op d'gratis gemeinnëtzeg Missioun vu Clarvia weltwäit opmierksam ze maachen.",
-            )}{" "}
-            <span className="font-semibold text-calm-blue-800" aria-hidden="true">
-              *
-            </span>
-          </label>
-        </div>
-        {charterInvalidActive && (
-          <p id={charterErrorId} className="text-xs text-red-700 font-medium">
-            <span role="img" aria-label={errorLabelWord} className="mr-1">
-              ⚠
-            </span>
-            {charterErrorText}
-          </p>
-        )}
-      </div>
-
-      {/* Optional Checkbox: Publish Membership + LinkedIn URL */}
-      <div className="p-3.5 rounded-xl border border-calm-blue-200 bg-white/65 shadow-sm space-y-3">
+      {/* Optional Checkbox: Public listing + President's LinkedIn welcome */}
+      <div className="p-3.5 rounded-xl border border-calm-blue-200 bg-white/70 shadow-sm space-y-3">
         <div className="flex items-start gap-3">
           <div className="flex items-center h-5 mt-0.5">
             <input
@@ -545,17 +522,17 @@ function MembershipFormInner({
             {isOrg
               ? l(
                   lang,
-                  "Publish our membership on clarvia.org with our logo or contact portrait, headline, and LinkedIn link (optional).",
-                  "Publier notre adhésion sur clarvia.org avec notre logo ou portrait, titre et lien LinkedIn (facultatif).",
-                  "Unsere Mitgliedschaft auf clarvia.org mit Logo oder Porträt, Kurzprofil und LinkedIn-Link veröffentlichen (optional).",
-                  "Eis Memberschaft op clarvia.org mat Logo oder Portrait, Titel a LinkedIn-Link verëffentlechen (optional).",
+                  "List our company publicly on clarvia.org and welcome us on LinkedIn from Clarvia's President (optional).",
+                  "Mentionner notre entreprise sur clarvia.org et recevoir un accueil sur LinkedIn du président de Clarvia (facultatif).",
+                  "Unser Unternehmen auf clarvia.org nennen und auf LinkedIn von Clarvias Präsidenten begrüßen lassen (optional).",
+                  "Eis Entreprise op clarvia.org nennen a vum Clarvia-President op LinkedIn begréisse loossen (optional).",
                 )
               : l(
                   lang,
-                  "Publish my membership on clarvia.org with my name, LinkedIn portrait, headline, and LinkedIn link (optional).",
-                  "Publier mon adhésion sur clarvia.org avec mon nom, ma photo LinkedIn, mon titre et mon lien LinkedIn (facultatif).",
-                  "Meine Mitgliedschaft auf clarvia.org mit Namen, LinkedIn-Porträt, Funktion und LinkedIn-Link veröffentlichen (optional).",
-                  "Meng Memberschaft op clarvia.org mat Numm, LinkedIn-Foto, Titel a LinkedIn-Link verëffentlechen (optional).",
+                  "List my name publicly on clarvia.org and welcome me on LinkedIn from Clarvia's President (optional).",
+                  "Mentionner mon nom sur clarvia.org et recevoir un accueil sur LinkedIn du président de Clarvia (facultatif).",
+                  "Meinen Namen auf clarvia.org nennen und auf LinkedIn von Clarvias Präsidenten begrüßen lassen (optional).",
+                  "Mäin Numm op clarvia.org nennen a vum Clarvia-President op LinkedIn begréisse loossen (optional).",
                 )}
           </label>
         </div>
@@ -691,31 +668,42 @@ function MembershipFormInner({
               )
             : l(
                 lang,
-                `Join as Associate Member: €${displayAmount}${
+                `Become a Founding Patron: €${displayAmount}${
                   frequency === "annual" ? "/year" : "/month"
                 }`,
-                `Devenir membre adhérent : ${displayAmount} €${
+                `Devenir mécène fondateur : ${displayAmount} €${
                   frequency === "annual" ? "/an" : "/mois"
                 }`,
-                `Mitglied werden: ${displayAmount} €${
+                `Gründungsförderer werden: ${displayAmount} €${
                   frequency === "annual" ? "/Jahr" : "/Monat"
                 }`,
-                `Member ginn: ${displayAmount} €${
+                `Grënnungsmäzen ginn: ${displayAmount} €${
                   frequency === "annual" ? "/Joer" : "/Mount"
                 }`,
               )}
         </button>
       </div>
 
-      <p className="text-center text-xs text-calm-blue-600 leading-relaxed text-pretty">
-        {l(
-          lang,
-          "Secure payment via Stripe · Instant certificate & LinkedIn kit · Cancel anytime in 1 click with no notice period.",
-          "Paiement sécurisé via Stripe · Certificat et kit LinkedIn immédiats · Résiliable en 1 clic sans préavis.",
-          "Sichere Zahlung über Stripe · Zertifikat & LinkedIn-Kit sofort bereit · Jederzeit mit 1 Klick ohne Frist kündbar.",
-          "Séchert Bezuele mat Stripe · Zertifikat & LinkedIn-Kit direkt verfügbar · Zu all Moment mat 1 Klick ouni Frist kënnegbar.",
-        )}
-      </p>
+      <div className="space-y-1.5 text-center text-xs text-calm-blue-600 leading-relaxed text-pretty">
+        <p>
+          {l(
+            lang,
+            "Non-voting statutory admission (Articles 7-8) · Zero board liability · Cancel in 1 click.",
+            "Admission statutaire sans droit de vote (art. 7-8) · Zéro responsabilité · Résiliable en 1 clic.",
+            "Stimmrechtslose Aufnahme nach Satzung (Art. 7-8) · Keine Haftung · Mit 1 Klick kündbar.",
+            "Statutaresch Opnam ouni Stëmmrecht (Art. 7-8) · Keng Haftung · Mat 1 Klick kënnegbar.",
+          )}
+        </p>
+        <p>
+          {l(
+            lang,
+            "Instant Stripe invoice & receipt in your name or company name for accounting records (not a charitable tax credit receipt).",
+            "Facture et reçu Stripe immédiats à votre nom ou celui de votre entreprise pour votre comptabilité (sans avantage fiscal).",
+            "Sofortige Stripe-Rechnung & Quittung auf Ihren Namen oder Ihr Unternehmen für die Buchhaltung (kein steuerlicher Spendenabzug).",
+            "Direkt Stripe-Rechnung a Quittung op Ären Numm oder Är Entreprise fir d'Comptabilitéit (kee Steierabzug).",
+          )}
+        </p>
+      </div>
     </form>
   );
 }
