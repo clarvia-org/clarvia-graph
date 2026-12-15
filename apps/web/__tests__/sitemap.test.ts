@@ -140,11 +140,14 @@ describe("sitemap", () => {
 
     const hrHtml = renderToStaticMarkup(hrEl);
     expect(hrHtml).toContain("196-Country Employer Caregiver Leave");
+    expect(hrHtml).toContain("Auto-digital death registration");
     expect(hrHtml).toContain("Showing 196 of 196 countries");
     expect(hrHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
 
     const estateHtml = renderToStaticMarkup(estateEl);
     expect(estateHtml).toContain("196-Country Estate Gatekeeper");
+    expect(estateHtml).toContain('value="exempt_from_legalization"');
+    expect(estateHtml).not.toContain('value="eu_2016_1191_exempt"');
     expect(estateHtml).toContain("Showing 196 of 196 countries");
     expect(estateHtml).toContain("Showing 200 of 200 corridors");
     expect(estateHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');

@@ -475,11 +475,8 @@ export default function EstateApostilleDeskTable({
               className="w-full min-h-11 rounded-lg border border-calm-blue-200 bg-white px-3 py-2 text-sm text-calm-blue-800 focus-visible:outline-2 focus-visible:outline-calm-blue-500"
             >
               <option value="all">All document bridges</option>
-              <option value="eu_2016_1191_exempt">
-                EU Reg 2016/1191 exempt
-              </option>
-              <option value="ciec_or_bilateral_exempt">
-                CIEC Form C / bilateral exempt
+              <option value="exempt_from_legalization">
+                Exempt from legalization (EU 2016/1191 / CIEC / bilateral)
               </option>
               <option value="hague_apostille">1961 Hague Apostille</option>
               <option value="consular_legalization">

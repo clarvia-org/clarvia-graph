@@ -197,10 +197,10 @@ export default async function GlobalEmployerCaregiverLeavePage({
           </div>
           <div className="rounded-xl border border-calm-blue-200 bg-white/80 p-4">
             <dt className="text-xs text-calm-blue-600">
-              Death registration within 7 days
+              Auto-digital death registration
             </dt>
             <dd className="text-2xl font-semibold text-calm-blue-900 tabular-nums mt-1">
-              {study2.automaticDigitalCount} auto-digital
+              {study2.automaticDigitalCount} / {study2.totalCountries}
             </dd>
           </div>
           <div className="rounded-xl border border-calm-blue-200 bg-white/80 p-4">
