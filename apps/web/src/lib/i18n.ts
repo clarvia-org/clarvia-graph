@@ -147,6 +147,22 @@ export const RESEARCH_REDIRECTS = [
   { source: "/lu/research/:slug*", destination: "/en/research/:slug*", permanent: true },
 ] as const;
 
+/**
+ * B2B practitioner resources are canonical in English under `/en/resources/*`.
+ * Redirect bare `/resources` and localized `/fr|de|lu/resources*` permanently.
+ */
+export const RESOURCES_REDIRECTS = [
+  { source: "/resources", destination: "/en/for-institutions", permanent: true },
+  { source: "/en/resources", destination: "/en/for-institutions", permanent: true },
+  { source: "/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+  { source: "/fr/resources", destination: "/fr/for-institutions", permanent: true },
+  { source: "/fr/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+  { source: "/de/resources", destination: "/de/for-institutions", permanent: true },
+  { source: "/de/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+  { source: "/lu/resources", destination: "/lu/for-institutions", permanent: true },
+  { source: "/lu/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+] as const;
+
 /** hreflang map for a path after the language prefix (`""` for home, `"contact"` for /{lang}/contact). */
 export function hreflangLanguages(pathAfterLang = ""): Record<string, string> {
   const suffix = pathAfterLang ? `/${pathAfterLang}` : "";

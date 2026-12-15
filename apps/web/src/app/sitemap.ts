@@ -115,6 +115,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${BASE_URL}/en/resources/global-employer-bereavement-caregiver-leave`,
+      lastModified: new Date("2026-12-15"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/en/resources/cross-border-estate-apostille-reference`,
+      lastModified: new Date("2026-12-15"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/en/resources/workplace-bereavement-kit`,
+      lastModified: new Date("2026-12-15"),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${BASE_URL}/ask`,
       lastModified: now,
       changeFrequency: "weekly",

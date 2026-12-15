@@ -1,13 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import GlobalEmployerCaregiverLeavePage from "@/app/[lang]/resources/global-employer-bereavement-caregiver-leave/page";
+import CrossBorderEstateApostillePage from "@/app/[lang]/resources/cross-border-estate-apostille-reference/page";
+import WorkplaceBereavementKitPage from "@/app/[lang]/resources/workplace-bereavement-kit/page";
 import {
   ADS_FINAL_URLS,
   ASK_PATH_REDIRECTS,
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
   RESEARCH_REDIRECTS,
+  RESOURCES_REDIRECTS,
   hreflangLanguages,
 } from "@/lib/i18n";
 
@@ -15,7 +20,7 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1093);
+    expect(entries).toHaveLength(1096);
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
     expect(urls).toContain("https://clarvia.org/en/legal");
     expect(urls).toContain("https://clarvia.org/fr/legal");
@@ -40,6 +45,15 @@ describe("sitemap", () => {
     );
     expect(urls).toContain(
       "https://clarvia.org/en/research/global-advance-directives-incapacity-mandates-atlas",
+    );
+    expect(urls).toContain(
+      "https://clarvia.org/en/resources/global-employer-bereavement-caregiver-leave",
+    );
+    expect(urls).toContain(
+      "https://clarvia.org/en/resources/cross-border-estate-apostille-reference",
+    );
+    expect(urls).toContain(
+      "https://clarvia.org/en/resources/workplace-bereavement-kit",
     );
     expect(urls).not.toContain("https://clarvia.org/fr/research");
     expect(urls).toContain(
@@ -101,6 +115,47 @@ describe("sitemap", () => {
       { source: "/lu/research", destination: "/en/research", permanent: true },
       { source: "/lu/research/:slug*", destination: "/en/research/:slug*", permanent: true },
     ]);
+  });
+
+  it("redirects bare /resources and non-EN /:lang/resources paths permanently", () => {
+    expect(RESOURCES_REDIRECTS).toEqual([
+      { source: "/resources", destination: "/en/for-institutions", permanent: true },
+      { source: "/en/resources", destination: "/en/for-institutions", permanent: true },
+      { source: "/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+      { source: "/fr/resources", destination: "/fr/for-institutions", permanent: true },
+      { source: "/fr/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+      { source: "/de/resources", destination: "/de/for-institutions", permanent: true },
+      { source: "/de/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+      { source: "/lu/resources", destination: "/lu/for-institutions", permanent: true },
+      { source: "/lu/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
+    ]);
+  });
+
+  it("renders all 3 B2B resource pages with deterministic data and Founding Patron CTAs", async () => {
+    const [hrEl, estateEl, kitEl] = await Promise.all([
+      GlobalEmployerCaregiverLeavePage({ params: Promise.resolve({ lang: "en" }) }),
+      CrossBorderEstateApostillePage({ params: Promise.resolve({ lang: "en" }) }),
+      WorkplaceBereavementKitPage({ params: Promise.resolve({ lang: "en" }) }),
+    ]);
+
+    const hrHtml = renderToStaticMarkup(hrEl);
+    expect(hrHtml).toContain("196-Country Employer Caregiver Leave");
+    expect(hrHtml).toContain("Auto-digital death registration");
+    expect(hrHtml).toContain("Showing 196 of 196 countries");
+    expect(hrHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
+
+    const estateHtml = renderToStaticMarkup(estateEl);
+    expect(estateHtml).toContain("196-Country Estate Gatekeeper");
+    expect(estateHtml).toContain('value="exempt_from_legalization"');
+    expect(estateHtml).not.toContain('value="eu_2016_1191_exempt"');
+    expect(estateHtml).toContain("Showing 196 of 196 countries");
+    expect(estateHtml).toContain("Showing 200 of 200 corridors");
+    expect(estateHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
+
+    const kitHtml = renderToStaticMarkup(kitEl);
+    expect(kitHtml).toContain("Free workplace bereavement resource kit");
+    expect(kitHtml).toContain('href="/en/guide/mexico-us-bereavement-checklist"');
+    expect(kitHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
   });
 
   it("sets hreflang x-default to the English URL on translated pages", () => {
