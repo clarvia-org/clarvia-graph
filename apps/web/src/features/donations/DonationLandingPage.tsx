@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Image from "next/image";
@@ -23,23 +23,10 @@ const STRIPE_BILLING_PORTAL_URL =
   process.env.NEXT_PUBLIC_STRIPE_BILLING_PORTAL_URL ??
   "https://billing.stripe.com/p/login/cNieVd5j90I9dOs2d3b3q00";
 
-const CURRENT_RAISED = 3800;
-const FUNDING_GOAL = 10000;
-
 export default function DonationLandingPage({ config }: DonationLandingPageProps) {
   const params = useParams();
   const lang = (params.lang as Lang) || "en";
-  const [progress, setProgress] = useState(0);
   const [showBankDetails, setShowBankDetails] = useState(false);
-
-  // Goal progress animation on load (only if progress bar is enabled)
-  useEffect(() => {
-    if (!config.showProgressBar) return;
-    const timer = setTimeout(() => {
-      setProgress((CURRENT_RAISED / FUNDING_GOAL) * 100);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [config.showProgressBar]);
 
   const localizedHeadline = l(
     lang,
@@ -116,67 +103,7 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
               )}
             </div>
 
-            {/* Hero Image */}
-            {config.showImage && (
-              <div className="overflow-hidden rounded-2xl shadow-md border border-white/60 bg-slate-100">
-                <Image
-                  src="/support-hero.webp"
-                  alt={localizedHeadline}
-                  width={800}
-                  height={450}
-                  priority
-                  className="w-full h-auto object-cover aspect-[16/9]"
-                />
-              </div>
-            )}
-
-            {/* Funding goal progress */}
-            {config.showProgressBar && (
-              <div className="glass-panel p-5">
-                <div className="flex items-baseline justify-between mb-2">
-                  <p className="text-sm font-semibold text-calm-blue-800">
-                    {l(lang, "Current goal", "Objectif actuel", "Aktuelles Ziel", "Aktuellt Zil")}
-                  </p>
-                  <p className="text-xs text-calm-blue-400">
-                    {l(
-                      lang,
-                      "Updated weekly",
-                      "Mis à jour chaque semaine",
-                      "Wöchentlich aktualisiert",
-                      "All Woch aktualiséiert"
-                    )}
-                  </p>
-                </div>
-                <div className="w-full h-3 rounded-full bg-calm-blue-100/80 overflow-hidden mb-2">
-                  <div
-                    className="h-full rounded-full transition-all duration-1000 ease-out"
-                    style={{
-                      width: `${progress}%`,
-                      background: "linear-gradient(135deg, #4479e1, #7c6cbb)",
-                    }}
-                  />
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <p className="text-lg font-semibold text-calm-blue-800">
-                    &euro;3,800{" "}
-                    <span className="text-sm font-normal text-calm-blue-400">
-                      {l(lang, "raised", "collectés", "gesammelt", "gesammelt")}
-                    </span>
-                  </p>
-                  <p className="text-sm text-calm-blue-500">
-                    {l(
-                      lang,
-                      "of \u20AC10,000 goal",
-                      "sur un objectif de 10 000 \u20AC",
-                      "von 10.000 \u20AC",
-                      "vun engem Zil vun 10.000 €"
-                    )}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Compact Founding Patrons callout near top of /support */}
+            {/* Compact Founding Patrons callout near top of /support (above hero image) */}
             {config.showCorporateSponsors && (
               <div className="rounded-2xl border border-calm-lilac-300/70 bg-white/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -213,6 +140,20 @@ export default function DonationLandingPage({ config }: DonationLandingPageProps
                     "Grënnungsmäzen →",
                   )}
                 </PatronCtaLink>
+              </div>
+            )}
+
+            {/* Hero Image */}
+            {config.showImage && (
+              <div className="overflow-hidden rounded-2xl shadow-md border border-white/60 bg-slate-100">
+                <Image
+                  src="/support-hero.webp"
+                  alt={localizedHeadline}
+                  width={800}
+                  height={450}
+                  priority
+                  className="w-full h-auto object-cover aspect-[16/9]"
+                />
               </div>
             )}
 

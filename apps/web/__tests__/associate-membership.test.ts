@@ -11,6 +11,7 @@ import {
   getRemainingArchetypeSlots,
   isPatronCalloutEligibleGuide,
   normalizeLinkedInProfileUrl,
+  PATRON_PENDING_NAME_STORAGE_KEY,
 } from "@/content/associate-members";
 
 const mockSessionCreate = vi.fn();
@@ -52,6 +53,12 @@ describe("associate-members helpers", () => {
     expect(
       normalizeLinkedInProfileUrl("https://www.linkedin.com/school/insead/"),
     ).toBe("https://www.linkedin.com/school/insead");
+    expect(
+      normalizeLinkedInProfileUrl("https://www.linkedin.com/company/clarvia/about/"),
+    ).toBe("https://www.linkedin.com/company/clarvia");
+    expect(
+      normalizeLinkedInProfileUrl("https://m.linkedin.com/in/jane-doe/en"),
+    ).toBe("https://www.linkedin.com/in/jane-doe");
   });
 
   it("rejects feed/post URLs, non-LinkedIn domains, credentials, and malformed handles", () => {
@@ -72,9 +79,6 @@ describe("associate-members helpers", () => {
     ).toBeNull();
     expect(
       normalizeLinkedInProfileUrl("https://www.linkedin.com/company/a"),
-    ).toBeNull();
-    expect(
-      normalizeLinkedInProfileUrl("https://www.linkedin.com/in/jane/extra"),
     ).toBeNull();
     expect(normalizeLinkedInProfileUrl("")).toBeNull();
   });
@@ -465,7 +469,7 @@ describe("/api/donate associate_membership branch", () => {
     expect(arg.subscription_data.metadata).toEqual(arg.metadata);
   });
 
-  it("rejects invalid memberName or invalid LinkedIn URL when publishMember is true", async () => {
+  it("rejects invalid memberName and treats LinkedIn URL as optional when publishMember is true", async () => {
     const shortName = await POST(
       makePostRequest(
         {
@@ -478,7 +482,24 @@ describe("/api/donate associate_membership branch", () => {
     );
     expect(shortName.status).toBe(400);
 
-    const badLinkedIn = await POST(
+    const noLinkedIn = await POST(
+      makePostRequest(
+        {
+          program: "associate_membership",
+          type: "monthly",
+          memberName: "Jean Dupont",
+          publishMember: true,
+        },
+        "198.51.100.14",
+      ),
+    );
+    expect(noLinkedIn.status).toBe(200);
+    const argNoLi = mockSessionCreate.mock.calls[0][0];
+    expect(argNoLi.metadata.publish_member).toBe("true");
+    expect(argNoLi.metadata.linkedin_welcome).toBe("true");
+    expect(argNoLi.metadata.linkedin_url).toBeUndefined();
+
+    const unrecognizedLinkedIn = await POST(
       makePostRequest(
         {
           program: "associate_membership",
@@ -487,10 +508,13 @@ describe("/api/donate associate_membership branch", () => {
           publishMember: true,
           linkedinUrl: "https://www.linkedin.com/posts/update-123",
         },
-        "198.51.100.14",
+        "198.51.100.19",
       ),
     );
-    expect(badLinkedIn.status).toBe(400);
+    expect(unrecognizedLinkedIn.status).toBe(200);
+    const argBadLi = mockSessionCreate.mock.calls[1][0];
+    expect(argBadLi.metadata.publish_member).toBe("true");
+    expect(argBadLi.metadata.linkedin_url).toBeUndefined();
   });
 
   it("returns non-PII verification metadata from GET /api/donate", async () => {
@@ -615,6 +639,7 @@ describe("/api/donate associate_membership branch", () => {
     );
     expect(kitSource).toContain("trackMembershipComplete");
     expect(kitSource).not.toContain("trackDonationComplete");
+    expect(kitSource).toContain("PATRON_PENDING_NAME_STORAGE_KEY");
 
     const formSource = fs.readFileSync(
       path.join(
@@ -628,6 +653,42 @@ describe("/api/donate associate_membership branch", () => {
       "utf8",
     );
     expect(formSource).toContain("await trackBeginCheckout(");
+    expect(formSource).toContain("PATRON_PENDING_NAME_STORAGE_KEY");
+    expect(PATRON_PENDING_NAME_STORAGE_KEY).toBe("clarvia-patron-pending-name");
+
+    const donationPageSource = fs.readFileSync(
+      path.join(
+        __dirname,
+        "..",
+        "src",
+        "features",
+        "donations",
+        "DonationLandingPage.tsx",
+      ),
+      "utf8",
+    );
+    expect(donationPageSource).not.toContain("3,800");
+    expect(donationPageSource).not.toContain("Updated weekly");
+
+    const footerSource = fs.readFileSync(
+      path.join(
+        __dirname,
+        "..",
+        "src",
+        "app",
+        "[lang]",
+        "sections",
+        "FooterSection.tsx",
+      ),
+      "utf8",
+    );
+    expect(footerSource).toContain(
+      "/en/resources/global-employer-bereavement-caregiver-leave",
+    );
+    expect(footerSource).toContain(
+      "/en/resources/cross-border-estate-apostille-reference",
+    );
+    expect(footerSource).toContain("/en/resources/workplace-bereavement-kit");
 
     const pageSource = fs.readFileSync(
       path.join(
@@ -695,7 +756,14 @@ describe("/api/donate associate_membership branch", () => {
     { code1: "SO", code2: "SO", lang: "en", expected: false },
     { code1: "IN", code2: "IN", lang: "en", expected: false },
     { code1: "BR", code2: "BR", lang: "en", expected: false },
-    { code1: "US", code2: "MX", lang: "es", expected: false },
+    { code1: "US", code2: "MX", lang: "es", expected: true },
+    { code1: "MX", code2: "MX", lang: "es", expected: false },
+    { code1: "NL", code2: "NL", lang: "nl", expected: true },
+    { code1: "IT", code2: "IT", lang: "it", expected: true },
+    { code1: "PT", code2: "PT", lang: "pt", expected: true },
+    { code1: "BR", code2: "BR", lang: "pt", expected: false },
+    { code1: "PL", code2: "DE", lang: "pl", expected: true },
+    { code1: "PL", code2: "PL", lang: "pl", expected: false },
     { code1: "TR", code2: "DE", lang: "tr", expected: false },
     { code1: "MA", code2: "FR", lang: "ar", expected: false },
   ])(

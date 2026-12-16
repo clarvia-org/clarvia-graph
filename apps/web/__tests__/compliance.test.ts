@@ -33,6 +33,7 @@ import {
   ASK_REF_STORAGE_KEY,
 } from "@/lib/ask-entry";
 import { askFormCopy } from "@/lib/ask-entry-copy";
+import { PATRON_PENDING_NAME_STORAGE_KEY } from "@/content/associate-members";
 import { CONSENT_STORAGE_KEY } from "@/lib/consent";
 import { LANGUAGES } from "@/lib/i18n";
 import {
@@ -217,6 +218,7 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
       ASK_REF_STORAGE_KEY,
       ASK_MARKET_STORAGE_KEY,
       "clarvia-donation-tracked-*",
+      PATRON_PENDING_NAME_STORAGE_KEY,
       GA_MEASUREMENT_ID,
       "_ga",
       "_ga_K67M5B4932",

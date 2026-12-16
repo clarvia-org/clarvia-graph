@@ -221,19 +221,10 @@ export async function POST(req: NextRequest) {
     }
 
     const publishMember = body.publishMember === true;
-    let normalizedLinkedIn: string | null = null;
-    if (publishMember) {
-      normalizedLinkedIn = normalizeLinkedInProfileUrl(body.linkedinUrl ?? "");
-      if (!normalizedLinkedIn) {
-        return NextResponse.json(
-          {
-            error:
-              "Please enter a valid LinkedIn URL (linkedin.com/in/... or linkedin.com/company/...).",
-          },
-          { status: 400, headers: withNoStoreHeaders() },
-        );
-      }
-    }
+    const normalizedLinkedIn =
+      publishMember && typeof body.linkedinUrl === "string"
+        ? normalizeLinkedInProfileUrl(body.linkedinUrl)
+        : null;
 
     const memberKind =
       body.memberKind === "organization" ? "organization" : "individual";

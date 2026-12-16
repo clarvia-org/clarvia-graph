@@ -6,6 +6,7 @@ import {
   ASSOCIATE_ANNUAL_EUR,
   ASSOCIATE_MONTHLY_EUR,
   normalizeLinkedInProfileUrl,
+  PATRON_PENDING_NAME_STORAGE_KEY,
   type MemberKind,
 } from "@/content/associate-members";
 import {
@@ -120,8 +121,12 @@ function MembershipFormInner({
   const isOrg = memberKind === "organization";
   const isNameValid =
     memberName.trim().length >= 2 && memberName.trim().length <= 120;
-  const normalizedLinkedIn = normalizeLinkedInProfileUrl(linkedinUrl);
-  const isLinkedinValid = !publishMember || normalizedLinkedIn !== null;
+  const trimmedLinkedinUrl = linkedinUrl.trim();
+  const normalizedLinkedIn = trimmedLinkedinUrl
+    ? normalizeLinkedInProfileUrl(trimmedLinkedinUrl)
+    : null;
+  const isLinkedinValid =
+    !publishMember || !trimmedLinkedinUrl || normalizedLinkedIn !== null;
 
   const errorLabelWord = l(lang, "Error", "Erreur", "Fehler", "Feeler");
   const nameErrorText = isOrg
@@ -169,18 +174,11 @@ function MembershipFormInner({
     setServerError(null);
 
     const nameFail = !isNameValid;
-    const linkedinFail = publishMember && !normalizedLinkedIn;
-
     setNameShowError(nameFail);
-    setLinkedinShowError(linkedinFail);
 
-    if (nameFail || linkedinFail) {
+    if (nameFail) {
       clearPoliteAnnouncement();
-      if (nameFail) {
-        nameRef.current?.focus();
-      } else if (linkedinFail) {
-        linkedinRef.current?.focus();
-      }
+      nameRef.current?.focus();
       return;
     }
 
@@ -209,6 +207,15 @@ function MembershipFormInner({
 
       const data = await res.json();
       if (res.ok && data.url) {
+        try {
+          sessionStorage.setItem(
+            PATRON_PENDING_NAME_STORAGE_KEY,
+            memberName.trim(),
+          );
+        } catch {
+          // Ignore storage restrictions
+        }
+
         await trackBeginCheckout({
           value: amount,
           currency: "EUR",
@@ -546,21 +553,18 @@ function MembershipFormInner({
               {isOrg
                 ? l(
                     lang,
-                    "Company or contact LinkedIn URL",
-                    "URL LinkedIn de l'entreprise ou du contact",
-                    "LinkedIn-URL des Unternehmens oder Kontakts",
-                    "LinkedIn-URL vun der Entreprise oder Kontaktpersoun",
+                    "Company or contact LinkedIn URL (optional)",
+                    "URL LinkedIn de l'entreprise ou du contact (facultatif)",
+                    "LinkedIn-URL des Unternehmens oder Kontakts (optional)",
+                    "LinkedIn-URL vun der Entreprise oder Kontaktpersoun (optional)",
                   )
                 : l(
                     lang,
-                    "LinkedIn profile URL",
-                    "URL de votre profil LinkedIn",
-                    "LinkedIn-Profil-URL",
-                    "LinkedIn-Profil-URL",
-                  )}{" "}
-              <span className="text-calm-blue-600 font-normal" aria-hidden="true">
-                *
-              </span>
+                    "LinkedIn profile URL (optional)",
+                    "URL de votre profil LinkedIn (facultatif)",
+                    "LinkedIn-Profil-URL (optional)",
+                    "LinkedIn-Profil-URL (optional)",
+                  )}
             </label>
             <span
               id={linkedinHintId}
@@ -591,7 +595,6 @@ function MembershipFormInner({
               autoCapitalize="none"
               spellCheck={false}
               enterKeyHint="done"
-              required
               value={linkedinUrl}
               aria-invalid={linkedinInvalidActive ? "true" : "false"}
               aria-describedby={
@@ -603,13 +606,20 @@ function MembershipFormInner({
                 const val = e.target.value;
                 setLinkedinUrl(val);
                 setLinkedinEdited(true);
-                if (linkedinShowError && normalizeLinkedInProfileUrl(val) !== null) {
+                if (
+                  linkedinShowError &&
+                  (!val.trim() || normalizeLinkedInProfileUrl(val) !== null)
+                ) {
                   setLinkedinShowError(false);
                   clearPoliteAnnouncement();
                 }
               }}
               onBlur={() => {
-                if (linkedinEdited && normalizeLinkedInProfileUrl(linkedinUrl) === null) {
+                if (
+                  linkedinEdited &&
+                  linkedinUrl.trim() &&
+                  normalizeLinkedInProfileUrl(linkedinUrl) === null
+                ) {
                   setLinkedinShowError(true);
                   schedulePoliteAnnouncement(linkedinErrorText);
                 }

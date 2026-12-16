@@ -207,7 +207,7 @@ export const DEFAULT_CONFIG: DonationLandingVariant = {
   showTestimonials: true,
   showCorporateSponsors: true,
   showGitHubSponsors: true,
-  showProgressBar: true,
+  showProgressBar: false,
   showFullNavigation: true,
 };
 

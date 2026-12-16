@@ -100,14 +100,14 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
 
       <main
         id="main-content"
-        className="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12 relative z-10"
+        className="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10"
       >
         <MembershipSuccessKit lang={lang} />
 
         {/* SECTION 1: Above-the-fold Value, Visual Deliverables Preview & Enrollment Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start no-print">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start no-print">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="space-y-3">
               <span className="badge badge-build">
                 {l(
                   lang,
@@ -159,21 +159,24 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
               </dl>
             </div>
 
-            {/* 4 Crisp Highlights */}
-            <ul className="space-y-3" aria-label={l(lang, "What is included", "Ce qui est inclus", "Was enthalten ist", "Wat abegraff ass")}>
+            {/* 4 Crisp Highlights (Compact 2x2 Grid so previews stay above the fold) */}
+            <ul
+              className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              aria-label={l(lang, "What is included", "Ce qui est inclus", "Was enthalten ist", "Wat abegraff ass")}
+            >
               {highlights.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-start gap-3 rounded-xl bg-white/70 border border-white/80 px-4 py-3"
+                  className="flex items-start gap-2.5 rounded-xl bg-white/75 border border-white/85 px-3 py-2.5"
                 >
-                  <div className="w-8 h-8 rounded-full bg-calm-blue-50 border border-calm-blue-200 text-calm-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-full bg-calm-blue-50 border border-calm-blue-200 text-calm-blue-700 flex items-center justify-center shrink-0 mt-0.5">
                     <HighlightIcon id={item.id} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-calm-blue-800 leading-snug">
+                    <p className="text-xs sm:text-sm font-semibold text-calm-blue-800 leading-snug">
                       {item.title}
                     </p>
-                    <p className="text-xs text-calm-blue-600 leading-relaxed mt-0.5 text-pretty">
+                    <p className="text-[11px] text-calm-blue-600 leading-snug mt-0.5 text-pretty">
                       {item.body}
                     </p>
                   </div>
@@ -336,8 +339,8 @@ export default function AssociateMembershipPage({ lang }: { lang: Lang }) {
                       lang,
                       "Manage plan",
                       "Gérer mon soutien",
-                      "Mitgliedschaft verwalten",
-                      "Memberschaft verwalten",
+                      "Förderung verwalten",
+                      "Mäzenat verwalten",
                     )}
                   </a>
                 </p>

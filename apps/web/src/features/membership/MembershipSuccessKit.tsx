@@ -8,6 +8,7 @@ import { CLARVIA_LINKEDIN_URL } from "@/components/LinkedInLink";
 import {
   classifyMembershipSessionResponse,
   FOUNDING_COHORT_YEARS,
+  PATRON_PENDING_NAME_STORAGE_KEY,
 } from "@/content/associate-members";
 import { trackMembershipComplete } from "@/lib/analytics";
 import { type Lang, l } from "@/lib/i18n";
@@ -59,6 +60,18 @@ function MembershipSuccessKitInner({ lang }: MembershipSuccessKitProps) {
             status: "paid",
             admittedDate: outcome.admittedDate,
           });
+
+          try {
+            const pendingName = sessionStorage
+              .getItem(PATRON_PENDING_NAME_STORAGE_KEY)
+              ?.trim();
+            if (pendingName) {
+              setCertificateName((prev) => prev || pendingName);
+              sessionStorage.removeItem(PATRON_PENDING_NAME_STORAGE_KEY);
+            }
+          } catch {
+            // Ignore private-mode storage restrictions
+          }
 
           let alreadyTracked = false;
           try {

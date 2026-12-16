@@ -73,6 +73,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
               "Until cleared in browser settings",
             ],
             [
+              "clarvia-patron-pending-name",
+              "Clarvia.org (sessionStorage, strictly necessary)",
+              "Temporarily keeps the patron or company display name across the Stripe Checkout redirect so the Admission Certificate opens pre-filled on return.",
+              "Cleared on confirmation or end of browser tab session",
+            ],
+            [
               "Cloudflare WAF / Turnstile tokens (e.g., __cf_bm)",
               "Cloudflare (strictly necessary security)",
               "Protects Clarvia.org and form endpoints against bots and automated abuse.",
@@ -225,6 +231,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
               "Jusqu’à suppression dans le navigateur",
             ],
             [
+              "clarvia-patron-pending-name",
+              "Clarvia.org (sessionStorage, strictement nécessaire)",
+              "Conserve temporairement le nom du mécène ou de l’entreprise le temps de la redirection Stripe afin de pré-remplir le certificat d’admission au retour.",
+              "Supprimé à la confirmation ou en fin de session",
+            ],
+            [
               "Jetons Cloudflare WAF / Turnstile (ex. __cf_bm)",
               "Cloudflare (sécurité strictement nécessaire)",
               "Protège Clarvia.org et les formulaires contre les robots et abus automatisés.",
@@ -375,6 +387,12 @@ export const privacyCookiePolicy: Record<Exclude<Lang, "lu">, PolicyData> = {
               "Clarvia.org (localStorage, unbedingt erforderlich)",
               "Verhindert doppelte Bestätigungsereignisse beim Neuladen einer Stripe-Rückleitungsseite.",
               "Bis zur Löschung im Browser",
+            ],
+            [
+              "clarvia-patron-pending-name",
+              "Clarvia.org (sessionStorage, unbedingt erforderlich)",
+              "Hält den Namen oder Firmennamen vorübergehend über die Stripe-Weiterleitung fest, damit die Aufnahmebestätigung bei Rückkehr vorausgefüllt erscheint.",
+              "Gelöscht nach Bestätigung oder Sitzungsende",
             ],
             [
               "Cloudflare WAF / Turnstile-Tokens (z. B. __cf_bm)",

@@ -692,6 +692,36 @@ export default async function CorridorGuidePage({
           </ol>
         </section>
 
+        {showPatronCallout ? (
+          <div className="mb-8 rounded-xl border border-calm-blue-200/80 bg-white/75 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-calm-blue-700 leading-relaxed">
+              {l(
+                siteLang,
+                "Using Clarvia for clients or international employees? Keep these 196-country guides free and ad-free as a Founding Patron (€40/mo or €480/yr).",
+                "Vous utilisez Clarvia pour vos clients ou équipes internationales ? Gardez ces guides gratuits et sans publicité comme mécène fondateur (40 €/mois ou 480 €/an).",
+                "Nutzen Sie Clarvia für Mandanten oder internationale Teams? Halten Sie diese Leitfäden in 196 Ländern als Gründungsförderer kostenlos (40 €/Mo. oder 480 €/Jahr).",
+                "Benotzt Dir Clarvia fir Clienten oder international Ekippen? Haalt dës Guiden an 196 Länner als Grënnungsmäzen gratis (40 €/Mount oder 480 €/Joer).",
+              )}
+            </p>
+            <PatronCtaLink
+              href={`/${siteLang}/membership?type=org&billing=annual`}
+              sourceSurface="guide_sources_callout"
+              targetType="organization"
+              guideSlug={guide.slug}
+              language={adsLanguageCode(siteLang)}
+              className="btn-secondary text-xs sm:text-sm px-4 py-2 min-h-11 inline-flex items-center justify-center shrink-0 whitespace-nowrap"
+            >
+              {l(
+                siteLang,
+                "Become a Founding Patron →",
+                "Devenir mécène fondateur →",
+                "Gründungsförderer werden →",
+                "Grënnungsmäzen ginn →",
+              )}
+            </PatronCtaLink>
+          </div>
+        ) : null}
+
         {/* Prominent Pre-Filled Ask Clarvia Web-Form Funnel */}
         <GuideCtaClient
           slug={guide.slug}
@@ -717,38 +747,7 @@ export default async function CorridorGuidePage({
           siteLang={siteLang}
           canonicalUrl={canonicalUrl}
           anchorTitle={shortGuideCardTitle(guide)}
-          showPatronCallout={showPatronCallout}
         />
-
-        {showPatronCallout ? (
-          <div className="mt-6 rounded-xl border border-calm-blue-200/80 bg-white/70 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm text-calm-blue-700 leading-relaxed">
-              {l(
-                siteLang,
-                "Using Clarvia for clients or international employees? Keep these 196-country guides free and ad-free as a Founding Patron (€40/mo or €480/yr).",
-                "Vous utilisez Clarvia pour vos clients ou équipes internationales ? Gardez ces guides gratuits et sans publicité comme mécène fondateur (40 €/mois ou 480 €/an).",
-                "Nutzen Sie Clarvia für Mandanten oder internationale Teams? Halten Sie diese Leitfäden in 196 Ländern als Gründungsförderer kostenlos (40 €/Mo. oder 480 €/Jahr).",
-                "Benotzt Dir Clarvia fir Clienten oder international Ekippen? Haalt dës Guiden an 196 Länner als Grënnungsmäzen gratis (40 €/Mount oder 480 €/Joer).",
-              )}
-            </p>
-            <PatronCtaLink
-              href={`/${siteLang}/membership?type=org&billing=annual`}
-              sourceSurface="guide_footer"
-              targetType="organization"
-              guideSlug={guide.slug}
-              language={adsLanguageCode(siteLang)}
-              className="btn-secondary text-xs sm:text-sm px-4 py-2 min-h-11 inline-flex items-center justify-center shrink-0 whitespace-nowrap"
-            >
-              {l(
-                siteLang,
-                "Become a Founding Patron →",
-                "Devenir mécène fondateur →",
-                "Gründungsförderer werden →",
-                "Grënnungsmäzen ginn →",
-              )}
-            </PatronCtaLink>
-          </div>
-        ) : null}
 
         {/* Parent Single-Country Hub Links (on Cross-Border Spoke Pages) */}
         {isCrossBorder && parentCountryHubs.length > 0 ? (

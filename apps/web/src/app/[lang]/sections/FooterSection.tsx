@@ -63,6 +63,36 @@ export default function FooterSection({ lang }: { lang: Lang }) {
         },
         { href: `/${lang}/for-institutions`, label: tr(lang, "For institutions") },
         { href: `/${lang}/partners`, label: tr(lang, "For organisations") },
+        {
+          href: "/en/resources/global-employer-bereavement-caregiver-leave",
+          label: l(
+            lang,
+            "Employer Leave Guide",
+            "Congés proches aidants (EN)",
+            "Pflegezeit-Übersicht (EN)",
+            "Fleegzäit-Iwwersiicht (EN)",
+          ),
+        },
+        {
+          href: "/en/resources/cross-border-estate-apostille-reference",
+          label: l(
+            lang,
+            "Estate & Apostille Desk",
+            "Successions & Apostille (EN)",
+            "Nachlass & Apostille (EN)",
+            "Successioun & Apostille (EN)",
+          ),
+        },
+        {
+          href: "/en/resources/workplace-bereavement-kit",
+          label: l(
+            lang,
+            "Workplace Bereavement Kit",
+            "Kit employeurs deuil (EN)",
+            "Arbeitgeber-Leitfaden (EN)",
+            "Arbechtsplaz-Kit (EN)",
+          ),
+        },
       ],
     },
     {
