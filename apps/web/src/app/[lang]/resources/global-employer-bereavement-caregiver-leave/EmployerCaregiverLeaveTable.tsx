@@ -279,7 +279,7 @@ export default function EmployerCaregiverLeaveTable({
               >
                 <th scope="row">
                   <div>{row.countryName}</div>
-                  <div className="text-[11px] font-normal text-calm-blue-500">
+                  <div className="text-[11px] font-normal text-calm-blue-600">
                     {row.countryCode} · {row.macroRegion}
                   </div>
                 </th>

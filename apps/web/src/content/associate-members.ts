@@ -3,8 +3,11 @@ import { type Lang, l } from "@/lib/i18n";
 export const ASSOCIATE_MONTHLY_EUR = 40;
 export const ASSOCIATE_ANNUAL_EUR = 480;
 export const FOUNDING_COHORT_YEARS = "2026-2027";
+export const PATRON_PENDING_NAME_STORAGE_KEY = "clarvia-patron-pending-name";
 
-const PATRON_CALLOUT_SITE_LANGS = new Set(["en", "fr", "de", "lu"]);
+const PATRON_CALLOUT_SITE_LANGS = new Set([
+  "en", "fr", "de", "lu", "es", "it", "nl", "pt", "pl",
+]);
 
 /** High-income / OECD / corporate-expat markets where Founding Patron outreach is contextually relevant. */
 export const PATRON_CALLOUT_ELIGIBLE_COUNTRIES: ReadonlySet<string> = new Set([
@@ -160,7 +163,13 @@ function isAllowedHandleChar(code: number): boolean {
 
 function isPlausibleLinkedInHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
-  if (host === "linkedin.com" || host === "www.linkedin.com") return true;
+  if (
+    host === "linkedin.com" ||
+    host === "www.linkedin.com" ||
+    host === "m.linkedin.com"
+  ) {
+    return true;
+  }
   if (!host.endsWith(".linkedin.com")) return false;
   const sub = host.slice(0, -".linkedin.com".length);
   if (sub.length < 2 || sub.length > 3) return false;
@@ -200,7 +209,7 @@ export function normalizeLinkedInProfileUrl(raw: string): string | null {
   if (!isPlausibleLinkedInHost(parsed.hostname)) return null;
 
   const segments = parsed.pathname.split("/").filter(Boolean);
-  if (segments.length !== 2) return null;
+  if (segments.length < 2) return null;
 
   const section = segments[0].toLowerCase();
   if (!ALLOWED_LINKEDIN_SECTIONS.has(section)) return null;

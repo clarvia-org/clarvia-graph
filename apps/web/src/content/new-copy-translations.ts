@@ -117,6 +117,11 @@ export const NEW_COPY_TRANSLATIONS: Record<string, NewCopyTranslation> = {
     de: "Für Institutionen",
     lu: "Fir Institutiounen",
   },
+  "For organisations": {
+    fr: "Pour les organisations",
+    de: "Für Organisationen",
+    lu: "Fir Organisatiounen",
+  },
   "Foundation specification": {
     fr: "Spécification de base",
     de: "Grundlagenspezifikation",
