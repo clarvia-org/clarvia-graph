@@ -36,9 +36,9 @@ export async function generateMetadata({
     lang: "en",
     pathAfterLang: "resources/cross-border-estate-apostille-reference",
     title:
-      "Cross-Border Estate, Probate & Apostille Desk Reference (196 Countries & 200 Corridors) | Clarvia",
+      "Cross-Border Estate, Probate & Apostille Reference | Clarvia",
     description:
-      "Desk reference of probate and notary gatekeepers, 1961 Hague Apostille status, EU Succession Regulation 650/2012, and CIEC Form C exemptions across 196 countries and 200 bilateral corridors.",
+      "Probate and notary gatekeepers, 1961 Hague Apostille status, EU Reg. 650/2012, and Form C exemptions across 196 countries and 200 corridors.",
     translated: false,
   });
 }

@@ -56,10 +56,10 @@ export function getMembershipMeta(lang: Lang): {
     ),
     description: l(
       lang,
-      "Support Clarvia's free, official-source serious-illness and bereavement guides across 196 countries as a Founding Patron (€40/month or €480/year for individuals and organisations). Instant Stripe receipt, optional clarvia.org listing, and zero board liability.",
-      "Soutenez les guides gratuits et vérifiés de Clarvia dans 196 pays comme mécène fondateur (40 €/mois ou 480 €/an, particuliers et organisations). Reçu Stripe immédiat, mention facultative sur clarvia.org et zéro responsabilité.",
-      "Fördern Sie Clarvias kostenlose, amtlich belegte Leitfäden in 196 Ländern als Gründungsförderer (40 €/Monat oder 480 €/Jahr für Privatpersonen und Unternehmen). Sofortiger Stripe-Beleg, optionale Nennung auf clarvia.org und ohne Haftung.",
-      "Ënnerstëtzt d'gratis an offiziell beleet Guiden vu Clarvia an 196 Länner als Grënnungsmäzen (40 €/Mount oder 480 €/Joer fir Privatpersounen an Entreprisen). Direkt Stripe-Quittung, optional Ernimmung op clarvia.org an ouni Haftung.",
+      "Support Clarvia's free guides across 196 countries as a Founding Patron (€40/month or €480/year). Instant Stripe receipt and zero board liability.",
+      "Soutenez les guides gratuits de Clarvia dans 196 pays comme mécène fondateur (40 €/mois ou 480 €/an). Reçu Stripe immédiat et zéro responsabilité.",
+      "Fördern Sie Clarvias kostenlose Leitfäden in 196 Ländern als Gründungsförderer (40 €/Monat oder 480 €/Jahr). Sofortiger Stripe-Beleg, ohne Haftung.",
+      "Ënnerstëtzt d'gratis Guiden vu Clarvia an 196 Länner als Grënnungsmäzen (40 €/Mount oder 480 €/Joer). Direkt Stripe-Quittung, ouni Haftung.",
     ),
   };
 }

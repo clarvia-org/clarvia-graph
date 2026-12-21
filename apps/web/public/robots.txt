@@ -5,55 +5,22 @@
 
 Sitemap: https://clarvia.org/sitemap.xml
 
-# AI / LLM discovery files (allowed under general policy)
-
-# OpenAI: allow search and model-understanding crawlers for public-good project discovery.
+# RFC 9309: Keep all named crawlers in the same group as `*` so every Disallow rule
+# applies consistently to search engines and AI/LLM crawlers alike.
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: GPTBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
-# Anthropic / Claude
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
-# Google search and AI controls
+User-agent: Claude-User
 User-agent: Googlebot
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: AdsBot-Google
-Allow: /
-
 User-agent: AdsBot-Google-Mobile
-Allow: /
-
-# Microsoft / Bing
 User-agent: Bingbot
-Allow: /
-
-# Perplexity
 User-agent: PerplexityBot
-Allow: /
-
-# Common Crawl and other research crawlers
 User-agent: CCBot
-Allow: /
-
-# Apple
 User-agent: Applebot
-Allow: /
-
-# General policy
 User-agent: *
 Allow: /
 Allow: /llms.txt

@@ -3,6 +3,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { FEATURED_UPDATE_DATES } from "@/content/featured-updates";
 import GlobalEmployerCaregiverLeavePage from "@/app/[lang]/resources/global-employer-bereavement-caregiver-leave/page";
 import CrossBorderEstateApostillePage from "@/app/[lang]/resources/cross-border-estate-apostille-reference/page";
 import WorkplaceBereavementKitPage from "@/app/[lang]/resources/workplace-bereavement-kit/page";
@@ -161,6 +162,78 @@ describe("sitemap", () => {
   it("sets hreflang x-default to the English URL on translated pages", () => {
     const contact = sitemap().find((entry) => entry.url === "https://clarvia.org/en/contact");
     expect(contact?.alternates?.languages?.["x-default"]).toBe("https://clarvia.org/en/contact");
+  });
+
+  it("uses deterministic lastModified dates rather than generating Date.now() on every build", () => {
+    const entries = sitemap();
+    const ask = entries.find((entry) => entry.url === "https://clarvia.org/ask");
+    const askUpdate = entries.find(
+      (entry) => entry.url === "https://clarvia.org/en/updates/ask-clarvia-launches",
+    );
+    const home = entries.find((entry) => entry.url === "https://clarvia.org/en");
+    expect(ask?.lastModified).toEqual(new Date("2026-11-22"));
+    expect(askUpdate?.lastModified).toEqual(
+      new Date(FEATURED_UPDATE_DATES["ask-clarvia-launches"]),
+    );
+    expect(home?.lastModified).toEqual(new Date("2026-12-16"));
+  });
+});
+
+describe("robots.txt RFC 9309 compliance", () => {
+  it("applies every core Disallow rule to every User-agent group (no isolated Allow-only named groups)", () => {
+    const robotsPath = path.join(__dirname, "..", "public", "robots.txt");
+    const lines = fs
+      .readFileSync(robotsPath, "utf8")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("#"));
+
+    type Group = { agents: string[]; allows: string[]; disallows: string[] };
+    const groups: Group[] = [];
+    let current: Group | null = null;
+    let sawRuleInCurrent = false;
+
+    for (const line of lines) {
+      if (line.toLowerCase().startsWith("sitemap:")) continue;
+      if (line.toLowerCase().startsWith("user-agent:")) {
+        const agent = line.slice("user-agent:".length).trim();
+        if (!current || sawRuleInCurrent) {
+          current = { agents: [agent], allows: [], disallows: [] };
+          groups.push(current);
+          sawRuleInCurrent = false;
+        } else {
+          current.agents.push(agent);
+        }
+      } else if (line.toLowerCase().startsWith("allow:") && current) {
+        current.allows.push(line.slice("allow:".length).trim());
+        sawRuleInCurrent = true;
+      } else if (line.toLowerCase().startsWith("disallow:") && current) {
+        current.disallows.push(line.slice("disallow:".length).trim());
+        sawRuleInCurrent = true;
+      }
+    }
+
+    expect(groups.length).toBeGreaterThanOrEqual(1);
+    const allAgents = groups.flatMap((g) => g.agents);
+    for (const expectedBot of ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "AdsBot-Google"]) {
+      expect(allAgents).toContain(expectedBot);
+    }
+    const requiredDisallows = [
+      "/api/",
+      "/*?session_id=",
+      "/*?token=",
+      "/*?email=",
+      "/*?donated=",
+      "/ask/sent",
+    ];
+    for (const group of groups) {
+      for (const dis of requiredDisallows) {
+        expect(
+          group.disallows,
+          `Group [${group.agents.join(", ")}] missing Disallow: ${dis}`,
+        ).toContain(dis);
+      }
+    }
   });
 });
 

@@ -8,11 +8,18 @@ import { headlineStyle } from "../data";
 
 export type MacroRegion = "europe" | "americas" | "asia_pacific" | "mea";
 
+export type GuidanceCardAlternateLink = {
+  lang: string;
+  label: string;
+  href: string;
+};
+
 export type GuidanceCardItem = {
   slug: string;
   href: string;
   targetLang: string;
   localLabel: string | null;
+  alternateLinks?: GuidanceCardAlternateLink[];
   category:
     | "domestic-bereavement"
     | "terminal-illness-admin"
@@ -533,50 +540,64 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: Lang }) {
   const langBadge = languageBadgeInfo(item, lang);
 
   return (
-    <Link
-      href={item.href}
-      className="glass-panel p-5 sm:p-6 hover:shadow-md transition-shadow flex flex-col justify-between"
-    >
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-calm-blue-500">
-            {isCrossBorder
-              ? `${item.countryOfDeath} (${item.countryOfDeathCode}) ↔ ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
-              : item.subdivisionName && item.subdivisionCode
-                ? `${item.subdivisionName}, ${item.countryOfDeath} (${item.subdivisionCode})`
-                : `${item.countryOfDeath} (${item.countryOfDeathCode})`}
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                isTerminal
-                  ? "bg-amber-50/80 text-amber-900 border-amber-200"
-                  : "bg-calm-blue-50 text-calm-blue-700 border-calm-blue-200"
-              }`}
-            >
-              {categoryBadgeLabel(item.category, lang)}
+    <article className="glass-panel p-5 sm:p-6 hover:shadow-md transition-shadow flex flex-col justify-between">
+      <Link href={item.href} className="block flex-grow focus:outline-none focus-visible:ring-2 focus-visible:ring-calm-blue-400 rounded-lg">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-calm-blue-500">
+              {isCrossBorder
+                ? `${item.countryOfDeath} (${item.countryOfDeathCode}) ↔ ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
+                : item.subdivisionName && item.subdivisionCode
+                  ? `${item.subdivisionName}, ${item.countryOfDeath} (${item.subdivisionCode})`
+                  : `${item.countryOfDeath} (${item.countryOfDeathCode})`}
             </span>
-            {langBadge ? (
+            <div className="flex flex-wrap items-center gap-1.5">
               <span
                 className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                  langBadge.isNativeMatch
-                    ? "bg-emerald-50/90 text-emerald-800 border-emerald-200 font-semibold"
-                    : "bg-white/80 text-calm-blue-600 border-calm-blue-200"
+                  isTerminal
+                    ? "bg-amber-50/80 text-amber-900 border-amber-200"
+                    : "bg-calm-blue-50 text-calm-blue-700 border-calm-blue-200"
                 }`}
               >
-                {langBadge.text}
+                {categoryBadgeLabel(item.category, lang)}
               </span>
-            ) : null}
+              {langBadge ? (
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                    langBadge.isNativeMatch
+                      ? "bg-emerald-50/90 text-emerald-800 border-emerald-200 font-semibold"
+                      : "bg-white/80 text-calm-blue-600 border-calm-blue-200"
+                  }`}
+                >
+                  {langBadge.text}
+                </span>
+              ) : null}
+            </div>
           </div>
+          <h3 className="text-lg font-semibold text-calm-blue-800 mb-2 leading-snug">
+            {item.title}
+          </h3>
         </div>
-        <h3 className="text-lg font-semibold text-calm-blue-800 mb-2 leading-snug">
-          {item.title}
-        </h3>
-      </div>
-      <p className="text-sm text-calm-blue-600 leading-relaxed">
-        {item.cardSummary}
-      </p>
-    </Link>
+        <p className="text-sm text-calm-blue-600 leading-relaxed">
+          {item.cardSummary}
+        </p>
+      </Link>
+      {item.alternateLinks && item.alternateLinks.length > 0 ? (
+        <div className="mt-3 pt-2.5 border-t border-calm-blue-100/80 flex flex-wrap items-center gap-1.5">
+          {item.alternateLinks.map((alt) => (
+            <Link
+              key={alt.href}
+              href={alt.href}
+              hrefLang={alt.lang}
+              lang={alt.lang}
+              className="text-[11px] font-medium text-calm-blue-700 hover:text-calm-blue-900 bg-calm-blue-50/80 hover:bg-calm-blue-100 border border-calm-blue-200/80 rounded-full px-2.5 py-0.5 transition-colors"
+            >
+              {alt.label} →
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </article>
   );
 }
 

@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { type Lang, LANGUAGES } from "@/lib/i18n";
 
 const brochureUrls: Record<Lang, string> = {
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function BrochurePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  redirect(brochureUrls[lang as Lang] ?? brochureUrls.en);
+  permanentRedirect(brochureUrls[lang as Lang] ?? brochureUrls.en);
 }
 export const dynamicParams = false;
 export { generateSiteLangStaticParams as generateStaticParams } from '@/lib/i18n';

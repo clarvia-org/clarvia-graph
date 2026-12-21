@@ -55,7 +55,7 @@ export async function generateMetadata({
       description: meta.description,
       url: `${BASE_URL}/${lang}/about`,
       siteName: "Clarvia",
-      locale: lang,
+      locale: adsLanguageCode(lang),
       type: "website",
       images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
     },

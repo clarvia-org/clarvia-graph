@@ -181,7 +181,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Wie diese Seite erstellt wurde",
     trustBody: (date) =>
       `Diese Seite beruht auf geprüften Clarvia-Daten. Zuletzt geprüft: ${date}. Den aktuellen Wortlaut finden Sie in den verlinkten amtlichen Quellen. Clarvia bietet praktische Orientierung und verweist an zuständige Stellen, ersetzt aber keine Rechts-, Steuer-, medizinische oder notarielle Beratung.`,
-    abroadHubHeading: "Wenn die verstorbene Person oder ein Erbe im Ausland lebt (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Wenn die verstorbene Person oder ein Erbe im Ausland lebt",
     abroadHubIntro: (country) =>
       `Die obigen 5 Schritte beschreiben das innerstaatliche Verfahren in ${country}. Wenn eine ausländische Staatsangehörigkeit vorlag, der gewöhnliche Aufenthalt im Ausland lag oder Erben bzw. Vermögenswerte in einem anderen Staat betroffen sind, greifen zusätzliche grenzüberschreitende Vorgaben:`,
     abroadHubTriggers: (country) => [
@@ -245,7 +245,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Cómo se ha elaborado esta página",
     trustBody: (date) =>
       `Esta página se basa en datos revisados de Clarvia. Última revisión: ${date}. Consulte las fuentes oficiales enlazadas para verificar la normativa vigente. Clarvia ofrece información práctica y orientación hacia organismos oficiales, no asesoramiento jurídico, fiscal, médico ni notarial.`,
-    abroadHubHeading: "Si la persona fallecida o un heredero reside en el extranjero (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Si la persona fallecida o un heredero reside en el extranjero",
     abroadHubIntro: (country) =>
       `Los 5 pasos anteriores cubren el procedimiento interno en ${country}. Cuando la persona tenía otra nacionalidad, residía habitualmente en otro país o existen herederos, cuentas bancarias o inmuebles en el extranjero, se activan requisitos transfronterizos adicionales:`,
     abroadHubTriggers: (country) => [
@@ -309,7 +309,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Comment cette page a été préparée",
     trustBody: (date) =>
       `Cette page repose sur des données vérifiées de Clarvia. Dernière révision : ${date}. Consultez les sources officielles liées pour vérifier les textes en vigueur. Clarvia fournit des informations pratiques et oriente vers les services compétents, sans remplacer un conseil juridique, fiscal, médical ou notarial.`,
-    abroadHubHeading: "Si le défunt ou un héritier réside à l’étranger (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Si le défunt ou un héritier réside à l’étranger",
     abroadHubIntro: (country) =>
       `Les 5 étapes ci-dessus couvrent les démarches nationales (${country}). Lorsque la personne possédait une nationalité étrangère, résidait dans un autre pays ou laisse des héritiers, des comptes bancaires ou des biens immobiliers à l’étranger, des formalités transfrontalières supplémentaires s’appliquent :`,
     abroadHubTriggers: (country) => [
@@ -373,7 +373,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Como esta página foi elaborada",
     trustBody: (date) =>
       `Esta página baseia-se em dados revistos pela Clarvia. Última revisão: ${date}. Consulte as fontes oficiais associadas para confirmar a redação mais recente. A Clarvia presta informação prática e encaminhamento institucional, não substituindo aconselhamento jurídico, fiscal, médico ou notarial.`,
-    abroadHubHeading: "Se a pessoa falecida ou um herdeiro residir no estrangeiro (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Se a pessoa falecida ou um herdeiro residir no estrangeiro",
     abroadHubIntro: (country) =>
       `Os 5 passos acima abrangem os procedimentos internos (${country}). Quando a pessoa tinha nacionalidade estrangeira, residia habitualmente noutro país ou deixa herdeiros, contas bancárias ou imóveis no exterior, aplicam-se exigências transfronteiriças adicionais:`,
     abroadHubTriggers: (country) => [
@@ -437,7 +437,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Come è stata preparata questa pagina",
     trustBody: (date) =>
       `Questa pagina si basa su dati verificati da Clarvia. Ultima revisione: ${date}. Consulta le fonti ufficiali collegate per verificare le disposizioni vigenti. Clarvia fornisce informazioni pratiche e orientamento verso gli enti competenti, non consulenza legale, fiscale, medica o notarile.`,
-    abroadHubHeading: "Se la persona deceduta o un erede vive all’estero (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Se la persona deceduta o un erede vive all’estero",
     abroadHubIntro: (country) =>
       `I 5 passi sopra indicati riguardano le procedure interne (${country}). Se la persona aveva cittadinanza straniera, risiedeva abitualmente all’estero o lascia eredi, conti bancari o immobili in un altro Stato, si applicano ulteriori adempimenti transfrontalieri:`,
     abroadHubTriggers: (country) => [
@@ -501,7 +501,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Hoe deze pagina tot stand is gekomen",
     trustBody: (date) =>
       `Deze pagina is gebaseerd op gecontroleerde gegevens van Clarvia. Laatst gecontroleerd: ${date}. Raadpleeg de gelinkte officiële bronnen voor de meest actuele regelgeving. Clarvia biedt praktische informatie en doorverwijzing naar bevoegde instanties, geen juridisch, fiscaal, medisch of notarieel advies.`,
-    abroadHubHeading: "Als de overledene of een erfgenaam in het buitenland woont (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Als de overledene of een erfgenaam in het buitenland woont",
     abroadHubIntro: (country) =>
       `De 5 bovenstaande stappen beschrijven de binnenlandse procedure in ${country}. Wanneer de persoon een buitenlandse nationaliteit had, in het buitenland woonde of erfgenamen, bankrekeningen of onroerend goed in een ander land nalaat, gelden aanvullende grensoverschrijdende regels:`,
     abroadHubTriggers: (country) => [
@@ -565,7 +565,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Bu sayfa nasıl hazırlandı",
     trustBody: (date) =>
       `Bu sayfa, Clarvia'nın doğrulama sürecinden geçmiş resmi verilere dayanmaktadır. Son inceleme: ${date}. En güncel mevzuat için bağlantılı resmi kaynakları kontrol edin. Clarvia pratik bilgi ve resmi kurumlara yönlendirme sunar; hukuki, vergisel, tıbbi veya noterlik danışmanlığı vermez.`,
-    abroadHubHeading: "Vefat Eden Kişi veya Bir Mirasçı Yurt Dışında Yaşıyorsa (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Vefat Eden Kişi veya Bir Mirasçı Yurt Dışında Yaşıyorsa",
     abroadHubIntro: (country) =>
       `Yukarıdaki 5 adım ${country} içindeki ulusal işlemleri kapsar. Kişinin yabancı vatandaşlığı varsa, mutat meskeni başka bir ülkedeyse veya mirasçılar, banka hesapları ya da taşınmazlar başka bir ülkede bulunuyorsa ek uluslararası prosedürler devreye girer:`,
     abroadHubTriggers: (country) => [
@@ -629,7 +629,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Jak powstała ta strona",
     trustBody: (date) =>
       `Ta strona opiera się na zweryfikowanych danych Clarvia. Ostatni przegląd: ${date}. Sprawdź podlinkowane oficjalne źródła, aby upewnić się co do aktualnych przepisów. Clarvia zapewnia praktyczne informacje i wskazuje właściwe instytucje, ale nie świadczy porad prawnych, podatkowych, medycznych ani notarialnych.`,
-    abroadHubHeading: "Gdy osoba zmarła lub spadkobierca mieszka za granicą (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Gdy osoba zmarła lub spadkobierca mieszka za granicą",
     abroadHubIntro: (country) =>
       `Powyższe 5 kroków obejmuje procedury krajowe (${country}). Jeżeli osoba posiadała obce obywatelstwo, mieszkała na stałe za granicą lub pozostawiła spadkobierców, rachunki bankowe bądź nieruchomości w innym państwie, zastosowanie mają dodatkowe wymogi transgraniczne:`,
     abroadHubTriggers: (country) => [
@@ -693,7 +693,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Cum a fost pregătită această pagină",
     trustBody: (date) =>
       `Această pagină se bazează pe date verificate de Clarvia. Ultima verificare: ${date}. Consultați sursele oficiale asociate pentru a verifica prevederile în vigoare. Clarvia oferă informații practice și îndrumare către instituțiile competente, nu consultanță juridică, fiscală, medicală sau notarială.`,
-    abroadHubHeading: "Dacă persoana decedată sau un moștenitor locuiește în străinătate (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Dacă persoana decedată sau un moștenitor locuiește în străinătate",
     abroadHubIntro: (country) =>
       `Cei 5 pași de mai sus acoperă procedurile interne din ${country}. Când persoana avea cetățenie străină, reședința obișnuită într-un alt stat sau există moștenitori, conturi bancare ori bunuri imobile în străinătate, se aplică cerințe transfrontaliere suplimentare:`,
     abroadHubTriggers: (country) => [
@@ -757,7 +757,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Як було підготовлено цю сторінку",
     trustBody: (date) =>
       `Ця сторінка базується на перевірених даних Clarvia. Остання перевірка: ${date}. Перевіряйте актуальні формулювання за посиланнями на офіційні джерела. Clarvia надає практичну інформацію та контакти компетентних установ, але не надає юридичних, податкових, медичних чи нотаріальних консультацій.`,
-    abroadHubHeading: "Якщо померла особа або спадкоємець проживає за кордоном (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Якщо померла особа або спадкоємець проживає за кордоном",
     abroadHubIntro: (country) =>
       `Наведені вище 5 кроків охоплюють внутрішні процедури (${country}). Якщо особа мала іноземне громадянство, постійно проживала в іншій державі або залишила спадкоємців, банківські рахунки чи нерухомість за кордоном, застосовуються додаткові транскордонні правила:`,
     abroadHubTriggers: (country) => [
@@ -821,7 +821,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "كيف أُعدّت هذه الصفحة",
     trustBody: (date) =>
       `تستند هذه الصفحة إلى بيانات Clarvia الموثقة. آخر مراجعة: ${date}. يُرجى الرجوع إلى المصادر الرسمية المرتبطة للتحقق من أحدث النصوص القانونية. تقدم Clarvia معلومات عملية وتوجيهاً إلى الجهات المختصة، ولا تقدم استشارات قانونية أو ضريبية أو طبية أو توثيقية.`,
-    abroadHubHeading: "إذا كان المتوفى أو أحد الورثة مقيماً في الخارج (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "إذا كان المتوفى أو أحد الورثة مقيماً في الخارج",
     abroadHubIntro: (country) =>
       `تغطي الخطوات الخمس أعلاه الإجراءات الداخلية في ${country}. وعندما يحمل الشخص جنسية أجنبية، أو يقيم عادةً خارج البلاد، أو يترك ورثة أو حسابات بنكية أو عقارات في دولة أخرى، تنطبق متطلبات إضافية عابرة للحدود:`,
     abroadHubTriggers: (country) => [
@@ -885,7 +885,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Как была подготовлена эта страница",
     trustBody: (date) =>
       `Эта страница основана на проверенных данных Clarvia. Последняя проверка: ${date}. Сверяйте актуальные формулировки по ссылкам на официальные источники. Clarvia предоставляет практическую информацию и контакты компетентных органов, но не оказывает юридических, налоговых, медицинских или нотариальных консультаций.`,
-    abroadHubHeading: "Если умерший или наследник проживает за рубежом (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Если умерший или наследник проживает за рубежом",
     abroadHubIntro: (country) =>
       `Приведённые выше 5 шагов описывают внутренний порядок (${country}). Если у человека было иностранное гражданство, постоянное место жительства за границей или остались наследники, банковские счета либо недвижимость в другом государстве, применяются дополнительные трансграничные правила:`,
     abroadHubTriggers: (country) => [
@@ -949,7 +949,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     trustHeading: "Wéi dës Säit erstallt gouf",
     trustBody: (date) =>
       `Dës Säit baséiert op gepréiften Date vu Clarvia. Lescht Iwwerpréiwung: ${date}. Kuckt déi verlinkt offiziell Quelle fir déi aktuellst Texter. Clarvia bitt praktesch Informatioun an Orientéierung, awer keng juristesch, steierlech, medezinesch oder notariell Berodung.`,
-    abroadHubHeading: "Wann déi verstuerwe Persoun oder en Ierwen am Ausland wunnt (If the Deceased or an Heir Lives Abroad)",
+    abroadHubHeading: "Wann déi verstuerwe Persoun oder en Ierwen am Ausland wunnt",
     abroadHubIntro: (country) =>
       `Déi 5 Schrëtt hei uewen decken d'national Prozeduren zu ${country} of. Wann eng auslännesch Nationalitéit virlouch, de gewéinleche Wunnsëtz am Ausland war oder Ierwen, Bankkonten oder Immobilien an engem anere Land betraff sinn, gëllen zousätzlech grenzüberschreidend Reegelen:`,
     abroadHubTriggers: (country) => [

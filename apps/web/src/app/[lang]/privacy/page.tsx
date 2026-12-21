@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { LANGUAGES, type Lang, hreflangLanguages } from "@/lib/i18n";
+import { LANGUAGES, adsLanguageCode, type Lang, hreflangLanguages } from "@/lib/i18n";
 import PrivacyPage from "./PrivacyPage";
 
 const BASE_URL = "https://clarvia.org";
@@ -46,7 +46,7 @@ export async function generateMetadata({
       description: meta.description,
       url: `${BASE_URL}/${lang}/privacy`,
       siteName: "Clarvia",
-      locale: lang,
+      locale: adsLanguageCode(lang),
       type: "website",
       images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
     },

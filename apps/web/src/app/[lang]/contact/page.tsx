@@ -1,7 +1,7 @@
 import { type Metadata } from "next";
 import Link from "next/link";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, l, LANGUAGES, hreflangLanguages } from "@/lib/i18n";
+import { type Lang, adsLanguageCode, l, LANGUAGES, hreflangLanguages } from "@/lib/i18n";
 import Header from "@/components/Header";
 import { headlineStyle } from "../data";
 import FooterSection from "../sections/FooterSection";
@@ -53,7 +53,7 @@ export async function generateMetadata({
       description: meta.description,
       url: `${BASE_URL}/${lang}/contact`,
       siteName: "Clarvia",
-      locale: lang,
+      locale: adsLanguageCode(lang),
       type: "website",
       images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
     },

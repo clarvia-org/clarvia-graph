@@ -35,9 +35,9 @@ export async function generateMetadata({
     lang: "en",
     pathAfterLang: "resources/global-employer-bereavement-caregiver-leave",
     title:
-      "Global Employer Bereavement & Caregiver Leave Reference (196 Countries) | Clarvia",
+      "Employer Bereavement & Caregiver Leave (196 Countries) | Clarvia",
     description:
-      "Compare statutory family caregiver leave protections, civil death registration windows, and official ministries across 196 countries for HR, People Ops, and Global Mobility teams.",
+      "Compare statutory caregiver leave protections, death registration windows, and official ministries across 196 countries for HR and Global Mobility teams.",
     translated: false,
   });
 }
