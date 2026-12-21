@@ -46,6 +46,13 @@ vi.mock("next/script", () => ({
   default: () => null,
 }));
 
+vi.mock("next/font/google", () => ({
+  Inter: () => ({ variable: "--font-inter" }),
+  Playfair_Display: () => ({ variable: "--font-playfair" }),
+}));
+
+vi.mock("@/app/globals.css", () => ({}));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/en",
   useParams: () => ({ lang: "lu" }),
@@ -686,6 +693,7 @@ describe("Corpus, static brochures, and research dataset compliance", () => {
         children: createElement("div", null, "ok"),
       }),
     );
+    expect(html).toContain('<html lang="en"');
     const match = html.match(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
     );
@@ -693,6 +701,41 @@ describe("Corpus, static brochures, and research dataset compliance", () => {
     const parsed = JSON.parse(match![1]) as {
       "@graph": Array<Record<string, unknown>>;
     };
+    const website = parsed["@graph"].find(
+      (node) => node["@id"] === "https://clarvia.org/#website",
+    );
+    expect(website?.inLanguage).toEqual([
+      "en",
+      "fr",
+      "de",
+      "lb",
+      "es",
+      "ar",
+      "pt",
+      "it",
+      "nl",
+      "pl",
+      "ro",
+      "tr",
+      "uk",
+      "ru",
+    ]);
+    expect(website?.inLanguage).not.toContain("lu");
+
+    for (const [routeLang, expectedAttr] of [
+      ["de", 'lang="de"'],
+      ["lu", 'lang="lb"'],
+      ["ar", 'lang="ar" dir="rtl"'],
+      ["unknown-lang", 'lang="en"'],
+    ] as const) {
+      const langHtml = renderToStaticMarkup(
+        await LangLayout({
+          params: Promise.resolve({ lang: routeLang }),
+          children: createElement("div", null, "ok"),
+        }),
+      );
+      expect(langHtml, routeLang).toContain(`<html ${expectedAttr}`);
+    }
     const org = parsed["@graph"].find(
       (node) => node["@id"] === "https://clarvia.org/#organization",
     );

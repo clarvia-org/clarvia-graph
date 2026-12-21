@@ -1,12 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
+import GuidanceHubPage from "@/app/[lang]/guidance/page";
+import CorridorGuidePage from "@/app/[lang]/guide/[slug]/page";
 import {
   countryMatchScore,
   matchesGuidanceSearch,
   type GuidanceCardItem,
 } from "@/app/[lang]/guidance/GuidanceBrowser";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/en/guidance",
+  useParams: () => ({ lang: "en" }),
+  useRouter: () => ({ push: vi.fn() }),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
 import { GUIDE_UI_COPY, getGuideUiCopy } from "@/content/corridor-guide-ui";
 import {
   allCorridorGuides,
@@ -520,7 +532,10 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     expect(GUIDE_UI_COPY.en.abroadHubHeading).toBe(
       "If the Deceased or an Heir Lives Abroad",
     );
-    for (const copy of Object.values(GUIDE_UI_COPY)) {
+    for (const [loc, copy] of Object.entries(GUIDE_UI_COPY)) {
+      if (loc !== "en") {
+        expect(copy.abroadHubHeading, loc).not.toContain("If the Deceased");
+      }
       expect(copy.abroadHubHeading.length).toBeGreaterThan(10);
       expect(copy.abroadHubIntro("France").length).toBeGreaterThan(20);
       expect(copy.abroadHubTriggers("France")).toHaveLength(3);
@@ -1419,5 +1434,29 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         }
       }
     }
+  });
+
+  it("renders direct links to all 1,005 localized guides from /en/guidance and includes Article.image JSON-LD", async () => {
+    const hubHtml = renderToStaticMarkup(
+      await GuidanceHubPage({ params: Promise.resolve({ lang: "en" }) }),
+    );
+    const params = publishedCorridorGuideStaticParams();
+    expect(params).toHaveLength(1005);
+    for (const { lang, slug } of params) {
+      expect(hubHtml, `missing link for /${lang}/guide/${slug}`).toContain(
+        `href="${corridorGuidePath(slug, lang)}"`,
+      );
+    }
+
+    const guideHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "en", slug: "us-bereavement-checklist" }),
+      }),
+    );
+    const match = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(match).not.toBeNull();
+    const parsed = JSON.parse(match![1]) as { "@graph": Array<Record<string, unknown>> };
+    const article = parsed["@graph"].find((node) => node["@type"] === "Article");
+    expect(article?.image).toBe("https://clarvia.org/og-image.png");
   });
 });

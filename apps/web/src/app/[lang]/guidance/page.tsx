@@ -280,11 +280,20 @@ export default async function GuidanceHubPage({
       );
     const localLabel = nonEnLabels.length > 0 ? nonEnLabels.join(" + ") : null;
 
+    const alternateLinks = enGuide.locales
+      .filter((code) => code !== preferredTargetLang)
+      .map((code) => ({
+        lang: code === "lu" ? "lb" : code,
+        label: GUIDE_LOCALE_LABELS[code as GuideLocale] ?? code.toUpperCase(),
+        href: corridorGuidePath(enGuide.slug, code),
+      }));
+
     return {
       slug: enGuide.slug,
       href: corridorGuidePath(enGuide.slug, preferredTargetLang),
       targetLang: preferredTargetLang,
       localLabel,
+      ...(alternateLinks.length > 0 ? { alternateLinks } : {}),
       category: enGuide.category,
       macroRegion,
       countryOfDeath: codLabel,

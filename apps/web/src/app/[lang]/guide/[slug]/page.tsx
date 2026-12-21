@@ -176,6 +176,7 @@ export default async function CorridorGuidePage({
         headline: guide.title,
         description: seoDescription,
         url: canonicalUrl,
+        image: `${BASE_URL}/og-image.png`,
         inLanguage: bcp47Lang,
         datePublished: sourcesVerifiedDate,
         dateModified: guide.lastReviewed,

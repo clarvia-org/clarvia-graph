@@ -2,9 +2,44 @@ import { Metadata } from "next";
 import { LANGUAGES, type Lang } from "@/lib/i18n";
 import AnalyticsRouteTracker from "@/components/AnalyticsRouteTracker";
 import CookieConsent from "@/components/CookieConsent";
+import DocumentShell, { ROOT_BASE_METADATA } from "@/components/DocumentShell";
 import { CLARVIA_LINKEDIN_URL } from "@/components/LinkedInLink";
 
 const BASE_URL = "https://clarvia.org";
+
+const VALID_ROUTE_LANGS = new Set([
+  "en",
+  "fr",
+  "de",
+  "lu",
+  "es",
+  "ar",
+  "pt",
+  "it",
+  "nl",
+  "pl",
+  "ro",
+  "tr",
+  "uk",
+  "ru",
+]);
+
+const WEBSITE_IN_LANGUAGE = [
+  "en",
+  "fr",
+  "de",
+  "lb",
+  "es",
+  "ar",
+  "pt",
+  "it",
+  "nl",
+  "pl",
+  "ro",
+  "tr",
+  "uk",
+  "ru",
+] as const;
 
 const META: Record<Lang, { title: string; description: string }> = {
   en: {
@@ -32,6 +67,11 @@ const META: Record<Lang, { title: string; description: string }> = {
   },
 };
 
+function resolveHtmlLang(rawLang: string): string {
+  if (!VALID_ROUTE_LANGS.has(rawLang)) return "en";
+  return rawLang === "lu" ? "lb" : rawLang;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -39,9 +79,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang: rawLang } = await params;
   const lang = (LANGUAGES.includes(rawLang as Lang) ? rawLang : "en") as Lang;
+  const ogLocale = resolveHtmlLang(rawLang);
   const meta = META[lang];
 
   return {
+    metadataBase: ROOT_BASE_METADATA.metadataBase,
+    icons: ROOT_BASE_METADATA.icons,
     title: meta.title,
     description: meta.description,
     openGraph: {
@@ -49,7 +92,7 @@ export async function generateMetadata({
       description: meta.description,
       url: `${BASE_URL}/${lang}`,
       siteName: "Clarvia",
-      locale: lang,
+      locale: ogLocale,
       type: "website",
       images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
     },
@@ -65,14 +108,11 @@ export default async function LangLayout({
 }) {
   const { lang } = await params;
   const siteLang = (LANGUAGES.includes(lang as Lang) ? lang : "en") as Lang;
+  const htmlLang = resolveHtmlLang(lang);
+  const htmlDir = htmlLang === "ar" ? "rtl" : undefined;
 
   return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.documentElement.lang=${JSON.stringify(lang === "lu" ? "lb" : lang)}`,
-        }}
-      />
+    <DocumentShell lang={htmlLang} dir={htmlDir}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -122,7 +162,6 @@ export default async function LangLayout({
                   contactType: "customer support",
                 },
                 foundingDate: "2026-05",
-
                 description:
                   "Clarvia is an independent non-profit providing free, source-linked bereavement and end-of-life guidance for families worldwide.",
                 knowsAbout: [
@@ -148,7 +187,7 @@ export default async function LangLayout({
                 publisher: {
                   "@id": "https://clarvia.org/#organization",
                 },
-                inLanguage: ["en", "fr", "de", "lu"],
+                inLanguage: WEBSITE_IN_LANGUAGE,
                 description:
                   "Free multilingual bereavement guidance for families worldwide, backed by open workflow infrastructure.",
               },
@@ -213,6 +252,6 @@ export default async function LangLayout({
       {children}
       <AnalyticsRouteTracker />
       <CookieConsent lang={siteLang} />
-    </>
+    </DocumentShell>
   );
 }

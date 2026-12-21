@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { GA_MEASUREMENT_ID, adsMeasurementId, googleTagBootstrapScript } from "@/lib/analytics";
-import "./globals.css";
+import "@/app/globals.css";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext", "cyrillic"],
@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const ROOT_BASE_METADATA: Metadata = {
   metadataBase: new URL("https://clarvia.org"),
   icons: {
     icon: "/favicon.ico",
@@ -31,13 +31,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default function DocumentShell({
+  lang = "en",
+  dir,
   children,
 }: Readonly<{
+  lang?: string;
+  dir?: "rtl" | "ltr";
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
+    <html
+      lang={lang}
+      dir={dir}
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable}`}
+    >
       <head>
         {/* Google Consent Mode v2 — must fire before gtag.js loads */}
         <script
@@ -46,7 +55,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen text-calm-blue-700 antialiased font-sans flex flex-col" suppressHydrationWarning>
+      <body
+        className="min-h-screen text-calm-blue-700 antialiased font-sans flex flex-col"
+        suppressHydrationWarning
+      >
         {children}
         <Script
           id="gtag-js"
@@ -57,5 +69,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-

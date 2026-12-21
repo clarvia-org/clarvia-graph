@@ -13,9 +13,9 @@ function detectLang(pathname: string): Lang {
   return "en";
 }
 
-export default function NotFound() {
+export default function NotFoundContent() {
   const [lang] = useState<Lang>(() =>
-    typeof window !== "undefined" ? detectLang(window.location.pathname) : "en"
+    typeof window !== "undefined" ? detectLang(window.location.pathname) : "en",
   );
 
   return (
@@ -30,7 +30,13 @@ export default function NotFound() {
           {l(lang, "Page not found", "Page introuvable", "Seite nicht gefunden", "Säit net fonnt")}
         </h1>
         <p className="text-base sm:text-lg text-calm-blue-600 leading-relaxed mb-10">
-          {l(lang, "The page you're looking for doesn't exist or has been moved.", "La page que vous recherchez n'existe pas ou a été déplacée.", "Die gesuchte Seite existiert nicht oder wurde verschoben.", "D'Säit, déi Dir sicht, gëtt et net oder si gouf verréckelt.")}
+          {l(
+            lang,
+            "The page you're looking for doesn't exist or has been moved.",
+            "La page que vous recherchez n'existe pas ou a été déplacée.",
+            "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+            "D'Säit, déi Dir sicht, gëtt et net oder si gouf verréckelt.",
+          )}
         </p>
         <Link
           href={`/${lang}`}

@@ -5,7 +5,7 @@ import {
   corridorGuidePath,
   publishedCorridorGuides,
 } from "@/content/corridor-guides";
-import { FEATURED_UPDATE_SLUGS } from "@/content/featured-updates";
+import { FEATURED_UPDATE_DATES, FEATURED_UPDATE_SLUGS } from "@/content/featured-updates";
 import {
   STUDY_1_CANONICAL_URL,
   STUDY_1_PUBLISHED_DATE,
@@ -26,29 +26,29 @@ type SitemapPage = {
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
   priority: number;
   translated: boolean;
+  lastModified: string;
 };
 
 const localizedPages: SitemapPage[] = [
-  { path: "", changeFrequency: "weekly", priority: 1.0, translated: true },
-  { path: "about", changeFrequency: "monthly", priority: 0.8, translated: true },
-  { path: "how-it-works", changeFrequency: "monthly", priority: 0.8, translated: true },
-  { path: "guidance", changeFrequency: "weekly", priority: 0.8, translated: true },
-  { path: "checklist", changeFrequency: "weekly", priority: 0.7, translated: true },
-  { path: "for-institutions", changeFrequency: "monthly", priority: 0.6, translated: true },
-  { path: "partners", changeFrequency: "monthly", priority: 0.6, translated: false },
-  { path: "updates", changeFrequency: "weekly", priority: 0.8, translated: true },
-  { path: "voices/uwe-schneider", changeFrequency: "yearly", priority: 0.6, translated: true },
-  { path: "contribute", changeFrequency: "monthly", priority: 0.7, translated: true },
-  { path: "membership", changeFrequency: "monthly", priority: 0.7, translated: true },
-  { path: "support", changeFrequency: "weekly", priority: 0.7, translated: true },
-  { path: "contact", changeFrequency: "monthly", priority: 0.6, translated: true },
-  { path: "legal", changeFrequency: "yearly", priority: 0.3, translated: true },
-  { path: "privacy", changeFrequency: "yearly", priority: 0.2, translated: true },
-  { path: "accessibility", changeFrequency: "yearly", priority: 0.3, translated: true },
+  { path: "", changeFrequency: "weekly", priority: 1.0, translated: true, lastModified: "2026-12-16" },
+  { path: "about", changeFrequency: "monthly", priority: 0.8, translated: true, lastModified: "2026-12-05" },
+  { path: "how-it-works", changeFrequency: "monthly", priority: 0.8, translated: true, lastModified: "2026-12-05" },
+  { path: "guidance", changeFrequency: "weekly", priority: 0.8, translated: true, lastModified: "2026-12-16" },
+  { path: "checklist", changeFrequency: "weekly", priority: 0.7, translated: true, lastModified: "2026-11-18" },
+  { path: "for-institutions", changeFrequency: "monthly", priority: 0.6, translated: true, lastModified: "2026-12-16" },
+  { path: "partners", changeFrequency: "monthly", priority: 0.6, translated: false, lastModified: "2026-12-16" },
+  { path: "updates", changeFrequency: "weekly", priority: 0.8, translated: true, lastModified: "2026-12-05" },
+  { path: "voices/uwe-schneider", changeFrequency: "yearly", priority: 0.6, translated: true, lastModified: "2026-11-18" },
+  { path: "contribute", changeFrequency: "monthly", priority: 0.7, translated: true, lastModified: "2026-12-05" },
+  { path: "membership", changeFrequency: "monthly", priority: 0.7, translated: true, lastModified: "2026-12-16" },
+  { path: "support", changeFrequency: "weekly", priority: 0.7, translated: true, lastModified: "2026-12-16" },
+  { path: "contact", changeFrequency: "monthly", priority: 0.6, translated: true, lastModified: "2026-12-05" },
+  { path: "legal", changeFrequency: "yearly", priority: 0.3, translated: true, lastModified: "2026-12-05" },
+  { path: "privacy", changeFrequency: "yearly", priority: 0.2, translated: true, lastModified: "2026-12-05" },
+  { path: "accessibility", changeFrequency: "yearly", priority: 0.3, translated: true, lastModified: "2026-12-05" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const page of localizedPages) {
@@ -56,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const localizedPath = page.path ? `/${lang}/${page.path}` : `/${lang}`;
       entries.push({
         url: `${BASE_URL}${localizedPath}`,
-        lastModified: now,
+        lastModified: new Date(page.lastModified),
         changeFrequency: page.changeFrequency,
         priority: page.priority,
         ...(page.translated ? { alternates: { languages: hreflangLanguages(page.path) } } : {}),
@@ -78,10 +78,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   for (const slug of FEATURED_UPDATE_SLUGS) {
+    const updatedDate = new Date(FEATURED_UPDATE_DATES[slug]);
     for (const lang of LANGUAGES) {
       entries.push({
         url: `${BASE_URL}/${lang}/updates/${slug}`,
-        lastModified: now,
+        lastModified: updatedDate,
         changeFrequency: "monthly",
         priority: 0.6,
         alternates: { languages: hreflangLanguages(`updates/${slug}`) },
@@ -134,25 +135,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/ask`,
-      lastModified: now,
+      lastModified: new Date("2026-11-22"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/llms.txt`,
-      lastModified: now,
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${BASE_URL}/llms-full.txt`,
-      lastModified: now,
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${BASE_URL}/ai-crawler-policy.txt`,
-      lastModified: now,
+      lastModified: new Date("2026-11-18"),
       changeFrequency: "monthly",
       priority: 0.2,
     },
