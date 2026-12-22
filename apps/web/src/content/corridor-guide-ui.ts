@@ -65,6 +65,7 @@ export type GuideUiCopy = {
   abroadHubCtaPrompt: (country: string) => string;
   abroadHubCtaButton: string;
   reverseCorridorPrompt: (deathCountry: string, homeCountry: string) => string;
+  reverseCorridorTerminalPrompt: (careCountry: string, homeCountry: string) => string;
   reverseCorridorLinkLabel: (deathCountry: string, homeCountry: string) => string;
   parentHubsHeading: string;
   relatedHeading: string;
@@ -134,6 +135,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Ask Clarvia for Your Exact Two-Country Roadmap →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Looking for the opposite direction (death in ${deathCountry}, returning to ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Looking for the opposite direction (care in ${careCountry}, home country ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Open ${deathCountry} → ${homeCountry} guide →`,
     parentHubsHeading: "National Checklists for Each Country",
@@ -202,6 +205,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Individuellen Zwei-Länder-Leitfaden bei Ask Clarvia anfordern →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Suchen Sie die umgekehrte Richtung (Todesfall in ${deathCountry}, Rückführung nach ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Suchen Sie die umgekehrte Richtung (Versorgung in ${careCountry}, Heimatland ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Leitfaden ${deathCountry} → ${homeCountry} öffnen →`,
     parentHubsHeading: "Nationale Checklisten für diese beiden Länder",
@@ -270,6 +275,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Solicitar hoja de ruta binacional en Ask Clarvia →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `¿Busca la dirección contraria (fallecimiento en ${deathCountry}, regreso a ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `¿Busca la dirección contraria (atención en ${careCountry}, país de origen ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Abrir guía ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guías nacionales principales de ambos países",
@@ -338,6 +345,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Demander votre feuille de route binationale à Ask Clarvia →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Vous cherchez le sens inverse (décès : ${deathCountry}, retour : ${homeCountry}) ?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Vous cherchez le sens inverse (soins : ${careCountry}, pays d’origine : ${homeCountry}) ?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Ouvrir le guide ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guides nationaux de référence pour ces deux pays",
@@ -406,6 +415,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Pedir roteiro binacional personalizado à Ask Clarvia →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Procura o sentido inverso (óbito: ${deathCountry}, regresso: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Procura o sentido inverso (cuidados: ${careCountry}, país de origem: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Abrir guia ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guias nacionais principais destes dois países",
@@ -474,6 +485,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Richiedi a Ask Clarvia la guida per i tuoi due Paesi →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Cerchi la direzione opposta (decesso: ${deathCountry}, rientro: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Cerchi la direzione opposta (assistenza: ${careCountry}, paese di origine: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Apri guida ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guide nazionali di riferimento per questi due Paesi",
@@ -542,6 +555,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Vraag uw persoonlijke twee-landenstappenplan aan bij Ask Clarvia →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Zoekt u de omgekeerde richting (overlijden in ${deathCountry}, terugkeer naar ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Zoekt u de omgekeerde richting (zorg in ${careCountry}, thuisland ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Open gids ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Nationale overzichtsgidsen voor deze twee landen",
@@ -610,6 +625,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Ask Clarvia'dan İki Ülkeli Özel Yol Haritanızı İsteyin →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Ters yönü mü arıyorsunuz (vefat: ${deathCountry}, dönüş: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Ters yönü mü arıyorsunuz (bakım: ${careCountry}, anavatan: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `${deathCountry} → ${homeCountry} rehberini aç →`,
     parentHubsHeading: "Bu İki Ülke İçin Ulusal Ana Rehberler",
@@ -678,6 +695,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Poproś Ask Clarvia o plan działania dla obu krajów →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Szukasz odwrotnego kierunku (zgon: ${deathCountry}, powrót: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Szukasz odwrotnego kierunku (opieka: ${careCountry}, kraj pochodzenia: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Otwórz poradnik ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Krajowe poradniki główne dla tych dwóch państw",
@@ -746,6 +765,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Solicitați de la Ask Clarvia planul pentru cele două țări →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Căutați direcția inversă (deces: ${deathCountry}, repatriere: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Căutați direcția inversă (îngrijire: ${careCountry}, țara de origine: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Deschideți ghidul ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Ghiduri naționale principale pentru aceste două țări",
@@ -814,6 +835,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Запитати в Ask Clarvia покроковий план для двох країн →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Шукаєте зворотний напрямок (смерть: ${deathCountry}, повернення: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Шукаєте зворотний напрямок (догляд: ${careCountry}, країна походження: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Відкрити посібник ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Національні базові посібники для цих двох країн",
@@ -882,6 +905,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "اطلب خارطة الطريق الثنائية الخاصة بك من Ask Clarvia ←",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `هل تبحث عن الاتجاه المعاكس (الوفاة في ${deathCountry} والعودة إلى ${homeCountry})؟`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `هل تبحث عن الاتجاه المعاكس (الرعاية في ${careCountry} والبلد الأم ${homeCountry})؟`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `افتح دليل ${deathCountry} ← ${homeCountry} ←`,
     parentHubsHeading: "الأدلة الوطنية الرئيسية لهاتين الدولتين",
@@ -950,6 +975,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Запросить у Ask Clarvia маршрут для двух стран →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Ищете обратное направление (смерть: ${deathCountry}, возвращение: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Ищете обратное направление (уход: ${careCountry}, родная страна: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Открыть руководство ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Национальные базовые руководства для этих двух стран",
@@ -1018,6 +1045,8 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaButton: "Perséinlechen Zwee-Länner-Plang bei Ask Clarvia ufroen →",
     reverseCorridorPrompt: (deathCountry, homeCountry) =>
       `Sicht Dir déi ëmgedréint Richtung (Doudesfall: ${deathCountry}, Réckféierung: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Sicht Dir déi ëmgedréint Richtung (Betreiung: ${careCountry}, Heemechtsland: ${homeCountry})?`,
     reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
       `Guide ${deathCountry} → ${homeCountry} opmaachen →`,
     parentHubsHeading: "National Haaptchecklëschte fir dës zwee Länner",

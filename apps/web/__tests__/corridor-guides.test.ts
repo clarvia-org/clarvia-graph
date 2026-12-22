@@ -1472,7 +1472,37 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
         params: Promise.resolve({ lang: "en", slug: "india-uk-bereavement-checklist" }),
       }),
     );
+    const inUkBreadcrumb = inUkHtml.match(/<nav[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(inUkBreadcrumb).not.toContain("Looking for the opposite direction");
+    expect(inUkHtml.split("Looking for the opposite direction").length - 1).toBe(1);
     expect(inUkHtml).toContain('href="/en/guide/uk-india-bereavement-checklist"');
-    expect(inUkHtml).toContain("Looking for the opposite direction");
+
+    // Verify Georgia disambiguation banner appears exactly once outside breadcrumb
+    const geHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "en", slug: "georgia-bereavement-checklist" }),
+      }),
+    );
+    const geBreadcrumb = geHtml.match(/<nav[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(geBreadcrumb).not.toContain("Georgia (the country in the Caucasus)");
+    expect(geHtml.split("Georgia (the country in the Caucasus)").length - 1).toBe(1);
+
+    // Verify cross-border terminal-illness reverse banner avoids death/repatriation wording
+    const deEsTerminalEn = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "en", slug: "germany-spain-terminal-illness-checklist" }),
+      }),
+    );
+    expect(deEsTerminalEn).toContain("Looking for the opposite direction (care in Spain, home country Germany)?");
+    expect(deEsTerminalEn).not.toContain("(death in ");
+
+    const deEsTerminalDe = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "de", slug: "germany-spain-terminal-illness-checklist" }),
+      }),
+    );
+    expect(deEsTerminalDe).toContain("Suchen Sie die umgekehrte Richtung (Versorgung in Spanien, Heimatland Deutschland)?");
+    expect(deEsTerminalDe).not.toContain("Todesfall in ");
+    expect(deEsTerminalDe).not.toContain("Rückführung nach ");
   });
 });

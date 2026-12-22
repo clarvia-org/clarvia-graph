@@ -264,48 +264,7 @@ export default async function CorridorGuidePage({
             {ui.breadcrumbGuidance}
           </Link>
           <span aria-hidden="true"> / </span>
-          {isGeorgiaCountryGuide ? (
-          <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50/75 p-4 text-sm text-amber-950 leading-relaxed">
-            <p>
-              This guide covers <strong>Georgia (the country in the Caucasus)</strong>. Looking for the U.S. State of Georgia?{" "}
-              <Link
-                href={
-                  guide.category === "terminal-illness-admin"
-                    ? "/en/guide/terminal-illness-admin-us#us-state-lookup"
-                    : "/en/guide/us-bereavement-checklist#us-state-lookup"
-                }
-                className="font-semibold underline hover:text-amber-800"
-              >
-                View Georgia (GA) in our United States checklist →
-              </Link>
-            </p>
-          </div>
-        ) : null}
-
-        {isCrossBorder && reverseCorridor ? (
-          <div className="mb-6 rounded-xl border border-calm-blue-200 bg-calm-blue-50/65 px-4 py-3 text-sm text-calm-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span>
-              {ui.reverseCorridorPrompt(
-                guide.citizenshipCountry,
-                guide.countryOfDeath,
-              )}
-            </span>
-            <Link
-              href={corridorGuidePath(
-                reverseCorridor.guide.slug,
-                reverseCorridor.targetLang,
-              )}
-              className="font-semibold underline text-calm-blue-800 hover:text-calm-blue-900 whitespace-nowrap shrink-0"
-            >
-              {ui.reverseCorridorLinkLabel(
-                guide.citizenshipCountry,
-                guide.countryOfDeath,
-              )}
-            </Link>
-          </div>
-        ) : null}
-
-        {isSubdivision && parentNationalHub ? (
+          {isSubdivision && parentNationalHub ? (
             <>
               <Link
                 href={corridorGuidePath(
@@ -430,10 +389,15 @@ export default async function CorridorGuidePage({
         {isCrossBorder && reverseCorridor ? (
           <div className="mb-6 rounded-xl border border-calm-blue-200 bg-calm-blue-50/65 px-4 py-3 text-sm text-calm-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>
-              {ui.reverseCorridorPrompt(
-                guide.citizenshipCountry,
-                guide.countryOfDeath,
-              )}
+              {guide.category === "cross-border-terminal-illness"
+                ? ui.reverseCorridorTerminalPrompt(
+                    guide.citizenshipCountry,
+                    guide.countryOfDeath,
+                  )
+                : ui.reverseCorridorPrompt(
+                    guide.citizenshipCountry,
+                    guide.countryOfDeath,
+                  )}
             </span>
             <Link
               href={corridorGuidePath(
