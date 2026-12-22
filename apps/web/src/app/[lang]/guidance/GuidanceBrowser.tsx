@@ -546,7 +546,7 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: Lang }) {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-calm-blue-500">
               {isCrossBorder
-                ? `${item.countryOfDeath} (${item.countryOfDeathCode}) ↔ ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
+                ? `${item.countryOfDeath} (${item.countryOfDeathCode}) → ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
                 : item.subdivisionName && item.subdivisionCode
                   ? `${item.subdivisionName}, ${item.countryOfDeath} (${item.subdivisionCode})`
                   : `${item.countryOfDeath} (${item.countryOfDeathCode})`}

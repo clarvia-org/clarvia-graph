@@ -31,7 +31,7 @@ import {
 } from "@/content/research/cross-border-integration-study";
 
 const PAGE_TITLE =
-  "Cross-Border Bereavement & Serious Illness Administrative Integration Index (2026) | Clarvia";
+  "Cross-Border Bereavement Integration Index (2026) | Clarvia";
 const STUDY_HEADLINE =
   "Cross-Border Bereavement & Serious Illness Administrative Integration Index (2026)";
 const PAGE_DESCRIPTION =

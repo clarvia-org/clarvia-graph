@@ -632,4 +632,115 @@ export const NEW_COPY_TRANSLATIONS: Record<string, NewCopyTranslation> = {
       de: "Prüfen, verwenden und bearbeiten Sie Clarvias Aufgaben nach einem Todesfall, offene Daten und Schemas. Die Quellen bleiben zur Überprüfung erhalten.",
       lu: "Kontrolléiert, benotzt an adaptéiert d'Aufgabe vu Clarvia no engem Doudesfall, Open Data a Schemaen. D'Quelle bleiwe fir d'Iwwerpréiwung erhalen.",
     },
+  "Add Ask Clarvia to your website | Clarvia": {
+    fr: "Ajouter Ask Clarvia à votre site web | Clarvia",
+    de: "Ask Clarvia auf Ihrer Website verlinken | Clarvia",
+    lu: "Ask Clarvia op Är Websäit setzen | Clarvia",
+  },
+  "Paste a short sentence and a link so families can ask Clarvia from your site or emails. No embed, signup, or custom branding.":
+    {
+      fr: "Copiez une courte phrase et un lien pour permettre aux familles de poser leur question à Clarvia depuis votre site ou vos e-mails. Sans intégration, inscription ni personnalisation.",
+      de: "Kopieren Sie einen kurzen Satz und einen Link, damit Familien Clarvia direkt von Ihrer Website oder aus Ihren E-Mails fragen können. Ohne Einbettung, Anmeldung oder Branding.",
+      lu: "Kopéiert e kuerze Saz an e Link, fir datt Famillje Clarvia vun Ärer Websäit oder aus Ären E-Maile froe kënnen. Ouni Embed, Umeldung oder Branding.",
+    },
+  "Add Ask Clarvia to your website": {
+    fr: "Ajouter Ask Clarvia à votre site web",
+    de: "Ask Clarvia auf Ihrer Website verlinken",
+    lu: "Ask Clarvia op Är Websäit setzen",
+  },
+  "Families stay on Clarvia to write their question and email. Your organisation adds one sentence and one link beside existing family guidance, aftercare information, or in emails you already send.":
+    {
+      fr: "Les familles restent sur Clarvia pour écrire leur question et saisir leur e-mail. Votre organisation ajoute simplement une phrase et un lien à côté de vos informations existantes ou dans vos e-mails habituels.",
+      de: "Familien bleiben auf Clarvia, um ihre Frage und E-Mail-Adresse einzugeben. Ihre Organisation fügt lediglich einen Satz und einen Link neben bestehenden Hinweisen oder in Ihren regulären E-Mails hinzu.",
+      lu: "D'Famillje bleiwen op Clarvia, fir hir Fro an E-Mail anzeginn. Är Organisatioun setzt einfach ee Saz an ee Link nieft Är bestoend Informatiounen oder an Är E-Mailen.",
+    },
+  "What to add": {
+    fr: "Ce qu’il faut ajouter",
+    de: "Was hinzugefügt wird",
+    lu: "Wat derbäigesat gëtt",
+  },
+  "Use the canonical link https://clarvia.org/ask. Optional parameters are ref (your organisation slug), market (aggregate geography only), and lang (a language hint). Language on the Ask page is chosen by a saved user choice, then the browser language, then your lang hint, then English. Do not treat language or market as the family’s country or legal situation.":
+    {
+      fr: "Utilisez le lien canonique https://clarvia.org/ask. Les paramètres facultatifs sont ref (identifiant de votre organisation), market (zone géographique agrégée uniquement) et lang (indication de langue). La langue affichée dépend du choix enregistré de l’utilisateur, puis du navigateur, puis de lang, puis de l’anglais. Ne considérez pas la langue ou market comme le pays ou la situation juridique de la famille.",
+      de: "Verwenden Sie den kanonischen Link https://clarvia.org/ask. Optionale Parameter sind ref (Kennung Ihrer Organisation), market (nur aggregierte Region) und lang (Sprachhinweis). Die Sprache richtet sich nach der gespeicherten Auswahl, dann nach dem Browser, dann nach lang und zuletzt nach Englisch. Behandeln Sie Sprache oder market nicht als Land oder Rechtslage der Familie.",
+      lu: "Benotzt de kanonesche Link https://clarvia.org/ask. Fakultativ Parametere sinn ref (Identifiant vun Ärer Organisatioun), market (nëmmen aggregéiert Regioun) a lang (Sproochhiwäis). D'Sprooch richt sech no der gespäicherter Auswiel, dem Browser, lang an duerno Englesch. Betruecht d'Sprooch oder market net als Land oder juristesch Situatioun vun der Famill.",
+    },
+  "Where it belongs": {
+    fr: "Où placer le lien",
+    de: "Wo der Link hingehört",
+    lu: "Wou de Link higehéiert",
+  },
+  "Place the sentence next to practical family guidance or aftercare information. The same link can go in emails you already send to families. There is no signup, widget, iframe, or custom branding.":
+    {
+      fr: "Placez la phrase à côté de vos informations pratiques pour les familles ou de votre suivi après décès. Le même lien peut figurer dans vos e-mails habituels. Aucune inscription, widget, iframe ni personnalisation n’est nécessaire.",
+      de: "Platzieren Sie den Satz neben praktischen Hinweisen für Angehörige oder in der Nachsorge. Derselbe Link kann in Ihre bestehenden E-Mails an Familien aufgenommen werden. Es gibt keine Registrierung, kein Widget, kein Iframe und kein eigenes Branding.",
+      lu: "Setzt de Saz nieft praktesch Informatioune fir Familljen oder d'Nofleeg. Dee selwechte Link kann an Är E-Mailen u Famillje goen. Et gëtt keng Umeldung, kee Widget, keen Iframe a kee Branding.",
+    },
+  Rules: {
+    fr: "Règles",
+    de: "Regeln",
+    lu: "Reegelen",
+  },
+  "Do not collect the family’s question or email on your own forms, or put that information in a URL.":
+    {
+      fr: "Ne collectez pas la question ou l’adresse e-mail de la famille dans vos propres formulaires et ne les placez pas dans une URL.",
+      de: "Erfassen Sie die Frage oder E-Mail-Adresse der Familie nicht über eigene Formulare und fügen Sie diese Daten nicht in eine URL ein.",
+      lu: "Sammelt d'Fro oder d'E-Mail-Adress vun der Famill net iwwer eege Formulairen a setzt se net an eng URL.",
+    },
+  "Do not embed or iframe clarvia.org. Link out. The site is not framed in other pages.":
+    {
+      fr: "N’intégrez pas clarvia.org en iframe. Ajoutez un lien externe : le site ne doit pas être affiché dans un cadre.",
+      de: "Betten Sie clarvia.org nicht per Iframe ein. Verlinken Sie direkt auf die Seite.",
+      lu: "Embed clarvia.org net mat engem Iframe. Setzt en einfache Link op d'Säit.",
+    },
+  "Do not present Clarvia as your legal, medical, or emergency service. Clarvia is a free nonprofit information service; Lex replies by email with sources.":
+    {
+      fr: "Ne présentez pas Clarvia comme un service juridique, médical ou d’urgence. Clarvia est un service associatif gratuit d’information ; Lex répond par e-mail avec ses sources.",
+      de: "Stellen Sie Clarvia nicht als Rechts-, Medizin- oder Notfalldienst dar. Clarvia ist ein kostenloser gemeinnütziger Informationsdienst; Lex antwortet per E-Mail mit Quellen.",
+      lu: "Stellt Clarvia net als juristeschen, medezineschen oder Noutdéngscht duer. Clarvia ass e gratis gemeinnützegen Informatiounsdéngscht; Lex äntwert per E-Mail mat Quellen.",
+    },
+  "Use a ref slug only if Clarvia has given you one. It is for aggregate attribution, not endorsement copy, and it must not change the family’s answer.":
+    {
+      fr: "Utilisez un paramètre ref uniquement si Clarvia vous en a attribué un. Il sert uniquement aux statistiques agrégées et ne modifie pas la réponse envoyée à la famille.",
+      de: "Verwenden Sie einen ref-Parameter nur, wenn Clarvia Ihnen einen zugeteilt hat. Er dient ausschließlich der aggregierten Zuordnung und verändert nicht die Antwort für die Familie.",
+      lu: "Benotzt e ref-Parameter nëmmen, wann Clarvia Iech een ginn huet. E déngt nëmme fir aggregéiert Statistiken a verännert d'Äntwert net.",
+    },
+  "Paste text is available in English, French and German. Choose the text language separately from the Ask page language hint. Families see the Ask page in a supported language when their saved choice, browser or link hint matches.":
+    {
+      fr: "Le texte prêt à coller est disponible en anglais, français et allemand. Choisissez la langue du texte indépendamment du paramètre lang. Les familles voient la page Ask dans une langue prise en charge selon leur choix enregistré, leur navigateur ou le lien.",
+      de: "Der Textbaustein ist auf Englisch, Französisch und Deutsch verfügbar. Wählen Sie die Textsprache unabhängig vom Sprachhinweis lang. Familien sehen die Ask-Seite in einer unterstützten Sprache passend zu Auswahl, Browser oder Link.",
+      lu: "Den Text fir ze kopéieren ass op Englesch, Franséisch an Däitsch disponibel. Wielt d'Sprooch vum Text onofhängeg vum lang-Hiwäis.",
+    },
+  Limits: {
+    fr: "Limites",
+    de: "Grenzen",
+    lu: "Limiten",
+  },
+  "Ask Clarvia currently accepts up to ten questions per hour from the same network address, uses a bot check, and requires consent. Replies come from Lex at Clarvia, usually within a few minutes. If you plan to send the link to a large mailing list or a clinical network, contact Clarvia first.":
+    {
+      fr: "Ask Clarvia accepte actuellement jusqu’à dix questions par heure depuis la même adresse réseau, utilise un contrôle anti-bot et exige le consentement. Les réponses proviennent de Lex chez Clarvia, généralement en quelques minutes. Contactez Clarvia avant un envoi à une grande liste ou à un réseau clinique.",
+      de: "Ask Clarvia akzeptiert derzeit bis zu zehn Fragen pro Stunde von derselben Netzwerkadresse, nutzt eine Bot-Prüfung und erfordert eine Einwilligung. Antworten kommen von Lex bei Clarvia, meist innerhalb weniger Minuten. Bitte kontaktieren Sie Clarvia vor einem Versand an große Verteiler oder klinische Netzwerke.",
+      lu: "Ask Clarvia akzeptéiert aktuell bis zu zéng Froen d'Stonn vun der selwechter Netzwierkadress, benotzt e Bot-Check a verlaangt Zoustëmmung. D'Äntwerte komme vu Lex bei Clarvia, meeschtens bannent e puer Minutten. Kontaktéiert Clarvia virun engem Versand u grouss Lëschten oder Kliniken.",
+    },
+  "Questions about a partnership or a ref slug:": {
+    fr: "Questions sur un partenariat ou un identifiant ref :",
+    de: "Fragen zu einer Partnerschaft oder einer ref-Kennung:",
+    lu: "Froen iwwer eng Partnerschaft oder e ref-Code:",
+  },
+  "Contact Clarvia": {
+    fr: "Contacter Clarvia",
+    de: "Clarvia kontaktieren",
+    lu: "Clarvia kontaktéieren",
+  },
+  "What to Do When Someone Dies: Guides for 196 Countries | Clarvia": {
+    fr: "Démarches après un décès par pays (196 pays) | Clarvia",
+    de: "Was tun im Todesfall? Checklisten für 196 Länder | Clarvia",
+    lu: "Wat maachen no engem Doudesfall? Guiden fir 196 Länner | Clarvia",
+  },
+  "Free 5-step bereavement, death certificate, repatriation, and serious-illness checklists for 196 countries and 200 cross-border corridors with official sources.":
+    {
+      fr: "Listes gratuites en 5 étapes pour les démarches après un décès, actes de décès, rapatriement et fin de vie dans 196 pays et 200 corridors, avec sources officielles.",
+      de: "Kostenlose 5-Schritte-Checklisten zu Todesfall, Sterbeurkunde, Überführung und schwerer Krankheit für 196 Länder und 200 Korridore mit amtlichen Quellen.",
+      lu: "Gratis 5-Schrëtt-Checklëschte fir Doudesfall, Doudesakt, Rapatriement a schwéier Krankheet fir 196 Länner an 200 Korridore mat offizielle Quellen.",
+    },
 };

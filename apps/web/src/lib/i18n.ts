@@ -122,12 +122,12 @@ export const LEGACY_GUIDANCE_REDIRECTS = [
   },
   {
     source: "/de/guidance/lu/:slug*",
-    destination: "/en/guide/luxembourg-bereavement-checklist",
+    destination: "/de/guide/luxembourg-bereavement-checklist",
     permanent: true,
   },
   {
     source: "/lu/guidance/lu/:slug*",
-    destination: "/en/guide/luxembourg-bereavement-checklist",
+    destination: "/lu/guide/luxembourg-bereavement-checklist",
     permanent: true,
   },
 ] as const;

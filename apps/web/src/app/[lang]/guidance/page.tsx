@@ -208,10 +208,10 @@ export async function generateMetadata({
   return pageMetadata({
     lang,
     pathAfterLang: "guidance",
-    title: tr(lang, "Published bereavement guidance | Clarvia"),
+    title: tr(lang, "What to Do When Someone Dies: Guides for 196 Countries | Clarvia"),
     description: tr(
       lang,
-      "Read bereavement guidance organised by country, with links to the official sources used.",
+      "Free 5-step bereavement, death certificate, repatriation, and serious-illness checklists for 196 countries and 200 cross-border corridors with official sources.",
     ),
     translated: true,
   });
@@ -321,6 +321,42 @@ export default async function GuidanceHubPage({
     a.label.localeCompare(b.label, intlLocale),
   );
 
+  const canonicalUrl = `https://clarvia.org/${lang}/guidance`;
+  const guidanceJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: l(lang, "Home", "Accueil", "Startseite", "Startsäit"),
+            item: `https://clarvia.org/${lang}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: tr(lang, "Guidance"),
+            item: canonicalUrl,
+          },
+        ],
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        name: tr(lang, "Published bereavement guidance"),
+        description: tr(
+          lang,
+          "Free 5-step bereavement, death certificate, repatriation, and serious-illness checklists for 196 countries and 200 cross-border corridors with official sources.",
+        ),
+        url: canonicalUrl,
+        inLanguage: lang === "lu" ? "lb" : lang,
+        publisher: { "@id": "https://clarvia.org/#organization" },
+      },
+    ],
+  };
+
   return (
     <>
       <Header lang={lang} />
@@ -328,6 +364,12 @@ export default async function GuidanceHubPage({
         id="main-content"
         className="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-16 relative z-10"
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(guidanceJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <h1
           className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6"
           style={headlineStyle}
@@ -342,6 +384,68 @@ export default async function GuidanceHubPage({
         </p>
 
         <GuidanceBrowser lang={lang} countries={countries} items={items} />
+
+        <section
+          aria-labelledby="featured-guides-research-heading"
+          className="mt-10 rounded-2xl border border-calm-blue-200 bg-white/75 p-5 sm:p-6 space-y-4"
+        >
+          <h2
+            id="featured-guides-research-heading"
+            className="text-lg font-semibold text-calm-blue-800"
+            style={headlineStyle}
+          >
+            {l(
+              lang,
+              "U.S. State Checklists & Comparative Research (EN)",
+              "Guides par État américain & études comparatives (EN)",
+              "US-Bundesstaaten & Vergleichsstudien (EN)",
+              "US-Bundesstaaten & Vergläichsstudien (EN)",
+            )}
+          </h2>
+          <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
+            {[
+              { href: "/en/guide/california-bereavement-checklist", label: "California" },
+              { href: "/en/guide/texas-bereavement-checklist", label: "Texas" },
+              { href: "/en/guide/florida-bereavement-checklist", label: "Florida" },
+              { href: "/en/guide/new-york-bereavement-checklist", label: "New York" },
+              { href: "/en/guide/pennsylvania-bereavement-checklist", label: "Pennsylvania" },
+            ].map((stateLink) => (
+              <Link
+                key={stateLink.href}
+                href={stateLink.href}
+                className="rounded-full border border-calm-blue-200 bg-calm-blue-50/70 hover:bg-calm-blue-100 px-3 py-1.5 font-medium text-calm-blue-800 transition-colors"
+              >
+                {stateLink.label}
+              </Link>
+            ))}
+          </div>
+          <ul className="list-disc pl-5 space-y-1.5 text-sm text-calm-blue-700">
+            <li>
+              <Link
+                href="/en/research/global-post-death-civil-registration-atlas"
+                className="underline font-medium hover:text-calm-blue-900"
+              >
+                Global Post-Death Civil Registration Atlas (196 Countries, 2026)
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/en/research/cross-border-bereavement-integration-index"
+                className="underline font-medium hover:text-calm-blue-900"
+              >
+                Cross-Border Bereavement Integration Index (200 Corridors, 2026)
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/en/resources/cross-border-estate-apostille-reference"
+                className="underline font-medium hover:text-calm-blue-900"
+              >
+                Cross-Border Estate, Probate &amp; Apostille Reference
+              </Link>
+            </li>
+          </ul>
+        </section>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
           <Link

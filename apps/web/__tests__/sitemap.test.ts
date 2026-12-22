@@ -3,6 +3,8 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { generateMetadata as generateChecklistMetadata } from "@/app/[lang]/checklist/page";
+import { generateMetadata as generatePartnersMetadata } from "@/app/[lang]/partners/page";
 import { FEATURED_UPDATE_DATES } from "@/content/featured-updates";
 import GlobalEmployerCaregiverLeavePage from "@/app/[lang]/resources/global-employer-bereavement-caregiver-leave/page";
 import CrossBorderEstateApostillePage from "@/app/[lang]/resources/cross-border-estate-apostille-reference/page";
@@ -21,7 +23,7 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1096);
+    expect(entries).toHaveLength(1094);
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
     expect(urls).toContain("https://clarvia.org/en/legal");
     expect(urls).toContain("https://clarvia.org/fr/legal");
@@ -36,7 +38,10 @@ describe("sitemap", () => {
     expect(urls).toContain("https://clarvia.org/de/membership");
     expect(urls).toContain("https://clarvia.org/lu/membership");
     expect(urls).toContain("https://clarvia.org/fr/guidance");
-    expect(urls).toContain("https://clarvia.org/en/checklist");
+    expect(urls).not.toContain("https://clarvia.org/en/checklist");
+    expect(urls).not.toContain("https://clarvia.org/fr/checklist");
+    expect(urls).not.toContain("https://clarvia.org/de/checklist");
+    expect(urls).not.toContain("https://clarvia.org/lu/checklist");
     expect(urls).toContain("https://clarvia.org/en/research");
     expect(urls).toContain(
       "https://clarvia.org/en/research/cross-border-bereavement-integration-index",
@@ -63,6 +68,12 @@ describe("sitemap", () => {
     expect(urls).toContain(
       "https://clarvia.org/fr/guide/luxembourg-bereavement-checklist",
     );
+    expect(urls).toContain(
+      "https://clarvia.org/de/guide/luxembourg-bereavement-checklist",
+    );
+    expect(urls).toContain(
+      "https://clarvia.org/de/guide/terminal-illness-admin-luxembourg",
+    );
     for (const stateSlug of [
       "california-bereavement-checklist",
       "texas-bereavement-checklist",
@@ -78,6 +89,21 @@ describe("sitemap", () => {
     expect(urls).toContain("https://clarvia.org/en/updates/ask-clarvia-launches");
     expect(urls).toContain("https://clarvia.org/ask");
     expect(urls).toContain("https://clarvia.org/en/partners");
+    const partnersEntry = entries.find((entry) => entry.url === "https://clarvia.org/en/partners");
+    expect(partnersEntry?.alternates?.languages).toEqual(hreflangLanguages("partners"));
+  });
+
+  it("marks /[lang]/checklist PoC routes as noindex while keeping partners hreflang alternates", async () => {
+    const checklistMeta = await generateChecklistMetadata({
+      params: Promise.resolve({ lang: "en" }),
+    });
+    expect(checklistMeta.robots).toEqual({ index: false, follow: true });
+
+    const partnersMeta = await generatePartnersMetadata({
+      params: Promise.resolve({ lang: "de" }),
+    });
+    expect(partnersMeta.alternates?.languages).toEqual(hreflangLanguages("partners"));
+    expect(partnersMeta.title).toContain("Ask Clarvia auf Ihrer Website verlinken");
   });
 
   it("redirects retired /guidance/lu/* URLs permanently to the Luxembourg bereavement hub", () => {
@@ -94,12 +120,12 @@ describe("sitemap", () => {
       },
       {
         source: "/de/guidance/lu/:slug*",
-        destination: "/en/guide/luxembourg-bereavement-checklist",
+        destination: "/de/guide/luxembourg-bereavement-checklist",
         permanent: true,
       },
       {
         source: "/lu/guidance/lu/:slug*",
-        destination: "/en/guide/luxembourg-bereavement-checklist",
+        destination: "/lu/guide/luxembourg-bereavement-checklist",
         permanent: true,
       },
     ]);
@@ -171,7 +197,7 @@ describe("sitemap", () => {
       (entry) => entry.url === "https://clarvia.org/en/updates/ask-clarvia-launches",
     );
     const home = entries.find((entry) => entry.url === "https://clarvia.org/en");
-    expect(ask?.lastModified).toEqual(new Date("2026-11-22"));
+    expect(ask?.lastModified).toEqual(new Date("2026-12-22"));
     expect(askUpdate?.lastModified).toEqual(
       new Date(FEATURED_UPDATE_DATES["ask-clarvia-launches"]),
     );

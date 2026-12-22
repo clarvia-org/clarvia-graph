@@ -64,6 +64,9 @@ export type GuideUiCopy = {
   abroadHubCorridorsLabel: (country: string) => string;
   abroadHubCtaPrompt: (country: string) => string;
   abroadHubCtaButton: string;
+  reverseCorridorPrompt: (deathCountry: string, homeCountry: string) => string;
+  reverseCorridorTerminalPrompt: (careCountry: string, homeCountry: string) => string;
+  reverseCorridorLinkLabel: (deathCountry: string, homeCountry: string) => string;
   parentHubsHeading: string;
   relatedHeading: string;
   backToGuidance: string;
@@ -86,7 +89,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   en: {
     breadcrumbGuidance: "Guidance",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Cross-Border: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Cross-Border: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Jurisdiction: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} Official Sources Verified (${date})`,
     languageSwitchLabel: "Language:",
@@ -130,6 +133,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Coordinating between ${country} and another country not listed above?`,
     abroadHubCtaButton: "Ask Clarvia for Your Exact Two-Country Roadmap →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Looking for the opposite direction (death in ${deathCountry}, returning to ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Looking for the opposite direction (care in ${careCountry}, home country ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Open ${deathCountry} → ${homeCountry} guide →`,
     parentHubsHeading: "National Checklists for Each Country",
     relatedHeading: "Related Checklists & Guides",
     backToGuidance: "← Back to all published guidance",
@@ -150,7 +159,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   de: {
     breadcrumbGuidance: "Orientierungshilfen",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Grenzüberschreitend: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Grenzüberschreitend: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Rechtsraum: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} amtliche Quellen geprüft (${date})`,
     languageSwitchLabel: "Sprache:",
@@ -194,6 +203,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Besteht eine Verbindung zwischen ${country} und einem weiteren Land?`,
     abroadHubCtaButton: "Individuellen Zwei-Länder-Leitfaden bei Ask Clarvia anfordern →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Suchen Sie die umgekehrte Richtung (Todesfall in ${deathCountry}, Rückführung nach ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Suchen Sie die umgekehrte Richtung (Versorgung in ${careCountry}, Heimatland ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Leitfaden ${deathCountry} → ${homeCountry} öffnen →`,
     parentHubsHeading: "Nationale Checklisten für diese beiden Länder",
     relatedHeading: "Verwandte Länder- & Situations-Checklisten",
     backToGuidance: "← Zurück zu allen veröffentlichten Orientierungshilfen",
@@ -214,7 +229,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   es: {
     breadcrumbGuidance: "Guías prácticas",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Internacional: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Internacional: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Jurisdicción: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} fuentes oficiales verificadas (${date})`,
     languageSwitchLabel: "Idioma:",
@@ -258,6 +273,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `¿Necesita coordinar trámites entre ${country} y otro país?`,
     abroadHubCtaButton: "Solicitar hoja de ruta binacional en Ask Clarvia →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `¿Busca la dirección contraria (fallecimiento en ${deathCountry}, regreso a ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `¿Busca la dirección contraria (atención en ${careCountry}, país de origen ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Abrir guía ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guías nacionales principales de ambos países",
     relatedHeading: "Guías y listas de control relacionadas",
     backToGuidance: "← Volver a todas las guías publicadas",
@@ -278,7 +299,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   fr: {
     breadcrumbGuidance: "Guides pratiques",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `International : ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `International : ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Juridiction : ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} sources officielles vérifiées (${date})`,
     languageSwitchLabel: "Langue :",
@@ -322,6 +343,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Votre situation implique ${country} et un autre pays ?`,
     abroadHubCtaButton: "Demander votre feuille de route binationale à Ask Clarvia →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Vous cherchez le sens inverse (décès : ${deathCountry}, retour : ${homeCountry}) ?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Vous cherchez le sens inverse (soins : ${careCountry}, pays d’origine : ${homeCountry}) ?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Ouvrir le guide ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guides nationaux de référence pour ces deux pays",
     relatedHeading: "Guides et listes de contrôle connexes",
     backToGuidance: "← Retour à tous les guides publiés",
@@ -342,7 +369,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   pt: {
     breadcrumbGuidance: "Guias práticos",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Internacional: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Internacional: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Jurisdição: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} fontes oficiais verificadas (${date})`,
     languageSwitchLabel: "Idioma:",
@@ -386,6 +413,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Precisa de articular procedimentos entre ${country} e outro país?`,
     abroadHubCtaButton: "Pedir roteiro binacional personalizado à Ask Clarvia →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Procura o sentido inverso (óbito: ${deathCountry}, regresso: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Procura o sentido inverso (cuidados: ${careCountry}, país de origem: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Abrir guia ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guias nacionais principais destes dois países",
     relatedHeading: "Guias e listas de verificação relacionados",
     backToGuidance: "← Voltar a todos os guias publicados",
@@ -406,7 +439,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   it: {
     breadcrumbGuidance: "Guide pratiche",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Internazionale: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Internazionale: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Giurisdizione: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} fonti ufficiali verificate (${date})`,
     languageSwitchLabel: "Lingua:",
@@ -450,6 +483,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Devi coordinare pratiche tra ${country} e un altro Paese?`,
     abroadHubCtaButton: "Richiedi a Ask Clarvia la guida per i tuoi due Paesi →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Cerchi la direzione opposta (decesso: ${deathCountry}, rientro: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Cerchi la direzione opposta (assistenza: ${careCountry}, paese di origine: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Apri guida ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Guide nazionali di riferimento per questi due Paesi",
     relatedHeading: "Guide e checklist correlate",
     backToGuidance: "← Torna a tutte le guide pubblicate",
@@ -470,7 +509,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   nl: {
     breadcrumbGuidance: "Praktische gidsen",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Grensoverschrijdend: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Grensoverschrijdend: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Rechtsgebied: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} officiële bronnen gecontroleerd (${date})`,
     languageSwitchLabel: "Taal:",
@@ -514,6 +553,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Te maken met zowel ${country} als een ander land?`,
     abroadHubCtaButton: "Vraag uw persoonlijke twee-landenstappenplan aan bij Ask Clarvia →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Zoekt u de omgekeerde richting (overlijden in ${deathCountry}, terugkeer naar ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Zoekt u de omgekeerde richting (zorg in ${careCountry}, thuisland ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Open gids ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Nationale overzichtsgidsen voor deze twee landen",
     relatedHeading: "Gerelateerde landen- & situatiechecklists",
     backToGuidance: "← Terug naar alle gepubliceerde gidsen",
@@ -534,7 +579,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   tr: {
     breadcrumbGuidance: "Rehberler",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Ülkeler Arası: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Ülkeler Arası: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Yetki Alanı: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} Resmi Kaynak Doğrulandı (${date})`,
     languageSwitchLabel: "Dil:",
@@ -578,6 +623,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `${country} ile listede yer almayan başka bir ülke arasında işlem mi yürütüyorsunuz?`,
     abroadHubCtaButton: "Ask Clarvia'dan İki Ülkeli Özel Yol Haritanızı İsteyin →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Ters yönü mü arıyorsunuz (vefat: ${deathCountry}, dönüş: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Ters yönü mü arıyorsunuz (bakım: ${careCountry}, anavatan: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `${deathCountry} → ${homeCountry} rehberini aç →`,
     parentHubsHeading: "Bu İki Ülke İçin Ulusal Ana Rehberler",
     relatedHeading: "İlgili Ülke ve Durum Rehberleri",
     backToGuidance: "← Yayınlanan tüm rehberlere dön",
@@ -598,7 +649,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   pl: {
     breadcrumbGuidance: "Poradniki",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Międzynarodowe: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Międzynarodowe: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Jurysdykcja: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `Zweryfikowane źródła oficjalne: ${count} (${date})`,
     languageSwitchLabel: "Język:",
@@ -642,6 +693,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Sprawa dotyczy ${country} oraz innego kraju spoza powyższej listy?`,
     abroadHubCtaButton: "Poproś Ask Clarvia o plan działania dla obu krajów →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Szukasz odwrotnego kierunku (zgon: ${deathCountry}, powrót: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Szukasz odwrotnego kierunku (opieka: ${careCountry}, kraj pochodzenia: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Otwórz poradnik ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Krajowe poradniki główne dla tych dwóch państw",
     relatedHeading: "Powiązane listy kontrolne i poradniki",
     backToGuidance: "← Powrót do wszystkich opublikowanych poradników",
@@ -662,7 +719,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   ro: {
     breadcrumbGuidance: "Ghiduri practice",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Transfrontalier: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Transfrontalier: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Jurisdicție: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} surse oficiale verificate (${date})`,
     languageSwitchLabel: "Limbă:",
@@ -706,6 +763,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Gestionați demersuri între ${country} și o altă țară?`,
     abroadHubCtaButton: "Solicitați de la Ask Clarvia planul pentru cele două țări →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Căutați direcția inversă (deces: ${deathCountry}, repatriere: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Căutați direcția inversă (îngrijire: ${careCountry}, țara de origine: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Deschideți ghidul ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Ghiduri naționale principale pentru aceste două țări",
     relatedHeading: "Ghiduri și liste de verificare conexe",
     backToGuidance: "← Înapoi la toate ghidurile publicate",
@@ -726,7 +789,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   uk: {
     breadcrumbGuidance: "Практичні посібники",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Міжнародний випадок: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Міжнародний випадок: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Юрисдикція: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `Перевірено офіційних джерел: ${count} (${date})`,
     languageSwitchLabel: "Мова:",
@@ -770,6 +833,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Ваша ситуація пов’язана з країною (${country}) та іншою державою?`,
     abroadHubCtaButton: "Запитати в Ask Clarvia покроковий план для двох країн →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Шукаєте зворотний напрямок (смерть: ${deathCountry}, повернення: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Шукаєте зворотний напрямок (догляд: ${careCountry}, країна походження: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Відкрити посібник ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Національні базові посібники для цих двох країн",
     relatedHeading: "Пов’язані чек-листи та посібники",
     backToGuidance: "← Назад до всіх опублікованих посібників",
@@ -790,7 +859,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   ar: {
     breadcrumbGuidance: "الأدلة الإرشادية",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `عابر للحدود: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `عابر للحدود: ${c1} (${code1}) ← ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `الاختصاص القانوني: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} مصادر رسمية موثقة (${date})`,
     languageSwitchLabel: "اللغة:",
@@ -834,6 +903,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `هل تنسق إجراءات بين ${country} ودولة أخرى غير مدرجة أعلاه؟`,
     abroadHubCtaButton: "اطلب خارطة الطريق الثنائية الخاصة بك من Ask Clarvia ←",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `هل تبحث عن الاتجاه المعاكس (الوفاة في ${deathCountry} والعودة إلى ${homeCountry})؟`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `هل تبحث عن الاتجاه المعاكس (الرعاية في ${careCountry} والبلد الأم ${homeCountry})؟`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `افتح دليل ${deathCountry} ← ${homeCountry} ←`,
     parentHubsHeading: "الأدلة الوطنية الرئيسية لهاتين الدولتين",
     relatedHeading: "أدلة وقوائم مرجعية ذات صلة",
     backToGuidance: "→ العودة إلى جميع الأدلة المنشورة",
@@ -854,7 +929,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   ru: {
     breadcrumbGuidance: "Практические руководства",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Международный случай: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Международный случай: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Юрисдикция: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `Проверено официальных источников: ${count} (${date})`,
     languageSwitchLabel: "Язык:",
@@ -898,6 +973,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Ваша ситуация связана со страной (${country}) и другим государством?`,
     abroadHubCtaButton: "Запросить у Ask Clarvia маршрут для двух стран →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Ищете обратное направление (смерть: ${deathCountry}, возвращение: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Ищете обратное направление (уход: ${careCountry}, родная страна: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Открыть руководство ${deathCountry} → ${homeCountry} →`,
     parentHubsHeading: "Национальные базовые руководства для этих двух стран",
     relatedHeading: "Связанные чек-листы и руководства",
     backToGuidance: "← Назад ко всем опубликованным руководствам",
@@ -918,7 +999,7 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
   lu: {
     breadcrumbGuidance: "Orientéierungshëllefen",
     crossBorderBadge: (c1, code1, c2, code2) =>
-      `Grenzüberschreidend: ${c1} (${code1}) ↔ ${c2} (${code2})`,
+      `Grenzüberschreidend: ${c1} (${code1}) → ${c2} (${code2})`,
     jurisdictionBadge: (c1, code1) => `Juridictioun: ${c1} (${code1})`,
     sourcesVerifiedBadge: (count, date) => `${count} offiziell Quelle gepréift (${date})`,
     languageSwitchLabel: "Sprooch:",
@@ -962,6 +1043,12 @@ export const GUIDE_UI_COPY: Record<GuideLocale, GuideUiCopy> = {
     abroadHubCtaPrompt: (country) =>
       `Betrëfft Är Situatioun ${country} an en anert Land?`,
     abroadHubCtaButton: "Perséinlechen Zwee-Länner-Plang bei Ask Clarvia ufroen →",
+    reverseCorridorPrompt: (deathCountry, homeCountry) =>
+      `Sicht Dir déi ëmgedréint Richtung (Doudesfall: ${deathCountry}, Réckféierung: ${homeCountry})?`,
+    reverseCorridorTerminalPrompt: (careCountry, homeCountry) =>
+      `Sicht Dir déi ëmgedréint Richtung (Betreiung: ${careCountry}, Heemechtsland: ${homeCountry})?`,
+    reverseCorridorLinkLabel: (deathCountry, homeCountry) =>
+      `Guide ${deathCountry} → ${homeCountry} opmaachen →`,
     parentHubsHeading: "National Haaptchecklëschte fir dës zwee Länner",
     relatedHeading: "Verwandte Checklëschten & Guiden",
     backToGuidance: "← Zréck bei all publizéiert Orientéierungshëllefen",
