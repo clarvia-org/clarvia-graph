@@ -170,6 +170,7 @@ describe("sitemap", () => {
     expect(hrHtml).toContain("Auto-digital death registration");
     expect(hrHtml).toContain("Showing 196 of 196 countries");
     expect(hrHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
+    expect(hrHtml).toContain('"@type":"Dataset"');
 
     const estateHtml = renderToStaticMarkup(estateEl);
     expect(estateHtml).toContain("196-Country Estate Gatekeeper");
@@ -178,6 +179,7 @@ describe("sitemap", () => {
     expect(estateHtml).toContain("Showing 196 of 196 countries");
     expect(estateHtml).toContain("Showing 200 of 200 corridors");
     expect(estateHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
+    expect(estateHtml).toContain('"@type":"Dataset"');
 
     const kitHtml = renderToStaticMarkup(kitEl);
     expect(kitHtml).toContain("Free workplace bereavement resource kit");

@@ -127,6 +127,31 @@ export default async function CrossBorderEstateApostillePage({
         inLanguage: "en",
         publisher: { "@id": "https://clarvia.org/#organization" },
       },
+      {
+        "@type": "Dataset",
+        "@id": `${CANONICAL_URL}#dataset`,
+        name: "Cross-Border Estate, Probate & Apostille Reference (196 Countries & 200 Corridors)",
+        description:
+          "Structured reference comparing probate and civil-law notary gatekeepers, 1961 Hague Apostille status, EU Succession Regulation 650/2012 coverage, and CIEC Form C exemptions across 196 countries and 200 cross-border corridors.",
+        url: CANONICAL_URL,
+        inLanguage: "en",
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        isAccessibleForFree: true,
+        creator: { "@id": "https://clarvia.org/#organization" },
+        publisher: { "@id": "https://clarvia.org/#organization" },
+        keywords: [
+          "1961 Hague Apostille",
+          "EU Succession Regulation 650/2012",
+          "CIEC Form C",
+          "probate gatekeeper",
+          "civil-law notary",
+          "cross-border estate administration",
+        ],
+        isBasedOn: [
+          "https://clarvia.org/en/research/cross-border-bereavement-integration-index",
+          "https://clarvia.org/en/research/global-post-death-civil-registration-atlas",
+        ],
+      },
     ],
   };
 
@@ -139,7 +164,9 @@ export default async function CrossBorderEstateApostillePage({
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
 
         <nav className="text-sm text-calm-blue-500 mb-5" aria-label="Breadcrumb">

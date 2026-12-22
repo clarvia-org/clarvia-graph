@@ -191,6 +191,45 @@ export default function AskEntryClient({
               {askCopy(locale, "privacy")}
             </Link>
           </p>
+
+          <div
+            dir="ltr"
+            lang={siteLang === "lu" ? "lb" : siteLang}
+            className="max-w-2xl mx-auto mt-8 rounded-2xl border border-calm-blue-100 bg-white/60 p-5 text-left text-sm text-calm-blue-700 leading-relaxed space-y-2.5"
+          >
+            <h2 className="text-sm font-semibold text-calm-blue-800" style={headlineStyle}>
+              {l(
+                siteLang,
+                "What Ask Clarvia helps with",
+                "Ce que couvre Ask Clarvia",
+                "Wobei Ask Clarvia hilft",
+                "Woubäi Ask Clarvia hëlleft",
+              )}
+            </h2>
+            <p className="text-xs sm:text-sm text-calm-blue-600">
+              {l(
+                siteLang,
+                "Practical administrative checklists after a death or during terminal illness, including civil registration, funeral rules, survivor benefits, estate steps, and cross-border repatriation linked to official authorities. Clarvia is a free, independent nonprofit and does not provide legal, tax, medical, or emergency advice.",
+                "Listes pratiques après un décès ou en situation de maladie grave : état civil, obsèques, prestations de survivants, démarches successorales et rapatriement transfrontalier avec sources officielles. Clarvia est une ASBL gratuite et indépendante et ne fournit pas de conseil juridique, fiscal, médical ou d'urgence.",
+                "Praktische Behörden- und Ablauf-Checklisten nach einem Todesfall oder bei schwerer Krankheit: Standesamt, Bestattungsfristen, Hinterbliebenenleistungen, Nachlassschritte und grenzüberschreitende Überführung mit offiziellen Quellen. Clarvia ist eine kostenlose, unabhängige gemeinnützige Organisation und bietet keine Rechts-, Steuer-, Medizin- oder Notfallberatung.",
+                "Praktesch administrativ Checklëschten no engem Doudesfall oder bei schwéierer Krankheet: Gemeng, Begriefnis, Hannerbliwweneleeschtungen, Ierfschaftsschrëtt a grenziwwerschreidend Réckféierung mat offizielle Quellen. Clarvia ass eng gratis, onofhängeg ASBL a bitt keng juristesch, steierlech, medizinesch oder Noutfallberodung un.",
+              )}
+            </p>
+            <p className="text-xs sm:text-sm">
+              <Link
+                href={`/${siteLang}/guidance`}
+                className="font-medium text-calm-blue-800 underline hover:text-calm-blue-900"
+              >
+                {l(
+                  siteLang,
+                  "Browse published checklists for 196 countries →",
+                  "Parcourir les guides publiés pour 196 pays →",
+                  "Veröffentlichte Checklisten für 196 Länder ansehen →",
+                  "Publizéiert Checklëschte fir 196 Länner ukucken →",
+                )}
+              </Link>
+            </p>
+          </div>
         </section>
       </main>
 

@@ -812,6 +812,33 @@ export default async function CorridorGuidePage({
               </Link>
             </p>
           ) : null}
+          {!isCrossBorder && !isSubdivision && lang === "en" ? (
+            <p className="text-xs text-calm-blue-600 leading-relaxed mt-3 pt-3 border-t border-calm-blue-100">
+              Comparative global data:{" "}
+              <Link
+                href="/en/resources/global-employer-bereavement-caregiver-leave"
+                className="underline font-medium text-calm-blue-800 hover:text-calm-blue-900"
+              >
+                196-Country Employer Bereavement &amp; Caregiver Leave Reference
+              </Link>
+              {" · "}
+              {guide.category === "domestic-bereavement" ? (
+                <Link
+                  href="/en/research/global-post-death-civil-registration-atlas"
+                  className="underline font-medium text-calm-blue-800 hover:text-calm-blue-900"
+                >
+                  196-Country Death Registration Atlas (2026)
+                </Link>
+              ) : (
+                <Link
+                  href="/en/research/global-advance-directives-incapacity-mandates-atlas"
+                  className="underline font-medium text-calm-blue-800 hover:text-calm-blue-900"
+                >
+                  196-Country Advance Directives &amp; Incapacity Atlas (2026)
+                </Link>
+              )}
+            </p>
+          ) : null}
         </div>
 
         <GuideShareLinkBox
