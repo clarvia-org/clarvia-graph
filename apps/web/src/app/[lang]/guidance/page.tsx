@@ -345,7 +345,13 @@ export default async function GuidanceHubPage({
       {
         "@type": "CollectionPage",
         "@id": `${canonicalUrl}#collection`,
-        name: tr(lang, "Published bereavement guidance"),
+        name: l(
+          lang,
+          "Bereavement & End-of-Life Guides (196 Countries)",
+          "Guides décès et fin de vie (196 pays)",
+          "Todesfall- & Vorsorge-Checklisten (196 Länder)",
+          "Guiden am Doudesfall a bei schwéierer Krankheet (196 Länner)",
+        ),
         description: tr(
           lang,
           "Free 5-step bereavement, death certificate, repatriation, and serious-illness checklists for 196 countries and 200 cross-border corridors with official sources.",
@@ -374,7 +380,13 @@ export default async function GuidanceHubPage({
           className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6"
           style={headlineStyle}
         >
-          {tr(lang, "Published bereavement guidance")}
+          {l(
+            lang,
+            "Bereavement & End-of-Life Guides (196 Countries)",
+            "Guides décès et fin de vie (196 pays)",
+            "Todesfall- & Vorsorge-Checklisten (196 Länder)",
+            "Guiden am Doudesfall a bei schwéierer Krankheet (196 Länner)",
+          )}
         </h1>
         <p className="text-lg text-calm-blue-700 leading-relaxed mb-8">
           {tr(

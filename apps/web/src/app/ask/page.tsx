@@ -24,14 +24,30 @@ export const metadata: Metadata = {
 
 const ASK_JSON_LD = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${BASE_URL}/ask`,
-  name: "Ask Clarvia",
-  description:
-    "Free bereavement guidance. If someone you love is terminally ill or has died, ask Clarvia in your own language. Lex replies by email.",
-  url: `${BASE_URL}/ask`,
-  isPartOf: { "@id": `${BASE_URL}/#website` },
-  publisher: { "@id": `${BASE_URL}/#organization` },
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${BASE_URL}/ask`,
+      name: "Ask Clarvia",
+      description:
+        "Free bereavement guidance. If someone you love is terminally ill or has died, ask Clarvia in your own language. Lex replies by email.",
+      url: `${BASE_URL}/ask`,
+      isPartOf: { "@id": `${BASE_URL}/#website` },
+      publisher: { "@id": `${BASE_URL}/#organization` },
+    },
+    {
+      "@type": "Service",
+      "@id": `${BASE_URL}/ask#service`,
+      name: "Ask Clarvia",
+      serviceType:
+        "Free nonprofit bereavement and end-of-life administrative guidance by email",
+      description:
+        "Free email guidance service replying in 100+ languages with step-by-step bereavement, serious-illness, and cross-border administrative information linked to official sources.",
+      url: `${BASE_URL}/ask`,
+      isAccessibleForFree: true,
+      provider: { "@id": `${BASE_URL}/#organization` },
+    },
+  ],
 };
 
 export default async function AskPage({

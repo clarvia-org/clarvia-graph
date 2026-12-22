@@ -125,6 +125,30 @@ export default async function GlobalEmployerCaregiverLeavePage({
         inLanguage: "en",
         publisher: { "@id": "https://clarvia.org/#organization" },
       },
+      {
+        "@type": "Dataset",
+        "@id": `${CANONICAL_URL}#dataset`,
+        name: "Global Employer Bereavement & Caregiver Leave Reference (196 Countries)",
+        description:
+          "Structured comparative reference covering statutory caregiver and palliative leave regimes, death registration windows, and official ministries across 196 countries for HR and Global Mobility teams.",
+        url: CANONICAL_URL,
+        inLanguage: "en",
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        isAccessibleForFree: true,
+        creator: { "@id": "https://clarvia.org/#organization" },
+        publisher: { "@id": "https://clarvia.org/#organization" },
+        keywords: [
+          "statutory bereavement leave",
+          "caregiver leave",
+          "palliative leave",
+          "death registration deadlines",
+          "global mobility HR reference",
+        ],
+        isBasedOn: [
+          "https://clarvia.org/en/research/global-post-death-civil-registration-atlas",
+          "https://clarvia.org/en/research/global-advance-directives-incapacity-mandates-atlas",
+        ],
+      },
     ],
   };
 
@@ -137,7 +161,9 @@ export default async function GlobalEmployerCaregiverLeavePage({
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
 
         <nav className="text-sm text-calm-blue-500 mb-5" aria-label="Breadcrumb">

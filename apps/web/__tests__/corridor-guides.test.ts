@@ -1504,5 +1504,37 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     expect(deEsTerminalDe).toContain("Suchen Sie die umgekehrte Richtung (Versorgung in Spanien, Heimatland Deutschland)?");
     expect(deEsTerminalDe).not.toContain("Todesfall in ");
     expect(deEsTerminalDe).not.toContain("Rückführung nach ");
+
+    // Verify expanded U.S. state checklists meet depth target (>= 1,200 words)
+    for (const stateSlug of [
+      "texas-bereavement-checklist",
+      "florida-bereavement-checklist",
+      "new-york-bereavement-checklist",
+      "pennsylvania-bereavement-checklist",
+    ]) {
+      const st = getCorridorGuideBySlug(stateSlug, "en")!;
+      const words = (
+        st.introHtml +
+        " " +
+        st.steps.map((s) => `${s.title} ${s.html}`).join(" ")
+      )
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .split(" ").length;
+      expect(words, `${stateSlug} word count`).toBeGreaterThanOrEqual(1200);
+    }
+
+    // Verify single-country EN domestic and terminal guides link to employer leave & matching atlas
+    expect(guideHtml).toContain('href="/en/resources/global-employer-bereavement-caregiver-leave"');
+    expect(guideHtml).toContain('href="/en/research/global-post-death-civil-registration-atlas"');
+
+    const tiUkHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "en", slug: "terminal-illness-admin-uk" }),
+      }),
+    );
+    expect(tiUkHtml).toContain('href="/en/resources/global-employer-bereavement-caregiver-leave"');
+    expect(tiUkHtml).toContain('href="/en/research/global-advance-directives-incapacity-mandates-atlas"');
   });
 });
