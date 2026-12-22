@@ -26,6 +26,14 @@ export function generateStaticParams() {
   );
 }
 
+function trimDescription(text: string, maxLen = 158): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen - 3);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 100 ? slice.slice(0, lastSpace) : slice).replace(/[\s,;:.-]+$/, "")}...`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -42,7 +50,7 @@ export async function generateMetadata({
     lang,
     pathAfterLang: `updates/${slug}`,
     title,
-    description: (update?.body?.[lang] || update?.body?.en || "").slice(0, 160),
+    description: trimDescription(update?.body?.[lang] || update?.body?.en || ""),
     translated: Boolean(update?.body && update.body.fr && update.body.de && update.body.lu),
   });
 }
@@ -62,6 +70,19 @@ export default async function UpdateArticlePage({
     lang === "fr" ? "fr-FR" : lang === "de" ? "de-DE" : lang === "lu" ? "lb-LU" : "en-GB",
     { day: "numeric", month: "long", year: "numeric" },
   );
+  const headline = update.headline[lang] || update.headline.en;
+  const canonicalUrl = `https://clarvia.org/${lang}/updates/${slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description: trimDescription(update.body[lang] || update.body.en || ""),
+    datePublished: update.date,
+    url: canonicalUrl,
+    inLanguage: lang === "lu" ? "lb" : lang,
+    publisher: { "@id": "https://clarvia.org/#organization" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+  };
 
   return (
     <>
@@ -70,11 +91,17 @@ export default async function UpdateArticlePage({
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-16 relative z-10"
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <p className="text-sm text-calm-blue-500 mb-3">
           {featuredUpdateCategory(lang, slug)} · <time dateTime={update.date}>{date}</time>
         </p>
         <h1 className="text-4xl font-semibold tracking-tight mb-8" style={headlineStyle}>
-          {update.headline[lang] || update.headline.en}
+          {headline}
         </h1>
         <div className="text-base text-calm-blue-700 leading-relaxed whitespace-pre-line">
           {update.body[lang] || update.body.en}

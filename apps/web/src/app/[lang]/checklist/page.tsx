@@ -24,7 +24,7 @@ export async function generateMetadata({
       lang,
       "Generate a source-linked bereavement checklist in your browser. Personal facts stay on your device for that generation.",
     ),
-    index: true,
+    index: false,
     translated: true,
   });
 }

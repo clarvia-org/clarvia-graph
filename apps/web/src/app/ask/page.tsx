@@ -4,7 +4,7 @@ import AskEntryClient from "./AskEntryClient";
 const BASE_URL = "https://clarvia.org";
 
 export const metadata: Metadata = {
-  title: "Ask Clarvia | Clarvia",
+  title: "Ask Clarvia: Free Bereavement & End-of-Life Guidance by Email",
   description:
     "Free bereavement guidance. If someone you love is terminally ill or has died, ask Clarvia in your own language. Lex replies by email.",
   robots: { index: true, follow: true },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: `${BASE_URL}/ask`,
   },
   openGraph: {
-    title: "Ask Clarvia | Clarvia",
+    title: "Ask Clarvia: Free Bereavement & End-of-Life Guidance by Email",
     description:
       "Free bereavement guidance. If someone you love is terminally ill or has died, ask Clarvia in your own language. Lex replies by email.",
     url: `${BASE_URL}/ask`,

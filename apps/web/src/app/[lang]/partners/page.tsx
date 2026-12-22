@@ -23,7 +23,7 @@ export async function generateMetadata({
       lang,
       "Paste a short sentence and a link so families can ask Clarvia from your site or emails. No embed, signup, or custom branding.",
     ),
-    translated: false,
+    translated: true,
   });
 }
 

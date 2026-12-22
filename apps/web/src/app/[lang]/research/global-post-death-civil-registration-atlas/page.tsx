@@ -33,7 +33,7 @@ import { STUDY_1_CANONICAL_URL } from "@/content/research/cross-border-integrati
 import { STUDY_3_CANONICAL_URL } from "@/content/research/advance-directives-incapacity-study";
 
 const PAGE_TITLE =
-  "Global Post-Death Civil Registration & Estate Administration Atlas (2026) | Clarvia";
+  "Global Post-Death Civil Registration Atlas (2026) | Clarvia";
 const STUDY_HEADLINE =
   "Global Post-Death Civil Registration & Estate Administration Atlas (2026)";
 const PAGE_DESCRIPTION =

@@ -33,6 +33,7 @@ import {
   getGuideSourcesVerifiedDate,
   getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
+  getReverseCorridorGuide,
   getSubdivisionSpokesForHub,
   isNationalHubGuide,
   isSubdivisionGuide,
@@ -137,11 +138,11 @@ function computeJaccardSimilarity(a: Set<string>, b: Set<string>): number {
 }
 
 describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke architecture)", () => {
-  it("compiles all 1,005 guide pages in the dataset (597 EN + 408 non-EN across the 14 /ask locales) with 5 steps, deep live sources, contacts, and clean HTML", () => {
+  it("compiles all 1,007 guide pages in the dataset (597 EN + 410 non-EN across the 14 /ask locales) with 5 steps, deep live sources, contacts, and clean HTML", () => {
     expect(allCorridorGuides().length).toBe(597);
 
     const allParams = allCorridorGuideStaticParams();
-    expect(allParams.length).toBe(1005);
+    expect(allParams.length).toBe(1007);
 
     for (const { lang, slug } of allParams) {
       const guide = getAnyCorridorGuideBySlug(slug, lang);
@@ -451,16 +452,16 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     }
   });
 
-  it("publishes all 597 guides (1,005 localized pages: 597 EN + 408 non-EN, max 3 locales per guide) in sitemap.xml with exact hreflang alternates", () => {
+  it("publishes all 597 guides (1,007 localized pages: 597 EN + 410 non-EN, max 4 locales per guide) in sitemap.xml with exact hreflang alternates", () => {
     const published = publishedCorridorGuides("en");
     expect(published.length).toBe(597);
-    expect(publishedCorridorGuideStaticParams().length).toBe(1005);
+    expect(publishedCorridorGuideStaticParams().length).toBe(1007);
 
     const entries = sitemap();
     const byUrl = new Map(entries.map((e) => [e.url, e]));
 
     for (const guide of published) {
-      expect(guide.locales.length).toBeLessThanOrEqual(3);
+      expect(guide.locales.length).toBeLessThanOrEqual(4);
       expect(guide.locales).toContain("en");
 
       const enUrl = `https://clarvia.org${corridorGuidePath(guide.slug, "en")}`;
@@ -732,12 +733,14 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const luPublished = publishedCorridorGuides("lu");
 
     expect(frPublished.length).toBe(98);
-    expect(dePublished.length).toBe(49);
+    expect(dePublished.length).toBe(51);
     expect(luPublished.length).toBe(2);
 
     // Phase 3 L2 translations resolve natively on /fr, /de, and /lu
     expect(getCorridorGuideBySlug("spain-france-bereavement-checklist", "fr")?.title).toContain("Espagne");
     expect(getCorridorGuideBySlug("france-germany-bereavement-checklist", "de")?.title).toContain("Frankreich");
+    expect(getCorridorGuideBySlug("luxembourg-bereavement-checklist", "de")?.title).toContain("Luxemburg");
+    expect(getCorridorGuideBySlug("terminal-illness-admin-luxembourg", "de")?.title).toContain("Luxemburg");
     expect(getCorridorGuideBySlug("luxembourg-bereavement-checklist", "lu")?.title).toContain("Lëtzebuerg");
   });
 
@@ -1436,12 +1439,12 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     }
   });
 
-  it("renders direct links to all 1,005 localized guides from /en/guidance and includes Article.image JSON-LD", async () => {
+  it("renders direct links to all 1,007 localized guides from /en/guidance and includes Article.image JSON-LD", async () => {
     const hubHtml = renderToStaticMarkup(
       await GuidanceHubPage({ params: Promise.resolve({ lang: "en" }) }),
     );
     const params = publishedCorridorGuideStaticParams();
-    expect(params).toHaveLength(1005);
+    expect(params).toHaveLength(1007);
     for (const { lang, slug } of params) {
       expect(hubHtml, `missing link for /${lang}/guide/${slug}`).toContain(
         `href="${corridorGuidePath(slug, lang)}"`,
@@ -1458,5 +1461,18 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const parsed = JSON.parse(match![1]) as { "@graph": Array<Record<string, unknown>> };
     const article = parsed["@graph"].find((node) => node["@type"] === "Article");
     expect(article?.image).toBe("https://clarvia.org/og-image.png");
+
+    // Verify reverse-corridor callout & directional arrow on cross-border guides
+    const inUkGuide = getCorridorGuideBySlug("india-uk-bereavement-checklist", "en")!;
+    expect(getReverseCorridorGuide(inUkGuide, "en")?.guide.slug).toBe(
+      "uk-india-bereavement-checklist",
+    );
+    const inUkHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "en", slug: "india-uk-bereavement-checklist" }),
+      }),
+    );
+    expect(inUkHtml).toContain('href="/en/guide/uk-india-bereavement-checklist"');
+    expect(inUkHtml).toContain("Looking for the opposite direction");
   });
 });

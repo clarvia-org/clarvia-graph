@@ -34,11 +34,34 @@ export default async function CommentaryPage({
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const copy = UWE_COMMENTARY[lang];
+  const canonicalUrl = `https://clarvia.org/${lang}/voices/uwe-schneider`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: copy.title,
+    description: copy.description,
+    datePublished: "2026-10-04",
+    url: canonicalUrl,
+    inLanguage: lang === "lu" ? "lb" : lang,
+    author: {
+      "@type": "Person",
+      name: "Uwe Schneider",
+      jobTitle: copy.role,
+    },
+    publisher: { "@id": "https://clarvia.org/#organization" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+  };
 
   return (
     <>
       <Header lang={lang} />
       <main id="main-content" className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-16 relative z-10">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <p className="text-sm text-calm-blue-500 mb-3">
           {copy.category} · {copy.published} <time dateTime="2026-10-04">{copy.date}</time>
         </p>

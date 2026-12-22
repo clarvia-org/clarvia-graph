@@ -647,6 +647,40 @@ export function getParentSingleCountryHubsForCorridor(
 }
 
 /**
+ * Returns the published cross-border guide covering the opposite direction
+ * (swapped countryOfDeathCode and citizenshipCountryCode within the same category), if any.
+ */
+export function getReverseCorridorGuide(
+  guide: Pick<
+    CorridorGuide,
+    "category" | "countryOfDeathCode" | "citizenshipCountryCode"
+  >,
+  lang = "en",
+): { guide: CorridorGuide; targetLang: string } | null {
+  if (guide.countryOfDeathCode === guide.citizenshipCountryCode) {
+    return null;
+  }
+  const idx = getGuideIndex();
+  const match = idx.publishedEntries.find(
+    (item) =>
+      item.category === guide.category &&
+      item.countryOfDeathCode === guide.citizenshipCountryCode &&
+      item.citizenshipCountryCode === guide.countryOfDeathCode,
+  );
+  if (!match) return null;
+  const targetLang = lang !== "en" && match.locales.includes(lang) ? lang : "en";
+  return {
+    guide: localizeGuide(
+      loadGuideBySlug(match.slug),
+      targetLang,
+      idx.singleCountrySiblingBySlug,
+      idx.publishedSlugSet,
+    ),
+    targetLang,
+  };
+}
+
+/**
  * Returns all published subnational spoke guides (e.g., U.S. state checklists)
  * belonging to a given parent national hub slug.
  */
