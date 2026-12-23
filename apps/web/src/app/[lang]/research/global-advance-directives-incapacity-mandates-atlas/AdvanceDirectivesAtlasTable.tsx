@@ -8,6 +8,8 @@ import {
   useMemo,
   useRef,
 } from "react";
+import OfficialSourceLink from "@/components/OfficialSourceLink";
+import { isExternalOfficialUrl } from "@/lib/analytics";
 import { headlineStyle } from "../../data";
 import type {
   AdvanceDirectiveRegime,
@@ -750,16 +752,19 @@ export default function AdvanceDirectivesAtlasTable({
                       <div className="text-[11px] text-calm-blue-500 mt-0.5 tabular-nums">
                         {countryCode} · {macroRegion}
                       </div>
-                      <div className="text-[11px] text-calm-blue-600 mt-0.5">
-                        <a
-                          href={primarySourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline hover:text-calm-blue-900"
-                        >
-                          Primary authority ({verifiedSourcesCount} sources)
-                        </a>
-                      </div>
+                      {isExternalOfficialUrl(primarySourceUrl) ? (
+                        <div className="text-[11px] text-calm-blue-600 mt-0.5">
+                          <OfficialSourceLink
+                            href={primarySourceUrl}
+                            slug="global-advance-directives-incapacity-mandates-atlas"
+                            language="en"
+                            linkKind="authority"
+                            className="underline hover:text-calm-blue-900"
+                          >
+                            Primary authority ({verifiedSourcesCount} sources)
+                          </OfficialSourceLink>
+                        </div>
+                      ) : null}
                     </th>
                     <td
                       data-value={ahdInfo.rank}

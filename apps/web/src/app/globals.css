@@ -316,6 +316,10 @@ details[open] > .disclosure-summary .disclosure-chevron {
   container-type: inline-size;
 }
 
+.us-state-table-wrapper[hidden] {
+  display: none;
+}
+
 .us-state-table {
   width: 100%;
   border-collapse: separate;
@@ -364,6 +368,10 @@ details[open] > .disclosure-summary .disclosure-chevron {
   .us-state-table th,
   .us-state-table td {
     display: block;
+  }
+
+  .us-state-table tr[hidden] {
+    display: none;
   }
 
   .us-state-table caption {

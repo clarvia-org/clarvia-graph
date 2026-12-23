@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef } from "react";
+import OfficialSourceLink from "@/components/OfficialSourceLink";
 import { headlineStyle } from "../../data";
 import type {
   CaregiverProtectionRegime,
@@ -304,16 +305,15 @@ export default function EmployerCaregiverLeaveTable({
                     >
                       Serious-illness guide →
                     </Link>
-                    {row.primarySourceUrl ? (
-                      <a
-                        href={row.primarySourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] text-calm-blue-600 underline hover:text-calm-blue-800"
-                      >
-                        {row.primarySourceTitle}
-                      </a>
-                    ) : null}
+                    <OfficialSourceLink
+                      href={row.primarySourceUrl}
+                      slug="global-employer-bereavement-caregiver-leave"
+                      language="en"
+                      linkKind="authority"
+                      className="text-[11px] text-calm-blue-600 underline hover:text-calm-blue-800"
+                    >
+                      {row.primarySourceTitle}
+                    </OfficialSourceLink>
                   </div>
                 </td>
               </tr>

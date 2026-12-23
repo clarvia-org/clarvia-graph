@@ -1,4 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { classifyGuideOutboundAnchor } from "@/components/GuideOutboundTracker";
+import OfficialSourceLink, { isExternalOfficialUrl } from "@/components/OfficialSourceLink";
 import {
   CHECKOUT_BEACON_TIMEOUT_MS,
   DEFAULT_ADS_MEMBERSHIP_CHECKOUT_CONVERSION,
@@ -409,6 +415,205 @@ describe("Google Ads / GA4 helpers", () => {
         language: "en",
       });
       expect(gtag.mock.calls.some((call) => call[1] === "conversion")).toBe(false);
+    });
+  });
+
+  describe("OfficialSourceLink, GuideOutboundTracker, and mobile table filtering", () => {
+    let gtag: ReturnType<typeof vi.fn<(...args: unknown[]) => void>>;
+
+    beforeEach(() => {
+      gtag = vi.fn<(...args: unknown[]) => void>();
+      vi.stubGlobal("window", {
+        gtag,
+        dataLayer: [] as unknown[],
+        location: { href: "https://clarvia.org/en", hostname: "clarvia.org" },
+      });
+      vi.stubGlobal("document", { title: "Clarvia" });
+    });
+
+    it("accepts only external http(s) URLs in isExternalOfficialUrl", () => {
+      expect(isExternalOfficialUrl("https://www.gov.uk/register-a-death", "clarvia.org")).toBe(true);
+      expect(isExternalOfficialUrl("http://www.service-public.gouv.fr/test", "clarvia.org")).toBe(true);
+      expect(isExternalOfficialUrl("https://clarvia.org/en/guidance", "clarvia.org")).toBe(false);
+      expect(isExternalOfficialUrl("https://www.clarvia.org/en/guidance", "localhost")).toBe(false);
+      expect(isExternalOfficialUrl("http://localhost:3000/en/guidance", "localhost")).toBe(false);
+      expect(isExternalOfficialUrl("/en/guide/us-bereavement-checklist", "clarvia.org")).toBe(false);
+      expect(isExternalOfficialUrl("#step-1", "clarvia.org")).toBe(false);
+      expect(isExternalOfficialUrl("javascript:alert(1)", "clarvia.org")).toBe(false);
+      expect(isExternalOfficialUrl("", "clarvia.org")).toBe(false);
+      expect(isExternalOfficialUrl(null, "clarvia.org")).toBe(false);
+    });
+
+    it("renders OfficialSourceLink safely and fires official_source_click on click and middle-click only", () => {
+      for (const badHref of [
+        "",
+        "https://",
+        "https://[bad-ipv6",
+        "https://clarvia.org/en/guidance",
+      ]) {
+        const emptyHtml = renderToStaticMarkup(
+          createElement(
+            OfficialSourceLink,
+            {
+              href: badHref,
+              slug: "cross-border-estate-apostille-reference",
+              language: "en",
+              linkKind: "authority",
+            },
+            "Official Ministry",
+          ),
+        );
+        expect(emptyHtml, `expected null render for ${badHref}`).toBe("");
+      }
+
+      const html = renderToStaticMarkup(
+        createElement(
+          OfficialSourceLink,
+          {
+            href: "https://www.hcch.net/en/instruments/conventions/specialised-sections/apostille",
+            slug: "cross-border-estate-apostille-reference",
+            language: "en",
+            linkKind: "authority",
+            className: "underline",
+          },
+          "HCCH Apostille Section",
+        ),
+      );
+      expect(html).toContain('target="_blank"');
+      expect(html).toContain('rel="noopener noreferrer"');
+      expect(html).toContain('data-official-source-tracked="true"');
+      expect(html).toContain("HCCH Apostille Section");
+
+      const el = OfficialSourceLink({
+        href: "https://www.hcch.net/en/instruments/conventions/specialised-sections/apostille",
+        slug: "cross-border-estate-apostille-reference",
+        language: "en",
+        linkKind: "authority",
+        children: "HCCH Apostille Section",
+      }) as ReactElement<{
+        onClick?: (e: { type: string; button: number }) => void;
+        onAuxClick?: (e: { type: string; button: number }) => void;
+      }>;
+
+      el.props.onClick?.({ type: "click", button: 0 });
+      el.props.onAuxClick?.({ type: "auxclick", button: 1 });
+      el.props.onAuxClick?.({ type: "auxclick", button: 2 });
+
+      expect(gtag).toHaveBeenCalledTimes(2);
+      expect(gtag).toHaveBeenNthCalledWith(1, "event", "official_source_click", {
+        guide_slug: "cross-border-estate-apostille-reference",
+        link_kind: "authority",
+        destination_host: "www.hcch.net",
+        language: "en",
+      });
+      expect(gtag).toHaveBeenNthCalledWith(2, "event", "official_source_click", {
+        guide_slug: "cross-border-estate-apostille-reference",
+        link_kind: "authority",
+        destination_host: "www.hcch.net",
+        language: "en",
+      });
+    });
+
+    it("classifies GuideOutboundTracker clicks across intro, 5-step body, contacts, sources, and US state lookup", () => {
+      const makeAnchor = (href: string, matchedSelectors: readonly string[]) => ({
+        getAttribute: (name: string) => (name === "href" ? href : null),
+        closest: (selector: string) => (matchedSelectors.includes(selector) ? {} : null),
+      });
+
+      expect(
+        classifyGuideOutboundAnchor(
+          makeAnchor("https://www.usa.gov/death-loved-one", ['[data-guide-intro="true"]']),
+          "clarvia.org",
+        ),
+      ).toEqual({
+        destination: "https://www.usa.gov/death-loved-one",
+        link_kind: "source",
+      });
+
+      expect(
+        classifyGuideOutboundAnchor(
+          makeAnchor("https://www.service-public.gouv.fr/particuliers/vosdroits/F909", [
+            '[aria-labelledby="five-step-heading"]',
+          ]),
+          "clarvia.org",
+        ),
+      ).toEqual({
+        destination: "https://www.service-public.gouv.fr/particuliers/vosdroits/F909",
+        link_kind: "source",
+      });
+
+      expect(
+        classifyGuideOutboundAnchor(
+          makeAnchor("https://www.cdc.gov/nchs/w2w/index.htm", [
+            '[aria-labelledby="us-state-lookup-heading"]',
+          ]),
+          "clarvia.org",
+        ),
+      ).toEqual({
+        destination: "https://www.cdc.gov/nchs/w2w/index.htm",
+        link_kind: "authority",
+      });
+
+      // Same-origin URLs, self-tracked links, and external links outside official guide sections must never fire
+      expect(
+        classifyGuideOutboundAnchor(
+          makeAnchor("https://clarvia.org/en/membership", ['[aria-labelledby="five-step-heading"]']),
+          "clarvia.org",
+        ),
+      ).toBeNull();
+      expect(
+        classifyGuideOutboundAnchor(
+          {
+            getAttribute: (name: string) =>
+              name === "href"
+                ? "https://www.usa.gov/death-loved-one"
+                : name === "data-official-source-tracked"
+                  ? "true"
+                  : null,
+            closest: (selector: string) =>
+              selector === '[aria-labelledby="official-contacts-heading"]' ? {} : null,
+          },
+          "clarvia.org",
+        ),
+      ).toBeNull();
+      expect(
+        classifyGuideOutboundAnchor(
+          makeAnchor("https://github.com/clarvia-org/clarvia-graph", []),
+          "clarvia.org",
+        ),
+      ).toBeNull();
+    });
+
+    it("wires OfficialSourceLink across resource, research atlas, and checklist surfaces and preserves hidden rows in mobile tables", () => {
+      const webRoot = path.resolve(__dirname, "..");
+      const trackedSurfaces = [
+        "src/app/[lang]/resources/cross-border-estate-apostille-reference/EstateApostilleDeskTable.tsx",
+        "src/app/[lang]/resources/global-employer-bereavement-caregiver-leave/EmployerCaregiverLeaveTable.tsx",
+        "src/app/[lang]/research/global-advance-directives-incapacity-mandates-atlas/AdvanceDirectivesAtlasTable.tsx",
+        "src/app/[lang]/research/global-post-death-civil-registration-atlas/CountryRegistrationAtlasTable.tsx",
+        "src/app/[lang]/checklist/ChecklistPage.tsx",
+        "src/app/[lang]/checklist/page.tsx",
+      ];
+      for (const rel of trackedSurfaces) {
+        const src = fs.readFileSync(path.join(webRoot, rel), "utf8");
+        expect(src, `${rel} should use OfficialSourceLink`).toContain("OfficialSourceLink");
+      }
+
+      const checklistPageRouteSrc = fs.readFileSync(
+        path.join(webRoot, "src/app/[lang]/checklist/page.tsx"),
+        "utf8",
+      );
+      expect(checklistPageRouteSrc).not.toContain('target="_blank"');
+
+      const guidePageSrc = fs.readFileSync(
+        path.join(webRoot, "src/app/[lang]/guide/[slug]/page.tsx"),
+        "utf8",
+      );
+      expect(guidePageSrc).toContain('data-guide-intro="true"');
+
+      const css = fs.readFileSync(path.join(webRoot, "src/app/globals.css"), "utf8");
+      expect(css).toMatch(/\.us-state-table\s+tr\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+      expect(css).toMatch(/\.us-state-table-wrapper\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
     });
   });
 });

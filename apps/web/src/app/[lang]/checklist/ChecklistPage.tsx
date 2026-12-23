@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { type Lang, l, tr } from "@/lib/i18n";
+import OfficialSourceLink from "@/components/OfficialSourceLink";
+import { isExternalOfficialUrl } from "@/lib/analytics";
+import { type Lang, adsLanguageCode, l, tr } from "@/lib/i18n";
 import { checklistTaskText, intakeOptionText, intakeQuestionText } from "@/content/checklist-copy";
 import { headlineStyle } from "../data";
 
@@ -1024,15 +1026,16 @@ function ChecklistItemCard({ item, lang }: { item: ChecklistItem; lang: Lang }) 
               {item.sources.map((s) => (
                 <li key={s.id} className="flex items-center gap-1">
                   <span className="text-calm-blue-400">🔗</span>
-                  {s.url ? (
-                    <a
+                  {isExternalOfficialUrl(s.url) ? (
+                    <OfficialSourceLink
                       href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      slug="interactive-checklist"
+                      language={adsLanguageCode(lang)}
+                      linkKind="source"
                       className="underline text-calm-blue-600 hover:text-calm-blue-800"
                     >
                       {s.title}
-                    </a>
+                    </OfficialSourceLink>
                   ) : (
                     <span>{s.title}</span>
                   )}

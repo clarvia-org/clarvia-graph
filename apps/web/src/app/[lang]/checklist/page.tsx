@@ -1,9 +1,11 @@
 import { type Metadata } from "next";
 import Link from "next/link";
+import { isExternalOfficialUrl } from "@/lib/analytics";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, LANGUAGES, tr } from "@/lib/i18n";
+import { type Lang, LANGUAGES, adsLanguageCode, tr } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import Header from "@/components/Header";
+import OfficialSourceLink from "@/components/OfficialSourceLink";
 import FooterSection from "../sections/FooterSection";
 import { headlineStyle } from "../data";
 import { loadPublicChecklistTasks } from "@/lib/checklist-tasks";
@@ -83,16 +85,17 @@ export default async function ChecklistRoute({ params }: { params: Promise<{ lan
               <li key={task.id} className="glass-panel p-4">
                 <h3 className="font-semibold text-calm-blue-800 mb-1">{task.title}</h3>
                 <p className="text-sm text-calm-blue-600 leading-relaxed">{task.description}</p>
-                {task.sourceUrl ? (
+                {isExternalOfficialUrl(task.sourceUrl) ? (
                   <p className="text-sm mt-2">
-                    <a
+                    <OfficialSourceLink
                       href={task.sourceUrl}
+                      slug="interactive-checklist"
+                      language={adsLanguageCode(lang)}
+                      linkKind="source"
                       className="underline text-calm-blue-700"
-                      target="_blank"
-                      rel="noopener noreferrer"
                     >
                       {task.sourceTitle || tr(lang, "Official source")}
-                    </a>
+                    </OfficialSourceLink>
                   </p>
                 ) : null}
               </li>

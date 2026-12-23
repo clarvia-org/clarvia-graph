@@ -437,6 +437,7 @@ export default async function CorridorGuidePage({
 
         {guide.introHtml ? (
           <div
+            data-guide-intro="true"
             className="text-base text-calm-blue-700 leading-relaxed mb-8 space-y-3"
             dangerouslySetInnerHTML={{ __html: guide.introHtml }}
           />
