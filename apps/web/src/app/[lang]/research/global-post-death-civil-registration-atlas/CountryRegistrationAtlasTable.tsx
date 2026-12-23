@@ -1,6 +1,7 @@
 "use client";
 
 import { type HTMLAttributes, useCallback, useEffect, useId, useRef } from "react";
+import OfficialSourceLink from "@/components/OfficialSourceLink";
 import { headlineStyle } from "../../data";
 import type {
   ApostilleStatus,
@@ -593,16 +594,19 @@ export default function CountryRegistrationAtlasTable({
                   <div className="text-[11px] text-calm-blue-500 mt-0.5 tabular-nums">
                     {row.countryCode} · {row.macroRegion}
                   </div>
-                  <div className="text-[11px] text-calm-blue-600 mt-0.5">
-                    <a
-                      href={row.primarySourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline hover:text-calm-blue-900"
-                    >
-                      Primary authority ({row.verifiedSourcesCount} sources)
-                    </a>
-                  </div>
+                  {row.primarySourceUrl ? (
+                    <div className="text-[11px] text-calm-blue-600 mt-0.5">
+                      <OfficialSourceLink
+                        href={row.primarySourceUrl}
+                        slug="global-post-death-civil-registration-atlas"
+                        language="en"
+                        linkKind="authority"
+                        className="underline hover:text-calm-blue-900"
+                      >
+                        Primary authority ({row.verifiedSourcesCount} sources)
+                      </OfficialSourceLink>
+                    </div>
+                  ) : null}
                 </th>
                 <td
                   data-value={row.registrationWindowRank}
