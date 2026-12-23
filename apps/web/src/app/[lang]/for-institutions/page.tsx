@@ -112,6 +112,30 @@ export default async function ForInstitutionsPage({
           </div>
         </section>
 
+        <div className="glass-panel p-5 border border-white/75 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm text-calm-blue-600 leading-relaxed">
+            {l(
+              lang,
+              "Want hands-on help adopting AI workflows, multilingual content systems, or Google Ad Grants? We make limited remote time available each month for peer nonprofits, with 100% of fees funding our free family guidance.",
+              "Besoin d'un appui concret pour adopter l'IA, un système de contenu multilingue ou Google Ad Grants ? Nous réservons un temps limité à distance chaque mois pour d'autres associations, et 100 % des honoraires financent nos guides gratuits.",
+              "Sie wünschen praxisnahe Unterstützung bei KI-Workflows, mehrsprachigen Inhaltssystemen oder Google Ad Grants? Wir stellen monatlich begrenzte Remote-Zeit für andere Non-Profits bereit; 100 % der Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
+              "Dir sicht praktesch Hëllef bei KI-Workflows, méisproochege Systemer oder Google Ad Grants? Mir reservéieren all Mount begrenzt Remote-Zäit fir aner Non-Profits, an 100 % vun de Fraise finanzéieren eis gratis Famillje-Guiden.",
+            )}
+          </p>
+          <Link
+            href={`/${lang}/services`}
+            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm text-center shrink-0 sm:whitespace-nowrap"
+          >
+            {l(
+              lang,
+              "Nonprofit services →",
+              "Services aux associations →",
+              "Angebote für Non-Profits →",
+              "Servicer fir Non-Profits →",
+            )}
+          </Link>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
           <Link href="/en/research" className="btn-secondary px-6 py-3 text-base text-center">
             {l(

@@ -15,6 +15,7 @@ import LegalNoticePage from "@/app/[lang]/legal/page";
 import AccessibilityStatementPage from "@/app/[lang]/accessibility/page";
 import AboutPage from "@/app/[lang]/about/page";
 import HowItWorksPage from "@/app/[lang]/how-it-works/page";
+import HomeMissionSection from "@/app/[lang]/sections/HomeMissionSection";
 import LangLayout from "@/app/[lang]/layout";
 import OrgSupportSection from "@/app/[lang]/sections/OrgSupportSection";
 import TrustSection from "@/app/[lang]/sections/TrustSection";
@@ -24,8 +25,10 @@ import { UPDATES } from "@/app/[lang]/updates/updates-data";
 import { HIGHLIGHT_UPDATE_DATES } from "@/content/featured-updates";
 import { privacyCookiePolicy } from "@/app/[lang]/privacy/privacy-data";
 import FooterSection from "@/app/[lang]/sections/FooterSection";
-import FormsSection from "@/app/[lang]/sections/FormsSection";
+import FormsSection, { resolveServicesSubject } from "@/app/[lang]/sections/FormsSection";
+import { SERVICES_SUBJECT_BY_LANG } from "@/app/[lang]/services/services-data";
 import AskForm from "@/components/AskForm";
+import { switchLangPath } from "@/components/Header";
 import { ASK_SUBMITTED_STORAGE_KEY, GA_MEASUREMENT_ID } from "@/lib/analytics";
 import {
   ASK_LOCALE_STORAGE_KEY,
@@ -57,6 +60,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/en",
   useParams: () => ({ lang: "lu" }),
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const WEB_ROOT = path.resolve(__dirname, "..");
@@ -184,6 +188,8 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
       "/ar/guide/egypt-bereavement-checklist",
       "/en/support",
       "/en/membership",
+      "/en/services",
+      "/de/services",
       "/en/legal",
       "/en/privacy",
       "/en/accessibility",
@@ -246,7 +252,7 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
         expect(serialized, `${lang} privacy policy missing ${token}`).toContain(token);
       }
 
-      // Section 5 lawful-basis parity across all full locales (Art. 6(1)(a), 9(2)(a), and 6(1)(f))
+      // Section 5 lawful-basis parity across all full locales (Art. 6(1)(a), 9(2)(a), 6(1)(b), and 6(1)(f))
       const section5 = JSON.stringify(policy.sections[4]);
       expect(section5, `${lang} sec. 5 missing Art. 6(1)(a)`).toMatch(
         /6\(1\)\(a\)|6 Absatz 1 Buchstabe a/,
@@ -254,8 +260,14 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
       expect(section5, `${lang} sec. 5 missing Art. 9(2)(a)`).toMatch(
         /9\(2\)\(a\)|9 Absatz 2 Buchstabe a/,
       );
+      expect(section5, `${lang} sec. 5 missing Art. 6(1)(b)`).toMatch(
+        /6\(1\)\(b\)|6 Absatz 1 Buchstabe b/,
+      );
       expect(section5, `${lang} sec. 5 missing Art. 6(1)(f)`).toMatch(
         /6\(1\)\(f\)|6 Absatz 1 Buchstabe f/,
+      );
+      expect(section5, `${lang} sec. 5 missing nonprofit services disclosure`).toMatch(
+        /peer-nonprofit services|services payants de Clarvia destinés aux associations|kostenpflichtigen Angeboten für Non-Profits/,
       );
 
       // Section 6 includes Art. 20 data portability
@@ -325,12 +337,13 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
     expect(html).toContain("/lu/accessibility");
   });
 
-  it("links /legal, /privacy, and /accessibility in FooterSection for all 4 locales", () => {
+  it("links /legal, /privacy, /accessibility, and /services in FooterSection for all 4 locales", () => {
     for (const lang of LANGUAGES) {
       const html = renderToStaticMarkup(createElement(FooterSection, { lang }));
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/legal"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/privacy"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/accessibility"`);
+      expect(html, `footer ${lang}`).toContain(`href="/${lang}/services"`);
     }
   });
 
@@ -530,7 +543,7 @@ describe("API validation and no-store cache headers", () => {
     }
   });
 
-  it("persists Art. 6(1)(b) legalBasis for paid_support_interest inquiries and Art. 6(1)(f) for general contact", async () => {
+  it("persists Art. 6(1)(b) legalBasis for paid_support_interest and nonprofit_services inquiries and Art. 6(1)(f) for general contact", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clarvia-contact-"));
     const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpDir);
     vi.stubEnv("TURNSTILE_SECRET", "");
@@ -551,6 +564,22 @@ describe("API validation and no-store cache headers", () => {
       );
       expect(paidRes.status).toBe(200);
 
+      const servicesRes = await contactPost(
+        new NextRequest("http://localhost:3000/api/contact", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.23" },
+          body: JSON.stringify({
+            name: "Hospice director",
+            email: "director@hospice.example",
+            subject: "Nonprofit services inquiry",
+            message: "Interested in an AI discovery workshop for our staff.",
+            locale: "en",
+            inquiryType: "nonprofit_services",
+          }),
+        }),
+      );
+      expect(servicesRes.status).toBe(200);
+
       const generalRes = await contactPost(
         new NextRequest("http://localhost:3000/api/contact", {
           method: "POST",
@@ -569,12 +598,16 @@ describe("API validation and no-store cache headers", () => {
       const saved = JSON.parse(
         fs.readFileSync(path.join(tmpDir, ".data", "contact.json"), "utf-8"),
       ) as Array<{ email: string; legalBasis: string }>;
-      expect(saved).toHaveLength(2);
+      expect(saved).toHaveLength(3);
       expect(saved[0]).toMatchObject({
         email: "interest@example.com",
         legalBasis: "art_6_1_b_precontractual",
       });
       expect(saved[1]).toMatchObject({
+        email: "director@hospice.example",
+        legalBasis: "art_6_1_b_precontractual",
+      });
+      expect(saved[2]).toMatchObject({
         email: "general@example.com",
         legalBasis: "art_6_1_f_inquiry",
       });
@@ -582,6 +615,56 @@ describe("API validation and no-store cache headers", () => {
       vi.unstubAllEnvs();
       cwdSpy.mockRestore();
       fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves safe query params on locale switches and updates services prefill without clobbering custom input", () => {
+    expect(
+      switchLangPath("/en/contact", "fr", new URLSearchParams("topic=services&utm_source=ignored")),
+    ).toBe("/fr/contact?topic=services");
+    expect(
+      switchLangPath("/en/membership", "de", new URLSearchParams("type=org&billing=annual&foo=bar")),
+    ).toBe("/de/membership?type=org&billing=annual");
+    expect(
+      switchLangPath("/en/guide/us-bereavement-checklist", "fr", new URLSearchParams("topic=services")),
+    ).toBe("/fr/guidance");
+
+    for (const lang of LANGUAGES) {
+      expect(resolveServicesSubject("", lang, true)).toBe(SERVICES_SUBJECT_BY_LANG[lang]);
+    }
+    expect(resolveServicesSubject(SERVICES_SUBJECT_BY_LANG.en, "fr", true)).toBe(
+      SERVICES_SUBJECT_BY_LANG.fr,
+    );
+    expect(resolveServicesSubject(SERVICES_SUBJECT_BY_LANG.fr, "fr", false)).toBe("");
+    expect(resolveServicesSubject("Custom hospice subject", "de", true)).toBe(
+      "Custom hospice subject",
+    );
+    expect(resolveServicesSubject("Custom hospice subject", "de", false)).toBe(
+      "Custom hospice subject",
+    );
+  });
+
+  it("keeps AboutPage and HomeMissionSection free-access copy scoped to family guidance across all locales", async () => {
+    for (const lang of LANGUAGES) {
+      const aboutHtml = renderToStaticMarkup(
+        await AboutPage({ params: Promise.resolve({ lang }) }),
+      );
+      const missionHtml = renderToStaticMarkup(createElement(HomeMissionSection, { lang }));
+
+      for (const [label, html] of [
+        [`AboutPage (${lang})`, aboutHtml],
+        [`HomeMissionSection (${lang})`, missionHtml],
+      ] as const) {
+        expect(html, label).not.toContain("We do not charge fees");
+        expect(html, label).not.toContain("All of our services are free");
+        expect(html, label).not.toContain("All services are free for every family");
+        expect(html, label).not.toContain("Nous ne facturons aucun frais,");
+        expect(html, label).not.toContain("Tous nos services sont gratuits");
+        expect(html, label).not.toContain("Wir erheben keine Gebühren,");
+        expect(html, label).not.toContain("Alle unsere Angebote sind kostenlos");
+        expect(html, label).not.toContain("Mir froe keng Fraisen,");
+        expect(html, label).not.toContain("All eis Servicer si gratis");
+      }
     }
   });
 });

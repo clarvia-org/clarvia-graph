@@ -160,6 +160,30 @@ export default async function PartnersPage({
           </ul>
         </div>
 
+        <div className="glass-panel p-5 border border-white/75 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm text-calm-blue-600 leading-relaxed">
+            {l(
+              lang,
+              "Peer nonprofit, hospice, or foundation exploring practical AI tools, multilingual workflows, or Google Ad Grants? Clarvia sets aside limited remote time each month to help peer nonprofits, with 100% of fees funding our free family guidance.",
+              "Association, hospice ou fondation souhaitant adopter des outils d'IA, des flux multilingues ou Google Ad Grants ? Clarvia réserve un temps limité à distance chaque mois pour accompagner d'autres associations, et 100 % des honoraires financent nos guides gratuits.",
+              "Gemeinnützige Organisation, Hospiz oder Stiftung mit Interesse an praxisnahen KI-Werkzeugen, mehrsprachigen Workflows oder Google Ad Grants? Clarvia reserviert jeden Monat begrenzte Remote-Zeit für andere Non-Profits; 100 % der Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
+              "Non-Profit, Hospiz oder Fondatioun mat Interessi u praktesche KI-Tools, méisproochege Workflows oder Google Ad Grants? Clarvia reservéiert all Mount begrenzt Remote-Zäit fir aner Non-Profits, an 100 % vun de Fraise finanzéieren eis gratis Famillje-Guiden.",
+            )}
+          </p>
+          <Link
+            href={`/${lang}/services`}
+            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm text-center shrink-0 sm:whitespace-nowrap"
+          >
+            {l(
+              lang,
+              "Nonprofit services →",
+              "Services aux associations →",
+              "Angebote für Non-Profits →",
+              "Servicer fir Non-Profits →",
+            )}
+          </Link>
+        </div>
+
         <div className="glass-panel p-5 border border-white/75 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-calm-blue-600 leading-relaxed">
             {l(

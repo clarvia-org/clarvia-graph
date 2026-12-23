@@ -92,10 +92,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <p className="text-lg text-calm-blue-700 leading-relaxed text-center max-w-2xl mx-auto mb-16">
           {l(
             lang,
-            "Clarvia ASBL is a registered non-profit association in Luxembourg (RCS F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. All of our services are free, multilingual, and open to the public.",
-            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (RCS F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Tous nos services sont gratuits, multilingues et accessibles au public.",
-            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (RCS F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Alle unsere Angebote sind kostenlos, mehrsprachig und öffentlich zugänglich.",
-            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (RCS F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. All eis Servicer si gratis, méisproocheg an ëffentlech zougänglech.",
+            "Clarvia ASBL is a registered non-profit association in Luxembourg (RCS F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. All of our family guidance is free, multilingual, and open to the public.",
+            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (RCS F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Tous nos guides pour les familles sont gratuits, multilingues et accessibles au public.",
+            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (RCS F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Alle unsere Angebote für Familien sind kostenlos, mehrsprachig und öffentlich zugänglich.",
+            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (RCS F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. All eis Famillje-Guiden si gratis, méisproocheg an ëffentlech zougänglech.",
           )}
         </p>
 
@@ -271,10 +271,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p>
               {l(
                 lang,
-                "Clarvia is a non-profit association. We do not charge fees, display advertisements, or monetise personal data. There are no premium tiers or paid features. All services are free for every family.",
-                "Clarvia est une association sans but lucratif. Nous ne facturons aucun frais, n'affichons pas de publicité et ne monétisons pas les données personnelles. Il n'existe ni offre premium ni fonctionnalité payante : tous les services sont gratuits pour toutes les familles.",
-                "Clarvia ist ein gemeinnütziger Verein. Wir erheben keine Gebühren, schalten keine Werbung und monetarisieren keine personenbezogenen Daten. Es gibt keine Premium-Stufen und keine kostenpflichtigen Funktionen. Alle Angebote sind für jede Familie kostenlos.",
-                "Clarvia ass eng Associatioun ouni Gewënnzweck. Mir froe keng Fraisen, weisen keng Reklammen a verdéngen net un perséinlechen Donnéeën. Et gëtt keng Premium-Offeren a keng bezuelte Funktiounen. All Servicer si fir all Famill gratis.",
+                "Clarvia is a non-profit association. We do not charge families fees, display advertisements, or monetise personal data. There are no premium tiers or paid features. All family guidance is free for every family.",
+                "Clarvia est une association sans but lucratif. Nous ne facturons aucun frais aux familles, n'affichons pas de publicité et ne monétisons pas les données personnelles. Il n'existe ni offre premium ni fonctionnalité payante : tous nos guides sont gratuits pour toutes les familles.",
+                "Clarvia ist ein gemeinnütziger Verein. Wir erheben keine Gebühren von Familien, schalten keine Werbung und monetarisieren keine personenbezogenen Daten. Es gibt keine Premium-Stufen und keine kostenpflichtigen Funktionen. Alle Angebote für Familien sind kostenlos.",
+                "Clarvia ass eng Associatioun ouni Gewënnzweck. Mir froe keng Fraise vu Familljen, weisen keng Reklammen a verdéngen net un perséinlechen Donnéeën. Et gëtt keng Premium-Offeren a keng bezuelte Funktiounen. All Famillje-Servicer si fir all Famill gratis.",
               )}
             </p>
             <p>
@@ -299,6 +299,27 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                   "Grënnungsmäzen →",
                 )}
               </PatronCtaLink>
+            </p>
+            <p>
+              {l(
+                lang,
+                "We also make limited remote time available each month to help peer nonprofits, hospices, and foundations adopt practical AI tools and digital workflows, with 100% of fees funding our free family guidance.",
+                "Nous réservons également un temps limité à distance chaque mois pour aider d'autres associations, hospices et fondations à adopter concrètement l'IA et les outils numériques, 100 % des honoraires finançant nos guides gratuits pour les familles.",
+                "Zusätzlich stellen wir monatlich begrenzte Remote-Zeit bereit, um andere gemeinnützige Organisationen, Hospize und Stiftungen praktisch bei KI und digitalen Abläufen zu unterstützen; 100 % der Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
+                "Mir reservéieren och all Mount begrenzt Remote-Zäit fir aner Non-Profits, Hospizen a Fondatioune bei praktescher KI an digitale Workflows ze hëllefen, an 100 % vun de Fraise finanzéieren eis gratis Famillje-Guiden.",
+              )}{" "}
+              <Link
+                href={`/${lang}/services`}
+                className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2"
+              >
+                {l(
+                  lang,
+                  "Nonprofit services →",
+                  "Services aux associations →",
+                  "Angebote für Non-Profits →",
+                  "Servicer fir Non-Profits →",
+                )}
+              </Link>
             </p>
             <p>
               {l(

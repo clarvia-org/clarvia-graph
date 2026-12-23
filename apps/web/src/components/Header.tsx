@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { siteAskHref } from "@/lib/ask-entry";
 import { type Lang, l, LANGUAGES, tr } from "@/lib/i18n";
 
 const LINK_CLASS =
   "text-sm font-semibold text-calm-blue-600 hover:text-calm-blue-800 transition-colors min-h-11 inline-flex items-center px-1";
 
-function switchLangPath(pathname: string, nextLang: Lang): string {
+const PRESERVED_LOCALE_QUERY_PARAMS = ["topic", "type", "billing"] as const;
+
+export function switchLangPath(
+  pathname: string,
+  nextLang: Lang,
+  searchParams?: Pick<URLSearchParams, "get"> | null,
+): string {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length === 0) return `/${nextLang}`;
   const isFirstLocale =
@@ -25,7 +31,57 @@ function switchLangPath(pathname: string, nextLang: Lang): string {
   if (rest[0] === "resources" && nextLang !== "en") {
     return `/${nextLang}/for-institutions`;
   }
-  return rest.length ? `/${nextLang}/${rest.join("/")}` : `/${nextLang}`;
+  const basePath = rest.length ? `/${nextLang}/${rest.join("/")}` : `/${nextLang}`;
+  if (!searchParams) return basePath;
+
+  const kept = new URLSearchParams();
+  for (const key of PRESERVED_LOCALE_QUERY_PARAMS) {
+    const val = searchParams.get(key);
+    if (val) kept.set(key, val);
+  }
+  const qs = kept.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
+function LocaleLinks({
+  lang,
+  pathname,
+  searchParams,
+}: {
+  lang: Lang;
+  pathname: string;
+  searchParams?: Pick<URLSearchParams, "get"> | null;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      {LANGUAGES.map((code) => (
+        <Link
+          key={code}
+          href={switchLangPath(pathname, code, searchParams)}
+          aria-label={l(
+            lang,
+            `Switch to ${code.toUpperCase()}`,
+            `Passer en ${code.toUpperCase()}`,
+            `Zu ${code.toUpperCase()} wechseln`,
+            `Op ${code.toUpperCase()} wiesselen`,
+          )}
+          aria-current={lang === code ? "page" : undefined}
+          className={`px-2.5 py-1.5 rounded-full text-sm font-medium transition-all min-h-11 inline-flex items-center ${
+            lang === code
+              ? "bg-white text-calm-blue-800 shadow-sm border border-calm-blue-200"
+              : "text-calm-blue-500 hover:bg-white/40"
+          }`}
+        >
+          {code.toUpperCase()}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function LocaleLinksWithParams({ lang, pathname }: { lang: Lang; pathname: string }) {
+  const searchParams = useSearchParams();
+  return <LocaleLinks lang={lang} pathname={pathname} searchParams={searchParams} />;
 }
 
 export default function Header({ lang }: { lang: Lang }) {
@@ -96,29 +152,9 @@ export default function Header({ lang }: { lang: Lang }) {
           {tr(lang, "Ask Clarvia")}
         </Link>
 
-        <div className="flex items-center gap-1">
-          {LANGUAGES.map((code) => (
-            <Link
-              key={code}
-              href={switchLangPath(pathname, code)}
-              aria-label={l(
-                lang,
-                `Switch to ${code.toUpperCase()}`,
-                `Passer en ${code.toUpperCase()}`,
-                `Zu ${code.toUpperCase()} wechseln`,
-                `Op ${code.toUpperCase()} wiesselen`,
-              )}
-              aria-current={lang === code ? "page" : undefined}
-              className={`px-2.5 py-1.5 rounded-full text-sm font-medium transition-all min-h-11 inline-flex items-center ${
-                lang === code
-                  ? "bg-white text-calm-blue-800 shadow-sm border border-calm-blue-200"
-                  : "text-calm-blue-500 hover:bg-white/40"
-              }`}
-            >
-              {code.toUpperCase()}
-            </Link>
-          ))}
-        </div>
+        <Suspense fallback={<LocaleLinks lang={lang} pathname={pathname} />}>
+          <LocaleLinksWithParams lang={lang} pathname={pathname} />
+        </Suspense>
 
         <button
           type="button"

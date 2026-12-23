@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/en/guidance",
   useParams: () => ({ lang: "en" }),
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
   notFound: () => {
     throw new Error("NOT_FOUND");
   },

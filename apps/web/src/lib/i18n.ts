@@ -163,6 +163,10 @@ export const RESOURCES_REDIRECTS = [
   { source: "/lu/resources/:slug*", destination: "/en/resources/:slug*", permanent: true },
 ] as const;
 
+export const SERVICES_REDIRECTS = [
+  { source: "/services", destination: "/en/services", permanent: true },
+] as const;
+
 /** hreflang map for a path after the language prefix (`""` for home, `"contact"` for /{lang}/contact). */
 export function hreflangLanguages(pathAfterLang = ""): Record<string, string> {
   const suffix = pathAfterLang ? `/${pathAfterLang}` : "";
