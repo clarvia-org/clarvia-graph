@@ -254,6 +254,23 @@ export function trackMembershipCtaClick(params: {
   });
 }
 
+export function isExternalOfficialUrl(
+  href: string | null | undefined,
+  currentHostname?: string,
+): boolean {
+  const trimmed = href?.trim() ?? "";
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  try {
+    const host = new URL(trimmed).hostname.toLowerCase();
+    if (!host) return false;
+    if (host === "clarvia.org" || host === "www.clarvia.org") return false;
+    if (currentHostname && host === currentHostname.toLowerCase()) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function trackOfficialSourceClick(params: {
   slug: string;
   language?: string;

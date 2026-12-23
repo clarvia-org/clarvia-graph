@@ -445,19 +445,26 @@ describe("Google Ads / GA4 helpers", () => {
     });
 
     it("renders OfficialSourceLink safely and fires official_source_click on click and middle-click only", () => {
-      const emptyHtml = renderToStaticMarkup(
-        createElement(
-          OfficialSourceLink,
-          {
-            href: "",
-            slug: "cross-border-estate-apostille-reference",
-            language: "en",
-            linkKind: "authority",
-          },
-          "Official Ministry",
-        ),
-      );
-      expect(emptyHtml).toBe("");
+      for (const badHref of [
+        "",
+        "https://",
+        "https://[bad-ipv6",
+        "https://clarvia.org/en/guidance",
+      ]) {
+        const emptyHtml = renderToStaticMarkup(
+          createElement(
+            OfficialSourceLink,
+            {
+              href: badHref,
+              slug: "cross-border-estate-apostille-reference",
+              language: "en",
+              linkKind: "authority",
+            },
+            "Official Ministry",
+          ),
+        );
+        expect(emptyHtml, `expected null render for ${badHref}`).toBe("");
+      }
 
       const html = renderToStaticMarkup(
         createElement(
@@ -474,6 +481,7 @@ describe("Google Ads / GA4 helpers", () => {
       );
       expect(html).toContain('target="_blank"');
       expect(html).toContain('rel="noopener noreferrer"');
+      expect(html).toContain('data-official-source-tracked="true"');
       expect(html).toContain("HCCH Apostille Section");
 
       const el = OfficialSourceLink({
@@ -546,10 +554,25 @@ describe("Google Ads / GA4 helpers", () => {
         link_kind: "authority",
       });
 
-      // Same-origin URLs and external links outside official guide sections must never fire
+      // Same-origin URLs, self-tracked links, and external links outside official guide sections must never fire
       expect(
         classifyGuideOutboundAnchor(
           makeAnchor("https://clarvia.org/en/membership", ['[aria-labelledby="five-step-heading"]']),
+          "clarvia.org",
+        ),
+      ).toBeNull();
+      expect(
+        classifyGuideOutboundAnchor(
+          {
+            getAttribute: (name: string) =>
+              name === "href"
+                ? "https://www.usa.gov/death-loved-one"
+                : name === "data-official-source-tracked"
+                  ? "true"
+                  : null,
+            closest: (selector: string) =>
+              selector === '[aria-labelledby="official-contacts-heading"]' ? {} : null,
+          },
           "clarvia.org",
         ),
       ).toBeNull();
@@ -569,11 +592,18 @@ describe("Google Ads / GA4 helpers", () => {
         "src/app/[lang]/research/global-advance-directives-incapacity-mandates-atlas/AdvanceDirectivesAtlasTable.tsx",
         "src/app/[lang]/research/global-post-death-civil-registration-atlas/CountryRegistrationAtlasTable.tsx",
         "src/app/[lang]/checklist/ChecklistPage.tsx",
+        "src/app/[lang]/checklist/page.tsx",
       ];
       for (const rel of trackedSurfaces) {
         const src = fs.readFileSync(path.join(webRoot, rel), "utf8");
         expect(src, `${rel} should use OfficialSourceLink`).toContain("OfficialSourceLink");
       }
+
+      const checklistPageRouteSrc = fs.readFileSync(
+        path.join(webRoot, "src/app/[lang]/checklist/page.tsx"),
+        "utf8",
+      );
+      expect(checklistPageRouteSrc).not.toContain('target="_blank"');
 
       const guidePageSrc = fs.readFileSync(
         path.join(webRoot, "src/app/[lang]/guide/[slug]/page.tsx"),

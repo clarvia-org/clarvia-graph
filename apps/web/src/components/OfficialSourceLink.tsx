@@ -1,24 +1,9 @@
 "use client";
 
 import { type MouseEvent, type ReactNode } from "react";
-import { trackOfficialSourceClick } from "@/lib/analytics";
+import { isExternalOfficialUrl, trackOfficialSourceClick } from "@/lib/analytics";
 
-export function isExternalOfficialUrl(
-  href: string | null | undefined,
-  currentHostname?: string,
-): boolean {
-  const trimmed = href?.trim() ?? "";
-  if (!/^https?:\/\//i.test(trimmed)) return false;
-  try {
-    const host = new URL(trimmed).hostname.toLowerCase();
-    if (!host) return false;
-    if (host === "clarvia.org" || host === "www.clarvia.org") return false;
-    if (currentHostname && host === currentHostname.toLowerCase()) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
+export { isExternalOfficialUrl };
 
 export interface OfficialSourceLinkProps {
   href: string | null | undefined;
@@ -38,7 +23,7 @@ export default function OfficialSourceLink({
   children,
 }: OfficialSourceLinkProps) {
   const trimmed = href?.trim() ?? "";
-  if (!/^https?:\/\//i.test(trimmed)) return null;
+  if (!isExternalOfficialUrl(trimmed)) return null;
 
   function handleTrack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.type === "auxclick" && event.button !== 1) return;
@@ -58,6 +43,7 @@ export default function OfficialSourceLink({
       href={trimmed}
       target="_blank"
       rel="noopener noreferrer"
+      data-official-source-tracked="true"
       onClick={handleTrack}
       onAuxClick={handleTrack}
       className={className}

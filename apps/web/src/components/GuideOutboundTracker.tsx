@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackOfficialSourceClick } from "@/lib/analytics";
-import { isExternalOfficialUrl } from "@/components/OfficialSourceLink";
+import { isExternalOfficialUrl, trackOfficialSourceClick } from "@/lib/analytics";
 
 export function classifyGuideOutboundAnchor(
   anchor: {
@@ -14,6 +13,7 @@ export function classifyGuideOutboundAnchor(
   destination: string;
   link_kind: "authority" | "source";
 } | null {
+  if (anchor.getAttribute("data-official-source-tracked") === "true") return null;
   const href = anchor.getAttribute("href")?.trim() ?? "";
   if (!isExternalOfficialUrl(href, currentHostname)) return null;
 

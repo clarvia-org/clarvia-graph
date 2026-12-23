@@ -9,6 +9,7 @@ import {
   useRef,
 } from "react";
 import OfficialSourceLink from "@/components/OfficialSourceLink";
+import { isExternalOfficialUrl } from "@/lib/analytics";
 import { headlineStyle } from "../../data";
 import type {
   AdvanceDirectiveRegime,
@@ -751,7 +752,7 @@ export default function AdvanceDirectivesAtlasTable({
                       <div className="text-[11px] text-calm-blue-500 mt-0.5 tabular-nums">
                         {countryCode} · {macroRegion}
                       </div>
-                      {primarySourceUrl ? (
+                      {isExternalOfficialUrl(primarySourceUrl) ? (
                         <div className="text-[11px] text-calm-blue-600 mt-0.5">
                           <OfficialSourceLink
                             href={primarySourceUrl}

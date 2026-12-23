@@ -2,6 +2,7 @@
 
 import { type HTMLAttributes, useCallback, useEffect, useId, useRef } from "react";
 import OfficialSourceLink from "@/components/OfficialSourceLink";
+import { isExternalOfficialUrl } from "@/lib/analytics";
 import { headlineStyle } from "../../data";
 import type {
   ApostilleStatus,
@@ -594,7 +595,7 @@ export default function CountryRegistrationAtlasTable({
                   <div className="text-[11px] text-calm-blue-500 mt-0.5 tabular-nums">
                     {row.countryCode} · {row.macroRegion}
                   </div>
-                  {row.primarySourceUrl ? (
+                  {isExternalOfficialUrl(row.primarySourceUrl) ? (
                     <div className="text-[11px] text-calm-blue-600 mt-0.5">
                       <OfficialSourceLink
                         href={row.primarySourceUrl}
