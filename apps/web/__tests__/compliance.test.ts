@@ -184,6 +184,8 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
       "/ar/guide/egypt-bereavement-checklist",
       "/en/support",
       "/en/membership",
+      "/en/services",
+      "/de/services",
       "/en/legal",
       "/en/privacy",
       "/en/accessibility",
@@ -325,12 +327,13 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
     expect(html).toContain("/lu/accessibility");
   });
 
-  it("links /legal, /privacy, and /accessibility in FooterSection for all 4 locales", () => {
+  it("links /legal, /privacy, /accessibility, and /services in FooterSection for all 4 locales", () => {
     for (const lang of LANGUAGES) {
       const html = renderToStaticMarkup(createElement(FooterSection, { lang }));
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/legal"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/privacy"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/accessibility"`);
+      expect(html, `footer ${lang}`).toContain(`href="/${lang}/services"`);
     }
   });
 

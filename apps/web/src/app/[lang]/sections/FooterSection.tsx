@@ -64,6 +64,16 @@ export default function FooterSection({ lang }: { lang: Lang }) {
         { href: `/${lang}/for-institutions`, label: tr(lang, "For institutions") },
         { href: `/${lang}/partners`, label: tr(lang, "For organisations") },
         {
+          href: `/${lang}/services`,
+          label: l(
+            lang,
+            "Nonprofit services",
+            "Services aux associations",
+            "Angebote für Non-Profits",
+            "Servicer fir Non-Profits",
+          ),
+        },
+        {
           href: "/en/resources/global-employer-bereavement-caregiver-leave",
           label: l(
             lang,

@@ -7,6 +7,7 @@ import { isPlausibleEmail } from "@/lib/email";
 import { type Lang, l } from "@/lib/i18n";
 import { useForm } from "@/lib/useForm";
 import Turnstile from "@/components/Turnstile";
+import { SERVICES_SUBJECT_BY_LANG } from "@/app/[lang]/services/services-data";
 import { headlineStyle } from "../data";
 
 export default function FormsSection({
@@ -59,12 +60,18 @@ export default function FormsSection({
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (showContact && typeof window !== "undefined") {
+      const topic = new URLSearchParams(window.location.search).get("topic");
+      if (topic === "services") {
+        setCtSubject((prev) => prev || SERVICES_SUBJECT_BY_LANG[lang]);
+      }
+    }
     return () => {
       if (announceTimerRef.current) {
         clearTimeout(announceTimerRef.current);
       }
     };
-  }, []);
+  }, [lang, showContact]);
 
   const fbTextValid = fbHardest.trim().length > 0 || fbWish.trim().length > 0;
   const fbEmailTrimmed = fbEmail.trim().toLowerCase();

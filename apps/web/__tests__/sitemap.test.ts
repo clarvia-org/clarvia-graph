@@ -9,13 +9,16 @@ import { FEATURED_UPDATE_DATES } from "@/content/featured-updates";
 import GlobalEmployerCaregiverLeavePage from "@/app/[lang]/resources/global-employer-bereavement-caregiver-leave/page";
 import CrossBorderEstateApostillePage from "@/app/[lang]/resources/cross-border-estate-apostille-reference/page";
 import WorkplaceBereavementKitPage from "@/app/[lang]/resources/workplace-bereavement-kit/page";
+import ServicesPage, { generateMetadata as generateServicesMetadata } from "@/app/[lang]/services/page";
 import {
   ADS_FINAL_URLS,
   ASK_PATH_REDIRECTS,
+  LANGUAGES,
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
   RESEARCH_REDIRECTS,
   RESOURCES_REDIRECTS,
+  SERVICES_REDIRECTS,
   hreflangLanguages,
 } from "@/lib/i18n";
 
@@ -23,7 +26,7 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1094);
+    expect(entries).toHaveLength(1098);
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
     expect(urls).toContain("https://clarvia.org/en/legal");
     expect(urls).toContain("https://clarvia.org/fr/legal");
@@ -91,6 +94,11 @@ describe("sitemap", () => {
     expect(urls).toContain("https://clarvia.org/en/partners");
     const partnersEntry = entries.find((entry) => entry.url === "https://clarvia.org/en/partners");
     expect(partnersEntry?.alternates?.languages).toEqual(hreflangLanguages("partners"));
+    for (const lang of LANGUAGES) {
+      expect(urls).toContain(`https://clarvia.org/${lang}/services`);
+    }
+    const servicesEntry = entries.find((entry) => entry.url === "https://clarvia.org/en/services");
+    expect(servicesEntry?.alternates?.languages).toEqual(hreflangLanguages("services"));
   });
 
   it("marks /[lang]/checklist PoC routes as noindex while keeping partners hreflang alternates", async () => {
@@ -185,6 +193,29 @@ describe("sitemap", () => {
     expect(kitHtml).toContain("Free workplace bereavement resource kit");
     expect(kitHtml).toContain('href="/en/guide/mexico-us-bereavement-checklist"');
     expect(kitHtml).toContain('href="/en/membership?type=org&amp;billing=annual"');
+  });
+
+  it("redirects bare /services permanently to /en/services and renders /[lang]/services across all 4 locales", async () => {
+    expect(SERVICES_REDIRECTS).toEqual([
+      { source: "/services", destination: "/en/services", permanent: true },
+    ]);
+
+    for (const lang of LANGUAGES) {
+      const meta = await generateServicesMetadata({ params: Promise.resolve({ lang }) });
+      expect(meta.alternates?.canonical).toBe(`https://clarvia.org/${lang}/services`);
+      expect(meta.alternates?.languages).toEqual(hreflangLanguages("services"));
+
+      const html = renderToStaticMarkup(
+        await ServicesPage({ params: Promise.resolve({ lang }) }),
+      );
+      expect(html, `/${lang}/services`).toContain("F15680");
+      expect(html, `/${lang}/services`).toContain(`href="/${lang}/contact?topic=services#contact"`);
+      expect(html, `/${lang}/services`).toContain(
+        `href="/${lang}/membership?type=org&amp;billing=annual"`,
+      );
+      expect(html, `/${lang}/services`).not.toMatch(/mailto:/i);
+      expect(html, `/${lang}/services`).not.toMatch(/@clarvia\./i);
+    }
   });
 
   it("sets hreflang x-default to the English URL on translated pages", () => {
