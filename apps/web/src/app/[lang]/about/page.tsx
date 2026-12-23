@@ -92,10 +92,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <p className="text-lg text-calm-blue-700 leading-relaxed text-center max-w-2xl mx-auto mb-16">
           {l(
             lang,
-            "Clarvia ASBL is a registered non-profit association in Luxembourg (RCS F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. All of our services are free, multilingual, and open to the public.",
-            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (RCS F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Tous nos services sont gratuits, multilingues et accessibles au public.",
-            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (RCS F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Alle unsere Angebote sind kostenlos, mehrsprachig und öffentlich zugänglich.",
-            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (RCS F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. All eis Servicer si gratis, méisproocheg an ëffentlech zougänglech.",
+            "Clarvia ASBL is a registered non-profit association in Luxembourg (RCS F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. All of our family guidance is free, multilingual, and open to the public.",
+            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (RCS F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Tous nos guides pour les familles sont gratuits, multilingues et accessibles au public.",
+            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (RCS F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Alle unsere Angebote für Familien sind kostenlos, mehrsprachig und öffentlich zugänglich.",
+            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (RCS F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. All eis Famillje-Guiden si gratis, méisproocheg an ëffentlech zougänglech.",
           )}
         </p>
 

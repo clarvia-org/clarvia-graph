@@ -124,7 +124,7 @@ export default async function ForInstitutionsPage({
           </p>
           <Link
             href={`/${lang}/services`}
-            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm shrink-0 whitespace-nowrap"
+            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm text-center shrink-0 sm:whitespace-nowrap"
           >
             {l(
               lang,

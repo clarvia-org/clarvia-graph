@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { isPlausibleEmail } from "@/lib/email";
 import { type Lang, l } from "@/lib/i18n";
@@ -9,6 +10,33 @@ import { useForm } from "@/lib/useForm";
 import Turnstile from "@/components/Turnstile";
 import { SERVICES_SUBJECT_BY_LANG } from "@/app/[lang]/services/services-data";
 import { headlineStyle } from "../data";
+
+const SERVICES_SUBJECT_VALUES = new Set<string>(Object.values(SERVICES_SUBJECT_BY_LANG));
+
+export function resolveServicesSubject(
+  prev: string,
+  lang: Lang,
+  isServicesTopic: boolean,
+): string {
+  const isUntouchedPrefill = prev === "" || SERVICES_SUBJECT_VALUES.has(prev);
+  if (!isUntouchedPrefill) return prev;
+  return isServicesTopic ? SERVICES_SUBJECT_BY_LANG[lang] : "";
+}
+
+function ContactTopicSync({
+  onTopicChange,
+}: {
+  onTopicChange: (isServicesTopic: boolean) => void;
+}) {
+  const searchParams = useSearchParams();
+  const isServicesTopic = searchParams?.get("topic") === "services";
+
+  useEffect(() => {
+    onTopicChange(isServicesTopic);
+  }, [isServicesTopic, onTopicChange]);
+
+  return null;
+}
 
 export default function FormsSection({
   lang,
@@ -41,6 +69,7 @@ export default function FormsSection({
   const [ctEmail, setCtEmail] = useState("");
   const [ctSubject, setCtSubject] = useState("");
   const [ctMessage, setCtMessage] = useState("");
+  const [isServicesInquiry, setIsServicesInquiry] = useState(false);
   const [contactToken, setContactToken] = useState<string | null>("");
   const [contactTurnstileKey, setContactTurnstileKey] = useState(0);
 
@@ -59,19 +88,21 @@ export default function FormsSection({
   const ctMsgRef = useRef<HTMLTextAreaElement>(null);
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const handleTopicChange = useCallback(
+    (isServicesTopic: boolean) => {
+      setIsServicesInquiry(isServicesTopic);
+      setCtSubject((prev) => resolveServicesSubject(prev, lang, isServicesTopic));
+    },
+    [lang],
+  );
+
   useEffect(() => {
-    if (showContact && typeof window !== "undefined") {
-      const topic = new URLSearchParams(window.location.search).get("topic");
-      if (topic === "services") {
-        setCtSubject((prev) => prev || SERVICES_SUBJECT_BY_LANG[lang]);
-      }
-    }
     return () => {
       if (announceTimerRef.current) {
         clearTimeout(announceTimerRef.current);
       }
     };
-  }, [lang, showContact]);
+  }, []);
 
   const fbTextValid = fbHardest.trim().length > 0 || fbWish.trim().length > 0;
   const fbEmailTrimmed = fbEmail.trim().toLowerCase();
@@ -357,6 +388,9 @@ export default function FormsSection({
 
       {showContact && (
         <>
+          <Suspense fallback={null}>
+            <ContactTopicSync onTopicChange={handleTopicChange} />
+          </Suspense>
           {/* ═══ Contact ═══ */}
           <section id="contact" className="mb-10 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-semibold text-center mb-4" style={headlineStyle}>
@@ -426,6 +460,7 @@ export default function FormsSection({
                         subject: ctSubject,
                         message: ctMessage,
                         locale: lang,
+                        inquiryType: isServicesInquiry ? "nonprofit_services" : "general",
                         turnstileToken: contactToken ?? "",
                       },
                       () => {

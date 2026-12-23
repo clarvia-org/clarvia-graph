@@ -31,7 +31,7 @@ type SitemapPage = {
 
 const localizedPages: SitemapPage[] = [
   { path: "", changeFrequency: "weekly", priority: 1.0, translated: true, lastModified: "2026-12-16" },
-  { path: "about", changeFrequency: "monthly", priority: 0.8, translated: true, lastModified: "2026-12-05" },
+  { path: "about", changeFrequency: "monthly", priority: 0.8, translated: true, lastModified: "2026-12-24" },
   { path: "how-it-works", changeFrequency: "monthly", priority: 0.8, translated: true, lastModified: "2026-12-05" },
   { path: "guidance", changeFrequency: "weekly", priority: 0.8, translated: true, lastModified: "2026-12-22" },
   { path: "for-institutions", changeFrequency: "monthly", priority: 0.6, translated: true, lastModified: "2026-12-24" },
@@ -44,7 +44,7 @@ const localizedPages: SitemapPage[] = [
   { path: "support", changeFrequency: "weekly", priority: 0.7, translated: true, lastModified: "2026-12-16" },
   { path: "contact", changeFrequency: "monthly", priority: 0.6, translated: true, lastModified: "2026-12-05" },
   { path: "legal", changeFrequency: "yearly", priority: 0.3, translated: true, lastModified: "2026-12-05" },
-  { path: "privacy", changeFrequency: "yearly", priority: 0.2, translated: true, lastModified: "2026-12-05" },
+  { path: "privacy", changeFrequency: "yearly", priority: 0.2, translated: true, lastModified: "2026-12-24" },
   { path: "accessibility", changeFrequency: "yearly", priority: 0.3, translated: true, lastModified: "2026-12-05" },
 ];
 
@@ -141,13 +141,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/llms.txt`,
-      lastModified: new Date("2026-12-16"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${BASE_URL}/llms-full.txt`,
-      lastModified: new Date("2026-12-16"),
+      lastModified: new Date("2026-12-24"),
       changeFrequency: "monthly",
       priority: 0.3,
     },

@@ -94,7 +94,7 @@ export default async function ServicesPage({
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-16 relative z-10"
       >
-        <span className="badge badge-build mb-4 inline-block">{copy.badge}</span>
+        <span className="badge badge-build mb-4">{copy.badge}</span>
 
         <h1
           className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6 text-balance"
@@ -195,7 +195,7 @@ export default async function ServicesPage({
             sourceSurface="services_page"
             targetType="organization"
             language={bcp47Lang}
-            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm shrink-0 whitespace-nowrap"
+            className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 min-h-11 text-sm text-center shrink-0 sm:whitespace-nowrap"
           >
             {copy.patronCtaLabel}
           </PatronCtaLink>
