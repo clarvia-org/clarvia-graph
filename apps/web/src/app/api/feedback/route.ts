@@ -1,16 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
+import { randomUUID } from "node:crypto";
 import path from "path";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { PRIVACY_POLICY_VERSION } from "@/lib/consent";
 import { isPlausibleEmail } from "@/lib/email";
-import { LANGUAGES, type Lang } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/i18n";
+import {
+  appendJsonArrayEntry,
+  createInitialNotificationState,
+  triggerNotificationDrain,
+  type FeedbackEntry,
+} from "@/lib/notify";
 import { rateLimit } from "@/lib/rate-limit";
 import { withNoStoreHeaders } from "@/lib/security-headers";
-
-const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET || "";
-const DATA_DIR = path.join(process.cwd(), ".data");
-const FEEDBACK_FILE = path.join(DATA_DIR, "feedback.json");
 
 const limiter = rateLimit("feedback", 5, 60_000);
 
@@ -32,12 +34,12 @@ const feedbackSchema = z
     message: "Please share your experience",
   });
 
-async function verifyTurnstile(token: string): Promise<boolean> {
-  if (!TURNSTILE_SECRET) return true;
+async function verifyTurnstile(secret: string, token: string): Promise<boolean> {
+  if (!secret) return true;
   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token }),
+    body: new URLSearchParams({ secret, response: token }),
   });
   const data = await res.json();
   return data.success === true;
@@ -79,17 +81,20 @@ export async function POST(req: NextRequest) {
   }
 
   const { hardest, wishExisted, email, locale, turnstileToken } = parsed.data;
+  const turnstileSecret = process.env.TURNSTILE_SECRET || "";
+  const dataDir = path.join(process.cwd(), ".data");
+  const feedbackFile = path.join(dataDir, "feedback.json");
 
   try {
-    if (TURNSTILE_SECRET && !turnstileToken) {
+    if (turnstileSecret && !turnstileToken) {
       return NextResponse.json(
         { error: "Bot check failed" },
         { status: 400, headers: withNoStoreHeaders() },
       );
     }
 
-    if (TURNSTILE_SECRET) {
-      const ok = await verifyTurnstile(turnstileToken);
+    if (turnstileSecret) {
+      const ok = await verifyTurnstile(turnstileSecret, turnstileToken);
       if (!ok) {
         return NextResponse.json(
           { error: "Bot check failed" },
@@ -98,37 +103,22 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    interface FeedbackEntry {
-      hardest: string;
-      wishExisted: string;
-      email: string;
-      locale: Lang;
-      legalBasis: "art_6_1_f_inquiry";
-      privacyPolicyVersion: string;
-      date: string;
-    }
-
-    await fs.mkdir(DATA_DIR, { recursive: true });
-
-    let entries: FeedbackEntry[] = [];
-    try {
-      const raw = await fs.readFile(FEEDBACK_FILE, "utf-8");
-      entries = JSON.parse(raw);
-    } catch {
-      /* file doesn't exist yet */
-    }
-
-    entries.push({
+    const nowIso = new Date().toISOString();
+    const entry: FeedbackEntry = {
+      id: randomUUID(),
       hardest,
       wishExisted,
       email: email.toLowerCase(),
       locale,
       legalBasis: "art_6_1_f_inquiry",
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
-      date: new Date().toISOString(),
-    });
+      date: nowIso,
+      notification: createInitialNotificationState(true, nowIso),
+    };
 
-    await fs.writeFile(FEEDBACK_FILE, JSON.stringify(entries, null, 2));
+    await appendJsonArrayEntry(feedbackFile, entry);
+
+    await triggerNotificationDrain({ dataDir });
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {

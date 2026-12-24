@@ -1,10 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
+import { randomUUID } from "node:crypto";
 import path from "path";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { PRIVACY_POLICY_VERSION } from "@/lib/consent";
 import { isPlausibleEmail } from "@/lib/email";
-import { LANGUAGES, type Lang } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/i18n";
+import {
+  appendJsonArrayEntry,
+  createInitialNotificationState,
+  triggerNotificationDrain,
+  type ContactEntry,
+} from "@/lib/notify";
 import { rateLimit } from "@/lib/rate-limit";
 import { withNoStoreHeaders } from "@/lib/security-headers";
 
@@ -97,42 +103,31 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    interface ContactEntry {
-      name: string;
-      email: string;
-      subject: string;
-      message: string;
-      locale: Lang;
-      legalBasis: "art_6_1_f_inquiry" | "art_6_1_b_precontractual";
-      privacyPolicyVersion: string;
-      date: string;
-    }
+    const nowIso = new Date().toISOString();
+    const shouldNotify = inquiryType !== "paid_support_interest";
 
-    await fs.mkdir(dataDir, { recursive: true });
-
-    let entries: ContactEntry[] = [];
-    try {
-      const raw = await fs.readFile(contactFile, "utf-8");
-      entries = JSON.parse(raw);
-    } catch {
-      /* file doesn't exist yet */
-    }
-
-    entries.push({
+    const entry: ContactEntry = {
+      id: randomUUID(),
       name,
       email: email.toLowerCase(),
       subject,
       message,
       locale,
+      inquiryType,
       legalBasis:
         inquiryType === "paid_support_interest" || inquiryType === "nonprofit_services"
           ? "art_6_1_b_precontractual"
           : "art_6_1_f_inquiry",
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
-      date: new Date().toISOString(),
-    });
+      date: nowIso,
+      notification: createInitialNotificationState(shouldNotify, nowIso),
+    };
 
-    await fs.writeFile(contactFile, JSON.stringify(entries, null, 2));
+    await appendJsonArrayEntry(contactFile, entry);
+
+    if (shouldNotify) {
+      await triggerNotificationDrain({ dataDir });
+    }
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {
