@@ -304,9 +304,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               {l(
                 lang,
                 "We also set aside a small amount of remote time each month to help peer nonprofits, hospices, and foundations with practical AI adoption, Google Ad Grants and Google Ads, multilingual outreach, or joint grant applications, with all revenue funding our free family guidance.",
-                "Nous réservons également un peu de temps à distance chaque mois pour aider d'autres associations, hospices et fondations à adopter concrètement l'IA, optimiser Google Ad Grants et Google Ads, publier en plusieurs langues ou déposer des subventions ensemble, l'intégralité des recettes finançant nos guides gratuits pour les familles.",
+                "Nous réservons également un peu de temps à distance chaque mois pour aider d'autres associations, hospices et fondations à adopter concrètement l'IA, optimiser Google Ad Grants et Google Ads, publier en plusieurs langues ou déposer des demandes de subvention ensemble, l'intégralité des recettes finançant nos guides gratuits pour les familles.",
                 "Zusätzlich reservieren wir monatlich etwas Remote-Zeit, um andere gemeinnützige Organisationen, Hospize und Stiftungen bei praxisnaher KI, Google Ad Grants und Google Ads, mehrsprachigen Angeboten oder gemeinsamen Förderanträgen zu unterstützen; sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
-                "Mir reservéieren och all Mount e bëssen Remote-Zäit fir aner Non-Profits, Hospizen a Fondatioune bei praktescher KI, Google Ad Grants a Google Ads, méisproochege Ressourcë oder gemeinsame Subventiounsdemanden ze hëllefen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
+                "Mir reservéieren och all Mount e bësse Remote-Zäit fir aner Non-Profits, Hospizen a Fondatioune bei praktescher KI, Google Ad Grants a Google Ads, méisproochege Ressourcen oder gemeinsame Subventiounsdemanden ze hëllefen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
               )}{" "}
               <Link
                 href={`/${lang}/services`}

@@ -196,7 +196,7 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
       "Clarvia ASBL reserviert monatlich begrenzte Remote-Zeit, um andere gemeinnützige Organisationen, Hospize und Stiftungen bei KI-Einsatz, weniger Routinearbeit, Google Ad Grants & Google Ads oder gemeinsamen Förderanträgen zu unterstützen. Sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
     breadcrumbLabel: "Angebote für Non-Profits",
     badge: "Hilfe von Non-Profit zu Non-Profit · Remote",
-    h1: "Praxisnahe KI- & Digital-Hilfe von einer gemeinnützigen Partnerorganisation",
+    h1: "Praxisnahe KI- & Digital-Hilfe von Non-Profit zu Non-Profit",
     introParagraphs: [
       "Beim Aufbau von Clarvia für Familien weltweit haben wir gelernt, mit einem sehr kleinen Team viel zu erreichen: praxisnahe KI-Werkzeuge, mehrsprachige Leitfäden in 14 Sprachen und Reichweite über Google Ad Grants und die Suche.",
       "Jeden Monat stellen wir ein begrenztes Kontingent an Remote-Zeit bereit, um diese Erfahrungen mit anderen gemeinnützigen Organisationen, Stiftungen und Pflegeeinrichtungen zu teilen. Ohne Agentur-Retainer und ohne Verkaufsdruck. Sämtliche Einnahmen fließen direkt in den kostenlosen Betrieb von Clarvias Leitfäden bei schwerer Krankheit und im Trauerfall.",
@@ -208,7 +208,7 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
         body: "Verständliche Remote-Sitzungen für Mitarbeitende und Leitung, um realistisch und sicher auszuloten, wo KI den Arbeitsalltag wirklich entlastet, ohne Hype und Fachjargon.",
       },
       {
-        title: "Wiederkehrende Verwaltungsarbeit kürzen und mehr Sprachen erreichen",
+        title: "Wiederkehrende Verwaltungsarbeit reduzieren und mehr Sprachen erreichen",
         body: "Kleine Teams verbringen oft Stunden mit manueller Routinearbeit oder schaffen es kaum, hilfreiche Informationen in mehreren Sprachen aktuell zu halten. Wir helfen Ihnen, Abläufe zu vereinfachen und klare, mehrsprachige Angebote zu veröffentlichen, damit mehr Zeit für die Menschen bleibt, die Sie begleiten.",
       },
       {
@@ -234,7 +234,7 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
       },
       {
         label: "Ausschließlich für Non-Profits",
-        body: "Dieses Angebot gilt ausschließlich für gemeinnützige und öffentliche Organisationen, nicht für kommerzielle Unternehmen.",
+        body: "Dieses Angebot gilt ausschließlich für gemeinnützige Organisationen und Organisationen im öffentlichen Interesse, nicht für kommerzielle Unternehmen.",
       },
     ],
     detailsHeading: "Wie es abläuft",
@@ -277,7 +277,7 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
     h1: "Praktesch KI- & Digital-Hëllef vun enger anerer Non-Profit",
     introParagraphs: [
       "Wéi mir Clarvia opgebaut hu fir Famillje weltwäit ze hëllefen, hu mir geléiert mat enger ganz klenger Ekipp vill ze erreechen: praktesch KI-Tools, méisproocheg Guiden a 14 Sproochen a Siichtbarkeet iwwer Google Ad Grants an d'Sich.",
-      "Mir reservéieren all Mount e bëssen Remote-Zäit, fir dës Erfarung mat aneren Non-Profits, Fondatiounen a Fleegeorganisatiounen ze deelen. Ouni Agence-Retaineren an ouni Verkafsdrock. All Recetten fléissen direkt an d'gratis Begleedung vu Clarvia fir Familljen bei schwéierer Krankheet an am Trauerfall.",
+      "Mir reservéieren all Mount e bësse Remote-Zäit, fir dës Erfarung mat aneren Non-Profits, Fondatiounen a Fleegeorganisatiounen ze deelen. Ouni Agence-Retaineren an ouni Verkafsdrock. All Recetten fléissen direkt an d'gratis Begleedung vu Clarvia fir Famillje bei schwéierer Krankheet an am Trauerfall.",
     ],
     offeringsHeading: "Woubäi mir hëllefe kënnen",
     offerings: [
@@ -286,15 +286,15 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
         body: "Verständlech Remote-Sessioune fir Mataarbechter a Leedung, fir realistesch a sécher ze gesinn, wou KI den Alldag wierklech erliichtert, ouni Hype an ouni Fachjargon.",
       },
       {
-        title: "Routineaarbecht kierzen a méi Sproochen erreechen",
-        body: "Kleng Ekippe verbréngen dacks Stonne mat manueller Administratioun oder packen et kaum, hëllefräich Informatiounen a méi Sproochen aktuell ze halen. Mir hëllefen Iech, Oflaf ze vereinfachen a kloer méisproocheg Inhalter ze verëffentlechen, fir datt méi Zäit fir d'Mënsche bleift.",
+        title: "Routineaarbecht reduzéieren a méi Sproochen erreechen",
+        body: "Kleng Ekippe verbréngen dacks Stonne mat manueller Administratioun oder packen et kaum, hëllefräich Informatiounen a méi Sproochen aktuell ze halen. Mir hëllefen Iech, Ofleef ze vereinfachen a kloer méisproocheg Inhalter ze verëffentlechen, fir datt méi Zäit fir d'Mënsche bleift.",
       },
       {
         title: "Google Ad Grants a Google Ads optiméieren",
-        body: "Praktesch Hëllef bei der Demande fir Google fir Non-Profits, bei den Ufuerderungen un Är Websäit a beim Opbau oder der Verbesserung vu Google Ad Grants wéi och normale Google Ads-Campagnen.",
+        body: "Praktesch Hëllef bei der Demande fir Google fir Non-Profits, bei den Ufuerderungen un Är Websäit a beim Opbau oder der Verbesserung vu Google Ad Grants wéi och normale Google Ads-Campagnen, fir datt méi Mënschen Är Aarbecht och wierklech fannen.",
       },
       {
-        title: "Als Mat-Ufroesteller bei Äre Subventiounsdemanden matmaachen",
+        title: "Als Mat-Ufroesteller bei Äre Subventiounsdemande matmaachen",
         body: "Wann Är Organisatioun Subventioune wëll ufroen fir hir Tools ze moderniséieren oder KI anzesetzen, kann Clarvia ASBL als gemeinnëtzege Mat-Ufroesteller oder technesche Partner bäitrieden. Dat stäerkt Ären Dossier mat eiser praktescher Erfarung an hëlleft d'Aarbecht iwwer Subventioune statt iwwer Äre Kärbudget ze finanzéieren.",
       },
     ],
@@ -312,7 +312,7 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
       },
       {
         label: "Nëmme fir Non-Profits",
-        body: "Dës Offer ass exklusiv fir Non-Profits an ëffentlech Organisatiounen geduecht, net fir kommerziell Entreprisen.",
+        body: "Dës Offer ass exklusiv fir Non-Profits an Organisatiounen am ëffentlechen Interessi geduecht, net fir kommerziell Entreprisen.",
       },
     ],
     detailsHeading: "Wéi et ofleeft",
@@ -325,17 +325,17 @@ export const SERVICES_COPY: Record<Lang, ServicesCopy> = {
       {
         label: "Bewosst kleng gehalen",
         value:
-          "Familljen ze hëllefen bleift eis Haaptmissioun, dofir iwwerhuele mir all Mount nëmmen e puer gemeinsam Projeten.",
+          "Familljen ze hëllefe bleift eis Haaptmissioun, dofir iwwerhuele mir all Mount nëmmen e puer gemeinsam Projeten.",
       },
       {
         label: "Sproochen",
         value:
-          "Gespréicher a Workshops féiere mir op Englesch, mee mir schaffen ouni Problem u Websäiten, Inhalter a Campagnen an all Sprooch (eis eege Guiden lafen a 14 Sproochen, eis E-Mail-Äntwerten an iwwer 100).",
+          "Gespréicher a Workshops féiere mir op Englesch, mee mir schaffen ouni Problem u Websäiten, Inhalter a Campagnen an all Sprooch (eis eege Guide lafen a 14 Sproochen, eis E-Mail-Äntwerten an iwwer 100).",
       },
       {
         label: "Zougänglech Präisser",
         value:
-          "Mellt Iech gär fir e kuerzt Gespréich. D'Konditioune bleiwen realistesch fir Non-Profit-Budgets, an all Recetten finanzéieren d'gratis Guiden ouni Reklamm vu Clarvia fir Familljen.",
+          "Mellt Iech gär fir e kuerzt Gespréich. D'Konditioune bleiwe realistesch fir Non-Profit-Budgets, an all Recetten finanzéieren d'gratis Guiden ouni Reklamm vu Clarvia fir Familljen.",
       },
     ],
     fundingNote:

@@ -119,7 +119,7 @@ export default async function ForInstitutionsPage({
               "Fellow nonprofit looking for hands-on help with practical AI, cutting repetitive admin, Google Ad Grants and Google Ads, or a joint grant application? We set aside a little remote time each month to help peers, and all revenue funds our free family guidance.",
               "Association cherchant un coup de main concret autour de l'IA, de la simplification administrative, de Google Ad Grants et Google Ads ou d'une demande de subvention conjointe ? Nous réservons un peu de temps à distance chaque mois pour aider nos pairs, et toutes les recettes financent nos guides gratuits.",
               "Gemeinnützige Organisation auf der Suche nach praktischer Hilfe bei KI, weniger Routinearbeit, Google Ad Grants und Google Ads oder einem gemeinsamen Förderantrag? Wir reservieren monatlich etwas Remote-Zeit für Partnerorganisationen; sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
-              "Non-Profit op der Sich no praktescher Hëllef bei KI, manner Routineaarbecht, Google Ad Grants a Google Ads oder enger gemeinsamer Subventiounsdemande? Mir reservéieren all Mount e bëssen Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
+              "Non-Profit op der Sich no praktescher Hëllef bei KI, manner Routineaarbecht, Google Ad Grants a Google Ads oder enger gemeinsamer Subventiounsdemande? Mir reservéieren all Mount e bësse Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
             )}
           </p>
           <Link

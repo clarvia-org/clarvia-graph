@@ -97,7 +97,7 @@ export default async function ServicesPage({
         <span className="badge badge-build mb-4">{copy.badge}</span>
 
         <h1
-          className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6 text-balance"
+          className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6 text-balance break-words"
           style={headlineStyle}
         >
           {copy.h1}

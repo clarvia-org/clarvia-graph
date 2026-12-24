@@ -167,7 +167,7 @@ export default async function PartnersPage({
               "Fellow nonprofit, hospice, or foundation exploring practical AI, Google Ad Grants or Google Ads, reaching more languages, or a joint grant application? Clarvia sets aside a little remote time each month to help peers, and all revenue funds our free family guidance.",
               "Association, hospice ou fondation cherchant un coup de main concret en IA, Google Ad Grants ou Google Ads, diffusion multilingue ou candidature conjointe à une subvention ? Clarvia réserve un peu de temps à distance chaque mois pour aider ses pairs, et toutes les recettes financent nos guides gratuits.",
               "Gemeinnützige Organisation, Hospiz oder Stiftung mit Interesse an praxisnaher KI, Google Ad Grants oder Google Ads, mehrsprachigen Angeboten oder einem gemeinsamen Förderantrag? Clarvia reserviert monatlich etwas Remote-Zeit für Partnerorganisationen; sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
-              "Aner Non-Profit, Hospiz oder Fondatioun op der Sich no praktescher Hëllef bei KI, Google Ad Grants oder Google Ads, méisproochege Ressourcë oder enger gemeinsamer Subventiounsdemande? Clarvia reservéiert all Mount e bëssen Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
+              "Aner Non-Profit, Hospiz oder Fondatioun op der Sich no praktescher Hëllef bei KI, Google Ad Grants oder Google Ads, méisproochege Ressourcen oder enger gemeinsamer Subventiounsdemande? Clarvia reservéiert all Mount e bësse Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
             )}
           </p>
           <Link

@@ -217,8 +217,12 @@ describe("sitemap", () => {
       expect(html, `/${lang}/services`).toContain(
         `href="/${lang}/membership?type=org&amp;billing=annual"`,
       );
-      expect(html, `/${lang}/services`).not.toContain("We do not take on commercial consulting");
-      expect(html, `/${lang}/services`).not.toContain("Every euro");
+      expect(html, `/${lang}/services`).not.toMatch(
+        /We do not take on commercial consulting|Nous ne réalisons pas de conseil pour le secteur marchand|Wir beraten keine kommerziellen Unternehmen|Mir beroden keng kommerziell Entreprisen/i,
+      );
+      expect(html, `/${lang}/services`).not.toMatch(/Every euro|Jeder Euro/i);
+      expect(html, `/${lang}/services`).not.toContain("öffentliche Organisationen");
+      expect(html, `/${lang}/services`).not.toContain("ëffentlech Organisatiounen");
       expect(html, `/${lang}/services`).not.toMatch(/mailto:/i);
       expect(html, `/${lang}/services`).not.toMatch(/@clarvia\./i);
     }
