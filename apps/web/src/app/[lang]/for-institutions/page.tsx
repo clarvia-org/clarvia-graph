@@ -116,10 +116,10 @@ export default async function ForInstitutionsPage({
           <p className="text-sm text-calm-blue-600 leading-relaxed">
             {l(
               lang,
-              "Want hands-on help adopting AI workflows, multilingual content systems, or Google Ad Grants? We make limited remote time available each month for peer nonprofits, with 100% of fees funding our free family guidance.",
-              "Besoin d'un appui concret pour adopter l'IA, un système de contenu multilingue ou Google Ad Grants ? Nous réservons un temps limité à distance chaque mois pour d'autres associations, et 100 % des honoraires financent nos guides gratuits.",
-              "Sie wünschen praxisnahe Unterstützung bei KI-Workflows, mehrsprachigen Inhaltssystemen oder Google Ad Grants? Wir stellen monatlich begrenzte Remote-Zeit für andere Non-Profits bereit; 100 % der Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
-              "Dir sicht praktesch Hëllef bei KI-Workflows, méisproochege Systemer oder Google Ad Grants? Mir reservéieren all Mount begrenzt Remote-Zäit fir aner Non-Profits, an 100 % vun de Fraise finanzéieren eis gratis Famillje-Guiden.",
+              "Fellow nonprofit looking for hands-on help with practical AI, cutting repetitive admin, Google Ad Grants and Google Ads, or a joint grant application? We set aside a little remote time each month to help peers, and all revenue funds our free family guidance.",
+              "Association cherchant un coup de main concret autour de l'IA, de la simplification administrative, de Google Ad Grants et Google Ads ou d'une demande de subvention conjointe ? Nous réservons un peu de temps à distance chaque mois pour aider nos pairs, et toutes les recettes financent nos guides gratuits.",
+              "Gemeinnützige Organisation auf der Suche nach praktischer Hilfe bei KI, weniger Routinearbeit, Google Ad Grants und Google Ads oder einem gemeinsamen Förderantrag? Wir reservieren monatlich etwas Remote-Zeit für Partnerorganisationen; sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
+              "Non-Profit op der Sich no praktescher Hëllef bei KI, manner Routineaarbecht, Google Ad Grants a Google Ads oder enger gemeinsamer Subventiounsdemande? Mir reservéieren all Mount e bëssen Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
             )}
           </p>
           <Link
