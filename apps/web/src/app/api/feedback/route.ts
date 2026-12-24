@@ -8,7 +8,7 @@ import { LANGUAGES } from "@/lib/i18n";
 import {
   appendJsonArrayEntry,
   createInitialNotificationState,
-  drainPendingNotifications,
+  triggerNotificationDrain,
   type FeedbackEntry,
 } from "@/lib/notify";
 import { rateLimit } from "@/lib/rate-limit";
@@ -118,12 +118,7 @@ export async function POST(req: NextRequest) {
 
     await appendJsonArrayEntry(feedbackFile, entry);
 
-    await drainPendingNotifications({ dataDir }).catch((notifyErr: unknown) => {
-      console.error(
-        "[notify] Feedback drain error:",
-        notifyErr instanceof Error ? notifyErr.name : "unknown",
-      );
-    });
+    await triggerNotificationDrain({ dataDir });
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {

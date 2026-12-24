@@ -8,7 +8,7 @@ import { LANGUAGES } from "@/lib/i18n";
 import {
   appendJsonArrayEntry,
   createInitialNotificationState,
-  drainPendingNotifications,
+  triggerNotificationDrain,
   type ContactEntry,
 } from "@/lib/notify";
 import { rateLimit } from "@/lib/rate-limit";
@@ -126,12 +126,7 @@ export async function POST(req: NextRequest) {
     await appendJsonArrayEntry(contactFile, entry);
 
     if (shouldNotify) {
-      await drainPendingNotifications({ dataDir }).catch((notifyErr: unknown) => {
-        console.error(
-          "[notify] Contact drain error:",
-          notifyErr instanceof Error ? notifyErr.name : "unknown",
-        );
-      });
+      await triggerNotificationDrain({ dataDir });
     }
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });

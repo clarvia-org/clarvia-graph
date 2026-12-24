@@ -1,7 +1,6 @@
 import { createSign, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { isPlausibleEmail } from "@/lib/email";
 import { type Lang } from "@/lib/i18n";
 
 export type NotificationStatus = "pending" | "sent" | "failed" | "skipped";
@@ -55,14 +54,44 @@ export interface GmailNotifyConfig {
   tokenUri: string;
 }
 
+export interface DrainSummary {
+  configured: boolean;
+  attempted: number;
+  sent: number;
+  failed: number;
+}
+
+interface NotifyRuntimeState {
+  writeChains: Map<string, Promise<void>>;
+  cachedToken: {
+    cacheKey: string;
+    accessToken: string;
+    expiresAtMs: number;
+  } | null;
+  modifyScopeUnavailableUntilMs: Map<string, number>;
+  activeDrainByDir: Map<
+    string,
+    { base: Promise<DrainSummary>; promise: Promise<DrainSummary> }
+  >;
+  queuedDrainByDir: Map<string, Promise<DrainSummary>>;
+  sweeperStarted: boolean;
+}
+
+const NOTIFY_STATE_SYMBOL = Symbol.for("clarvia.notify.state");
 const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 const GMAIL_MODIFY_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
 const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const GMAIL_API_BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
 const DEFAULT_RECIPIENT = "contact@clarvia.org";
 const DEFAULT_TIMEOUT_MS = 8_000;
+const DEFAULT_HTTP_WAIT_BUDGET_MS = 2_500;
+const MODIFY_SCOPE_COOLDOWN_MS = 60 * 60_000;
 const MAX_ATTEMPTS = 10;
 const SWEEP_INTERVAL_MS = 5 * 60_000;
+
+/** Strict ASCII RFC 5322 addr-spec check (linear time, rejects specials/spaces/non-ASCII). */
+const SAFE_MIME_EMAIL_RE =
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 
 /**
  * Exponential retry schedule across ~4.7 days so transient Gmail outages or
@@ -85,22 +114,39 @@ const AUTH_BACKOFF_MS = [
   24 * 60 * 60_000, // 24h
 ] as const;
 
-const writeChains = new Map<string, Promise<void>>();
-let cachedToken: {
-  cacheKey: string;
-  accessToken: string;
-  expiresAtMs: number;
-} | null = null;
-let drainInFlight: Promise<DrainSummary> | null = null;
-let drainNeedsAnotherPass = false;
-let sweeperStarted = false;
+/**
+ * Anchor shared process state on globalThis so Next.js 16 Turbopack server chunks
+ * (instrumentation.js vs API route bundles) share the exact same file write queues,
+ * single-flight drain maps, and token cache within the Node process.
+ */
+function getNotifyRuntimeState(): NotifyRuntimeState {
+  const g = globalThis as Record<symbol, NotifyRuntimeState | undefined>;
+  let state = g[NOTIFY_STATE_SYMBOL];
+  if (!state) {
+    state = {
+      writeChains: new Map<string, Promise<void>>(),
+      cachedToken: null,
+      modifyScopeUnavailableUntilMs: new Map<string, number>(),
+      activeDrainByDir: new Map<
+        string,
+        { base: Promise<DrainSummary>; promise: Promise<DrainSummary> }
+      >(),
+      queuedDrainByDir: new Map<string, Promise<DrainSummary>>(),
+      sweeperStarted: false,
+    };
+    g[NOTIFY_STATE_SYMBOL] = state;
+  }
+  return state;
+}
 
 export function resetNotifyInternalStateForTests(): void {
-  cachedToken = null;
-  drainInFlight = null;
-  drainNeedsAnotherPass = false;
-  sweeperStarted = false;
-  writeChains.clear();
+  const state = getNotifyRuntimeState();
+  state.writeChains.clear();
+  state.cachedToken = null;
+  state.modifyScopeUnavailableUntilMs.clear();
+  state.activeDrainByDir.clear();
+  state.queuedDrainByDir.clear();
+  state.sweeperStarted = false;
 }
 
 export function createInitialNotificationState(
@@ -133,6 +179,7 @@ export function enqueueFileWrite<T>(
   filePath: string,
   fn: () => Promise<T>,
 ): Promise<T> {
+  const { writeChains } = getNotifyRuntimeState();
   const key = path.resolve(filePath);
   const prev = writeChains.get(key) ?? Promise.resolve();
   const next = prev.then(fn, fn);
@@ -175,8 +222,8 @@ export async function writeJsonArrayAtomic<T>(
   await fs.mkdir(dir, { recursive: true });
   const tmpFile = `${filePath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
   const serialized = JSON.stringify(entries, null, 2);
-  await fs.writeFile(tmpFile, serialized, "utf-8");
   try {
+    await fs.writeFile(tmpFile, serialized, "utf-8");
     await fs.rename(tmpFile, filePath);
   } catch (err) {
     await fs.unlink(tmpFile).catch(() => undefined);
@@ -197,6 +244,23 @@ export async function appendJsonArrayEntry<T>(
 
 function stripHeaderControlChars(value: string): string {
   return value.replace(/[\r\n\0-\x1f\x7f]+/g, " ").trim();
+}
+
+export function isSafeMimeHeaderEmail(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 254) return false;
+  if (/[\r\n\0-\x1f\x7f]/.test(trimmed)) return false;
+  if (!SAFE_MIME_EMAIL_RE.test(trimmed)) return false;
+  const atIdx = trimmed.indexOf("@");
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  if (local.length > 64 || local.startsWith(".") || local.endsWith(".") || local.includes("..")) {
+    return false;
+  }
+  if (domain.startsWith("-") || domain.endsWith("-") || domain.includes("..")) {
+    return false;
+  }
+  return true;
 }
 
 export function encodeMimeHeaderWord(value: string): string {
@@ -226,7 +290,7 @@ export function encodeMimeHeaderWord(value: string): string {
 }
 
 function formatAddressHeader(displayName: string, email: string): string {
-  const cleanEmail = stripHeaderControlChars(email).toLowerCase();
+  const cleanEmail = email.trim().toLowerCase();
   const cleanName = stripHeaderControlChars(displayName)
     .replace(/["\\<>]/g, "")
     .slice(0, 100)
@@ -254,8 +318,8 @@ function parseRecipients(raw: string | undefined): string[] {
   const source = raw?.trim() || DEFAULT_RECIPIENT;
   return source
     .split(",")
-    .map((part) => stripHeaderControlChars(part).toLowerCase())
-    .filter((addr) => isPlausibleEmail(addr));
+    .map((part) => part.trim().toLowerCase())
+    .filter((addr) => isSafeMimeHeaderEmail(addr));
 }
 
 export function getGmailNotifyConfig(
@@ -263,7 +327,8 @@ export function getGmailNotifyConfig(
 ): GmailNotifyConfig | null {
   let clientEmail = env.NOTIFY_GMAIL_CLIENT_EMAIL?.trim() || "";
   let privateKey = env.NOTIFY_GMAIL_PRIVATE_KEY?.trim() || "";
-  let tokenUri = env.NOTIFY_GMAIL_TOKEN_URI?.trim() || DEFAULT_TOKEN_URI;
+  const explicitTokenUri = env.NOTIFY_GMAIL_TOKEN_URI?.trim() || "";
+  let tokenUri = explicitTokenUri || DEFAULT_TOKEN_URI;
 
   const saJsonB64 = env.NOTIFY_GMAIL_SA_JSON_B64?.trim();
   if (saJsonB64 && (!clientEmail || !privateKey)) {
@@ -280,7 +345,7 @@ export function getGmailNotifyConfig(
       if (!privateKey && typeof parsed.private_key === "string") {
         privateKey = parsed.private_key.trim();
       }
-      if (typeof parsed.token_uri === "string" && parsed.token_uri.trim()) {
+      if (!explicitTokenUri && typeof parsed.token_uri === "string" && parsed.token_uri.trim()) {
         tokenUri = parsed.token_uri.trim();
       }
     } catch {
@@ -299,10 +364,8 @@ export function getGmailNotifyConfig(
     return null;
   }
 
-  const senderEmail = stripHeaderControlChars(
-    env.NOTIFY_GMAIL_SENDER?.trim() || toEmails[0],
-  ).toLowerCase();
-  if (!isPlausibleEmail(senderEmail)) {
+  const senderEmail = (env.NOTIFY_GMAIL_SENDER?.trim() || toEmails[0]).toLowerCase();
+  if (!isSafeMimeHeaderEmail(senderEmail)) {
     console.error("[notify] Invalid NOTIFY_GMAIL_SENDER address");
     return null;
   }
@@ -316,6 +379,10 @@ export function getGmailNotifyConfig(
   };
 }
 
+function normalizeBodyText(text: string): string {
+  return text.replace(/\r?\n/g, "\r\n");
+}
+
 export function buildContactEmail(
   entry: ContactEntry,
   config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
@@ -326,6 +393,7 @@ export function buildContactEmail(
   const cleanName = stripHeaderControlChars(entry.name).slice(0, 80);
   const fallbackTopic = isServices ? "Nonprofit services inquiry" : "Website contact";
   const subject = `${tag} ${cleanSubject || fallbackTopic}${cleanName ? ` - ${cleanName}` : ""}`;
+  const hasSafeReplyTo = isSafeMimeHeaderEmail(entry.email);
 
   const bodyLines = [
     isServices
@@ -340,20 +408,20 @@ export function buildContactEmail(
     ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
     "",
     "--- Message ---",
-    entry.message.replace(/\r\n/g, "\n"),
+    normalizeBodyText(entry.message),
     "",
     "---",
-    "Reply directly to this email to answer the sender (Reply-To is set to their address).",
+    hasSafeReplyTo
+      ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
+      : "Reply-To was omitted because the submitted email address contained non-standard characters; see the From line above.",
   ];
 
   const rawMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Website", config.senderEmail),
     to: config.toEmails.join(", "),
-    replyTo: isPlausibleEmail(entry.email)
-      ? formatAddressHeader(entry.name, entry.email)
-      : undefined,
+    replyTo: hasSafeReplyTo ? formatAddressHeader(entry.name, entry.email) : undefined,
     subject,
-    messageId: `<clarvia-contact-${stripHeaderControlChars(entry.id || String(Date.now()))}@clarvia.org>`,
+    messageId: `<clarvia-contact-${stripHeaderControlChars(entry.id || String(Date.now())).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
     body: bodyLines.join("\r\n"),
   });
 
@@ -365,34 +433,37 @@ export function buildFeedbackEmail(
   config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
 ): { subject: string; rawMime: string } {
   const subject = `[Clarvia Feedback] Experience feedback (${entry.locale})`;
-  const cleanEmail = stripHeaderControlChars(entry.email).toLowerCase();
+  const displayEmail = stripHeaderControlChars(entry.email);
+  const hasSafeReplyTo = isSafeMimeHeaderEmail(entry.email);
 
   const bodyLines = [
     "New experience feedback from clarvia.org",
     "",
-    `Email: ${cleanEmail || "(not provided)"}`,
+    `Email: ${displayEmail || "(not provided)"}`,
     `Locale: ${entry.locale}`,
     `Submitted (UTC): ${entry.date}`,
     ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
     "",
     "--- What was the most difficult part? ---",
-    (entry.hardest || "(blank)").replace(/\r\n/g, "\n"),
+    normalizeBodyText(entry.hardest || "(blank)"),
     "",
     "--- What would have helped most? ---",
-    (entry.wishExisted || "(blank)").replace(/\r\n/g, "\n"),
+    normalizeBodyText(entry.wishExisted || "(blank)"),
     "",
     "---",
-    cleanEmail
+    hasSafeReplyTo
       ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
-      : "No sender email was provided.",
+      : displayEmail
+        ? "Reply-To was omitted because the submitted email address contained non-standard characters; see the Email line above."
+        : "No sender email was provided.",
   ];
 
   const rawMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Website", config.senderEmail),
     to: config.toEmails.join(", "),
-    replyTo: cleanEmail && isPlausibleEmail(cleanEmail) ? cleanEmail : undefined,
+    replyTo: hasSafeReplyTo ? entry.email.trim().toLowerCase() : undefined,
     subject,
-    messageId: `<clarvia-feedback-${stripHeaderControlChars(entry.id || String(Date.now()))}@clarvia.org>`,
+    messageId: `<clarvia-feedback-${stripHeaderControlChars(entry.id || String(Date.now())).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
     body: bodyLines.join("\r\n"),
   });
 
@@ -437,6 +508,14 @@ class GmailHttpError extends Error {
   }
 }
 
+async function cancelBodyQuietly(res: Response): Promise<void> {
+  try {
+    await res.body?.cancel();
+  } catch {
+    /* ignore */
+  }
+}
+
 function createServiceAccountJwt(
   config: GmailNotifyConfig,
   scopes: readonly string[],
@@ -466,17 +545,18 @@ async function getAccessToken(
   includeModifyScope: boolean,
   timeoutMs: number,
 ): Promise<string> {
+  const state = getNotifyRuntimeState();
   const scopes = includeModifyScope
     ? [GMAIL_SEND_SCOPE, GMAIL_MODIFY_SCOPE]
     : [GMAIL_SEND_SCOPE];
   const cacheKey = `${config.clientEmail}|${config.senderEmail}|${scopes.join(",")}`;
   const nowMs = Date.now();
   if (
-    cachedToken &&
-    cachedToken.cacheKey === cacheKey &&
-    cachedToken.expiresAtMs - 5 * 60_000 > nowMs
+    state.cachedToken &&
+    state.cachedToken.cacheKey === cacheKey &&
+    state.cachedToken.expiresAtMs - 5 * 60_000 > nowMs
   ) {
-    return cachedToken.accessToken;
+    return state.cachedToken.accessToken;
   }
 
   const assertion = createServiceAccountJwt(
@@ -495,6 +575,7 @@ async function getAccessToken(
   });
 
   if (!res.ok) {
+    await cancelBodyQuietly(res);
     throw new GmailHttpError(
       res.status,
       `oauth_${res.status}`,
@@ -513,7 +594,7 @@ async function getAccessToken(
     typeof data.expires_in === "number" && Number.isFinite(data.expires_in)
       ? data.expires_in
       : 3600;
-  cachedToken = {
+  state.cachedToken = {
     cacheKey,
     accessToken: data.access_token,
     expiresAtMs: nowMs + expiresInSec * 1000,
@@ -525,17 +606,30 @@ async function acquireSendToken(
   config: GmailNotifyConfig,
   isSelfSend: boolean,
   timeoutMs: number,
-): Promise<string> {
+): Promise<{ accessToken: string; hasModifyScope: boolean }> {
+  const state = getNotifyRuntimeState();
+  const ownerKey = `${config.clientEmail}|${config.senderEmail}`;
+  const nowMs = Date.now();
+  const modifyInCooldown =
+    (state.modifyScopeUnavailableUntilMs.get(ownerKey) ?? 0) > nowMs;
+
+  if (!isSelfSend || modifyInCooldown) {
+    const accessToken = await getAccessToken(config, false, timeoutMs);
+    return { accessToken, hasModifyScope: false };
+  }
+
   try {
-    return await getAccessToken(config, isSelfSend, timeoutMs);
+    const accessToken = await getAccessToken(config, true, timeoutMs);
+    return { accessToken, hasModifyScope: true };
   } catch (err) {
     if (
-      isSelfSend &&
       err instanceof GmailHttpError &&
       (err.status === 400 || err.status === 401 || err.status === 403)
     ) {
-      // Fallback to gmail.send-only scope if DWD does not include gmail.modify.
-      return await getAccessToken(config, false, timeoutMs);
+      // Cache fallback to gmail.send-only scope so subsequent sends don't re-hit doomed OAuth calls.
+      state.modifyScopeUnavailableUntilMs.set(ownerKey, nowMs + MODIFY_SCOPE_COOLDOWN_MS);
+      const accessToken = await getAccessToken(config, false, timeoutMs);
+      return { accessToken, hasModifyScope: false };
     }
     throw err;
   }
@@ -546,14 +640,19 @@ async function sendViaGmailApi(
   rawMime: string,
   timeoutMs: number,
 ): Promise<{ messageId: string }> {
+  const state = getNotifyRuntimeState();
   const isSelfSend = config.toEmails.includes(config.senderEmail);
   const rawEncoded = toBase64Url(rawMime);
-  let token = await acquireSendToken(config, isSelfSend, timeoutMs);
+  let { accessToken, hasModifyScope } = await acquireSendToken(
+    config,
+    isSelfSend,
+    timeoutMs,
+  );
 
   let sendRes = await fetch(`${GMAIL_API_BASE}/messages/send`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ raw: rawEncoded }),
@@ -561,12 +660,17 @@ async function sendViaGmailApi(
   });
 
   if (sendRes.status === 401) {
-    cachedToken = null;
-    token = await acquireSendToken(config, isSelfSend, timeoutMs);
+    await cancelBodyQuietly(sendRes);
+    state.cachedToken = null;
+    ({ accessToken, hasModifyScope } = await acquireSendToken(
+      config,
+      isSelfSend,
+      timeoutMs,
+    ));
     sendRes = await fetch(`${GMAIL_API_BASE}/messages/send`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ raw: rawEncoded }),
@@ -576,8 +680,9 @@ async function sendViaGmailApi(
 
   if (!sendRes.ok) {
     if (sendRes.status === 401) {
-      cachedToken = null;
+      state.cachedToken = null;
     }
+    await cancelBodyQuietly(sendRes);
     throw new GmailHttpError(
       sendRes.status,
       `gmail_send_${sendRes.status}`,
@@ -588,26 +693,34 @@ async function sendViaGmailApi(
   const sent = (await sendRes.json()) as { id?: unknown; labelIds?: unknown };
   const messageId = typeof sent.id === "string" ? sent.id : "";
 
-  if (isSelfSend && messageId) {
+  if (isSelfSend && hasModifyScope && messageId) {
     const labels = Array.isArray(sent.labelIds)
       ? sent.labelIds.filter((l): l is string => typeof l === "string")
       : [];
     if (!labels.includes("INBOX") || !labels.includes("UNREAD")) {
       try {
-        await fetch(
+        const modifyRes = await fetch(
           `${GMAIL_API_BASE}/messages/${encodeURIComponent(messageId)}/modify`,
           {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${accessToken}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({ addLabelIds: ["INBOX", "UNREAD"] }),
             signal: AbortSignal.timeout(Math.min(timeoutMs, 4_000)),
           },
         );
-      } catch {
-        // Best-effort unread labeling; message is already delivered.
+        if (!modifyRes.ok) {
+          console.warn(
+            `[notify] unread_label_failed status=${modifyRes.status}`,
+          );
+        }
+        await cancelBodyQuietly(modifyRes);
+      } catch (modifyErr: unknown) {
+        console.warn(
+          `[notify] unread_label_failed err=${modifyErr instanceof Error ? modifyErr.name : "unknown"}`,
+        );
       }
     }
   }
@@ -628,11 +741,19 @@ function isDueForAttempt(state: NotificationState | undefined, nowMs: number): b
   return Number.isNaN(dueMs) || dueMs <= nowMs;
 }
 
-export interface DrainSummary {
-  configured: boolean;
-  attempted: number;
-  sent: number;
-  failed: number;
+function shouldShortCircuitPass(err: unknown): boolean {
+  if (err instanceof GmailHttpError) {
+    // OAuth outage, auth failure, rate limit, or 5xx affects every queued entry.
+    return (
+      err.code.startsWith("oauth_") ||
+      err.status === 401 ||
+      err.status === 403 ||
+      err.status === 429 ||
+      err.status >= 500
+    );
+  }
+  // Network/timeout/crypto-key errors affect all entries in this pass.
+  return true;
 }
 
 async function drainStoreFile<T extends { id?: string; notification?: NotificationState }>(params: {
@@ -641,7 +762,7 @@ async function drainStoreFile<T extends { id?: string; notification?: Notificati
   config: GmailNotifyConfig;
   buildMime: (entry: T) => string;
   timeoutMs: number;
-}): Promise<{ attempted: number; sent: number; failed: number }> {
+}): Promise<{ attempted: number; sent: number; failed: number; shortCircuited: boolean }> {
   const entries = await readJsonArrayFile<T>(params.filePath);
   const nowMs = Date.now();
   const dueIndices: number[] = [];
@@ -654,6 +775,7 @@ async function drainStoreFile<T extends { id?: string; notification?: Notificati
   let attempted = 0;
   let sent = 0;
   let failed = 0;
+  let shortCircuited = false;
 
   for (const idx of dueIndices) {
     const entry = entries[idx];
@@ -715,10 +837,14 @@ async function drainStoreFile<T extends { id?: string; notification?: Notificati
       console.error(
         `[notify] ${exhausted ? "permanently_failed" : "retry_scheduled"} kind=${params.kind} id=${entry.id ?? idx} attempt=${attemptNum} err=${errCode}`,
       );
+      if (shouldShortCircuitPass(err)) {
+        shortCircuited = true;
+        break;
+      }
     }
   }
 
-  return { attempted, sent, failed };
+  return { attempted, sent, failed, shortCircuited };
 }
 
 async function updateNotificationState<
@@ -743,72 +869,149 @@ async function updateNotificationState<
   });
 }
 
+async function runSingleDrainPass(
+  resolvedDataDir: string,
+  timeoutMs: number,
+  env?: NodeJS.ProcessEnv,
+): Promise<DrainSummary> {
+  const config = getGmailNotifyConfig(env);
+  if (!config) {
+    return { configured: false, attempted: 0, sent: 0, failed: 0 };
+  }
+
+  let attempted = 0;
+  let sent = 0;
+  let failed = 0;
+  let shortCircuited = false;
+
+  try {
+    const contactRes = await drainStoreFile<ContactEntry>({
+      kind: "contact",
+      filePath: path.join(resolvedDataDir, "contact.json"),
+      config,
+      buildMime: (entry) => buildContactEmail(entry, config).rawMime,
+      timeoutMs,
+    });
+    attempted += contactRes.attempted;
+    sent += contactRes.sent;
+    failed += contactRes.failed;
+    shortCircuited = contactRes.shortCircuited;
+  } catch (err: unknown) {
+    console.error(
+      `[notify] contact_store_error err=${err instanceof Error ? err.name : "unknown"}`,
+    );
+  }
+
+  if (!shortCircuited) {
+    try {
+      const feedbackRes = await drainStoreFile<FeedbackEntry>({
+        kind: "feedback",
+        filePath: path.join(resolvedDataDir, "feedback.json"),
+        config,
+        buildMime: (entry) => buildFeedbackEmail(entry, config).rawMime,
+        timeoutMs,
+      });
+      attempted += feedbackRes.attempted;
+      sent += feedbackRes.sent;
+      failed += feedbackRes.failed;
+    } catch (err: unknown) {
+      console.error(
+        `[notify] feedback_store_error err=${err instanceof Error ? err.name : "unknown"}`,
+      );
+    }
+  }
+
+  return { configured: true, attempted, sent, failed };
+}
+
 export function drainPendingNotifications(options?: {
   dataDir?: string;
   timeoutMs?: number;
   env?: NodeJS.ProcessEnv;
 }): Promise<DrainSummary> {
-  if (drainInFlight) {
-    drainNeedsAnotherPass = true;
-    return drainInFlight;
+  const state = getNotifyRuntimeState();
+  const resolvedDir = path.resolve(
+    /*turbopackIgnore: true*/ options?.dataDir ?? path.join(process.cwd(), ".data"),
+  );
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  const active = state.activeDrainByDir.get(resolvedDir);
+  if (active) {
+    // Queue at most one follow-up pass so newly persisted entries are never missed,
+    // without blocking the earlier caller's active pass promise.
+    const existingQueued = state.queuedDrainByDir.get(resolvedDir);
+    if (existingQueued) {
+      return existingQueued;
+    }
+    const queued = active.promise
+      .catch(() => undefined)
+      .then(() => {
+        state.queuedDrainByDir.delete(resolvedDir);
+        return drainPendingNotifications({
+          dataDir: resolvedDir,
+          timeoutMs,
+          env: options?.env,
+        });
+      });
+    state.queuedDrainByDir.set(resolvedDir, queued);
+    return queued;
   }
 
-  const run = (async (): Promise<DrainSummary> => {
-    const config = getGmailNotifyConfig(options?.env);
-    if (!config) {
-      return { configured: false, attempted: 0, sent: 0, failed: 0 };
-    }
-
-    const dataDir = options?.dataDir ?? path.join(process.cwd(), ".data");
-    const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-
-    let totalAttempted = 0;
-    let totalSent = 0;
-    let totalFailed = 0;
-    let passes = 0;
-
-    do {
-      drainNeedsAnotherPass = false;
-      passes += 1;
-      const contactRes = await drainStoreFile<ContactEntry>({
-        kind: "contact",
-        filePath: path.join(dataDir, "contact.json"),
-        config,
-        buildMime: (entry) => buildContactEmail(entry, config).rawMime,
-        timeoutMs,
-      });
-      const feedbackRes = await drainStoreFile<FeedbackEntry>({
-        kind: "feedback",
-        filePath: path.join(dataDir, "feedback.json"),
-        config,
-        buildMime: (entry) => buildFeedbackEmail(entry, config).rawMime,
-        timeoutMs,
-      });
-      totalAttempted += contactRes.attempted + feedbackRes.attempted;
-      totalSent += contactRes.sent + feedbackRes.sent;
-      totalFailed += contactRes.failed + feedbackRes.failed;
-    } while (drainNeedsAnotherPass && passes < 5);
-
-    return {
-      configured: true,
-      attempted: totalAttempted,
-      sent: totalSent,
-      failed: totalFailed,
-    };
-  })();
-
-  drainInFlight = run;
-  void run.finally(() => {
-    if (drainInFlight === run) {
-      drainInFlight = null;
+  const base = runSingleDrainPass(resolvedDir, timeoutMs, options?.env);
+  const run = base.finally(() => {
+    if (state.activeDrainByDir.get(resolvedDir)?.base === base) {
+      state.activeDrainByDir.delete(resolvedDir);
     }
   });
+  state.activeDrainByDir.set(resolvedDir, { base, promise: run });
   return run;
 }
 
+/**
+ * Best-effort bounded wait for HTTP handlers so fast Gmail deliveries complete
+ * before returning 200 OK while outages never stall or time out the visitor's request.
+ */
+export async function triggerNotificationDrain(options?: {
+  dataDir?: string;
+  waitBudgetMs?: number;
+  timeoutMs?: number;
+  env?: NodeJS.ProcessEnv;
+}): Promise<void> {
+  const waitBudgetMs = options?.waitBudgetMs ?? DEFAULT_HTTP_WAIT_BUDGET_MS;
+  const drainPromise = drainPendingNotifications({
+    dataDir: options?.dataDir,
+    timeoutMs: options?.timeoutMs,
+    env: options?.env,
+  }).catch((err: unknown) => {
+    console.error(
+      `[notify] drain_error err=${err instanceof Error ? err.name : "unknown"}`,
+    );
+  });
+
+  if (waitBudgetMs <= 0) {
+    return;
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      drainPromise,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, waitBudgetMs);
+        timer.unref();
+      }),
+    ]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export function startNotificationSweeper(): void {
-  if (sweeperStarted) return;
-  sweeperStarted = true;
+  const state = getNotifyRuntimeState();
+  if (state.sweeperStarted) return;
+  state.sweeperStarted = true;
 
   const config = getGmailNotifyConfig();
   if (!config) {
