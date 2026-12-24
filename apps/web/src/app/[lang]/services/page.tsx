@@ -97,15 +97,17 @@ export default async function ServicesPage({
         <span className="badge badge-build mb-4">{copy.badge}</span>
 
         <h1
-          className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6 text-balance"
+          className="text-4xl sm:text-5xl font-semibold tracking-tight mb-6 text-balance break-words"
           style={headlineStyle}
         >
           {copy.h1}
         </h1>
 
-        <p className="text-lg text-calm-blue-700 leading-relaxed mb-10 text-pretty">
-          {copy.intro}
-        </p>
+        <div className="space-y-4 text-lg text-calm-blue-700 leading-relaxed mb-10 text-pretty">
+          {copy.introParagraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
 
         <section className="mb-10">
           <h2 className="text-xl font-semibold text-calm-blue-800 mb-4" style={headlineStyle}>
@@ -155,7 +157,7 @@ export default async function ServicesPage({
                 key={row.label}
                 className="flex flex-col sm:flex-row sm:gap-4"
               >
-                <dt className="font-semibold text-calm-blue-800 sm:w-32 shrink-0">
+                <dt className="font-semibold text-calm-blue-800 sm:w-44 shrink-0">
                   {row.label}
                 </dt>
                 <dd className="text-calm-blue-600 leading-relaxed">{row.value}</dd>

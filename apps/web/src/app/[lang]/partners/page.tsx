@@ -164,10 +164,10 @@ export default async function PartnersPage({
           <p className="text-sm text-calm-blue-600 leading-relaxed">
             {l(
               lang,
-              "Peer nonprofit, hospice, or foundation exploring practical AI tools, multilingual workflows, or Google Ad Grants? Clarvia sets aside limited remote time each month to help peer nonprofits, with 100% of fees funding our free family guidance.",
-              "Association, hospice ou fondation souhaitant adopter des outils d'IA, des flux multilingues ou Google Ad Grants ? Clarvia réserve un temps limité à distance chaque mois pour accompagner d'autres associations, et 100 % des honoraires financent nos guides gratuits.",
-              "Gemeinnützige Organisation, Hospiz oder Stiftung mit Interesse an praxisnahen KI-Werkzeugen, mehrsprachigen Workflows oder Google Ad Grants? Clarvia reserviert jeden Monat begrenzte Remote-Zeit für andere Non-Profits; 100 % der Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
-              "Non-Profit, Hospiz oder Fondatioun mat Interessi u praktesche KI-Tools, méisproochege Workflows oder Google Ad Grants? Clarvia reservéiert all Mount begrenzt Remote-Zäit fir aner Non-Profits, an 100 % vun de Fraise finanzéieren eis gratis Famillje-Guiden.",
+              "Fellow nonprofit, hospice, or foundation exploring practical AI, Google Ad Grants or Google Ads, reaching more languages, or a joint grant application? Clarvia sets aside a little remote time each month to help peers, and all revenue funds our free family guidance.",
+              "Association, hospice ou fondation cherchant un coup de main concret en IA, Google Ad Grants ou Google Ads, diffusion multilingue ou candidature conjointe à une subvention ? Clarvia réserve un peu de temps à distance chaque mois pour aider ses pairs, et toutes les recettes financent nos guides gratuits.",
+              "Gemeinnützige Organisation, Hospiz oder Stiftung mit Interesse an praxisnaher KI, Google Ad Grants oder Google Ads, mehrsprachigen Angeboten oder einem gemeinsamen Förderantrag? Clarvia reserviert monatlich etwas Remote-Zeit für Partnerorganisationen; sämtliche Einnahmen finanzieren unsere kostenlosen Familien-Leitfäden.",
+              "Aner Non-Profit, Hospiz oder Fondatioun op der Sich no praktescher Hëllef bei KI, Google Ad Grants oder Google Ads, méisproochege Ressourcen oder enger gemeinsamer Subventiounsdemande? Clarvia reservéiert all Mount e bësse Remote-Zäit fir Partnerorganisatiounen, an all Recetten finanzéieren eis gratis Famillje-Guiden.",
             )}
           </p>
           <Link

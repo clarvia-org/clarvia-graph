@@ -209,10 +209,20 @@ describe("sitemap", () => {
         await ServicesPage({ params: Promise.resolve({ lang }) }),
       );
       expect(html, `/${lang}/services`).toContain("F15680");
+      expect(html, `/${lang}/services`).toContain("Google Ad Grants");
+      expect(html, `/${lang}/services`).toContain("Google Ads");
+      expect(html, `/${lang}/services`).toContain("14");
+      expect(html, `/${lang}/services`).toMatch(/100\+|plus de 100|über 100|iwwer 100/);
       expect(html, `/${lang}/services`).toContain(`href="/${lang}/contact?topic=services#contact"`);
       expect(html, `/${lang}/services`).toContain(
         `href="/${lang}/membership?type=org&amp;billing=annual"`,
       );
+      expect(html, `/${lang}/services`).not.toMatch(
+        /We do not take on commercial consulting|Nous ne réalisons pas de conseil pour le secteur marchand|Wir beraten keine kommerziellen Unternehmen|Mir beroden keng kommerziell Entreprisen/i,
+      );
+      expect(html, `/${lang}/services`).not.toMatch(/Every euro|Jeder Euro/i);
+      expect(html, `/${lang}/services`).not.toContain("öffentliche Organisationen");
+      expect(html, `/${lang}/services`).not.toContain("ëffentlech Organisatiounen");
       expect(html, `/${lang}/services`).not.toMatch(/mailto:/i);
       expect(html, `/${lang}/services`).not.toMatch(/@clarvia\./i);
     }
