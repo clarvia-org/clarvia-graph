@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -94,9 +93,7 @@ export default async function CarePage({
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 relative z-10"
       >
-        <Suspense fallback={<div className="min-h-96" />}>
-          <CarePageClient />
-        </Suspense>
+        <CarePageClient />
       </main>
       <FooterSection lang="en" />
     </>

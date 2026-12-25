@@ -304,11 +304,7 @@ export function formatAddressHeader(displayName: string, email: string): string 
 }
 
 function toBase64Url(input: string | Buffer): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
+  return Buffer.from(input).toString("base64url");
 }
 
 function normalizePrivateKey(raw: string): string {
@@ -384,58 +380,65 @@ function normalizeBodyText(text: string): string {
   return text.replace(/\r?\n/g, "\r\n");
 }
 
+function buildCareOpsAlertEmail(
+  entry: ContactEntry,
+  config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
+): { subject: string; rawMime: string } {
+  const cleanSubject = stripHeaderControlChars(entry.subject).slice(0, 140);
+  const subject = `[Clarvia Care Alert] ${cleanSubject || "Clarvia Care operational notice"}`;
+  const bodyLines = [
+    "Operational alert from clarvia.org (no sensitive case content included).",
+    "",
+    `Submitted (UTC): ${entry.date}`,
+    ...(entry.id ? [`Alert ID: ${entry.id}`] : []),
+    "",
+    normalizeBodyText(entry.message),
+  ];
+  const rawMime = buildPlainTextMime({
+    from: formatAddressHeader("Clarvia Website", config.senderEmail),
+    to: config.toEmails.join(", "),
+    subject,
+    messageId: `<clarvia-contact-${stripHeaderControlChars(entry.id || String(Date.now())).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
+    body: bodyLines.join("\r\n"),
+  });
+  return { subject, rawMime };
+}
+
 export function buildContactEmail(
   entry: ContactEntry,
   config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
 ): { subject: string; rawMime: string } {
+  if (entry.inquiryType === "care_ops_alert") {
+    return buildCareOpsAlertEmail(entry, config);
+  }
   const isServices = entry.inquiryType === "nonprofit_services";
-  const isCareAlert = entry.inquiryType === "care_ops_alert";
-  const tag = isCareAlert
-    ? "[Clarvia Care Alert]"
-    : isServices
-      ? "[Clarvia Services]"
-      : "[Clarvia Contact]";
+  const tag = isServices ? "[Clarvia Services]" : "[Clarvia Contact]";
   const cleanSubject = stripHeaderControlChars(entry.subject).slice(0, 140);
   const cleanName = stripHeaderControlChars(entry.name).slice(0, 80);
-  const fallbackTopic = isCareAlert
-    ? "Clarvia Care operational notice"
-    : isServices
-      ? "Nonprofit services inquiry"
-      : "Website contact";
-  const subject = isCareAlert
-    ? `${tag} ${cleanSubject || fallbackTopic}`
-    : `${tag} ${cleanSubject || fallbackTopic}${cleanName ? ` - ${cleanName}` : ""}`;
-  const hasSafeReplyTo = !isCareAlert && isSafeMimeHeaderEmail(entry.email);
+  const fallbackTopic = isServices ? "Nonprofit services inquiry" : "Website contact";
+  const subject = `${tag} ${cleanSubject || fallbackTopic}${cleanName ? ` - ${cleanName}` : ""}`;
+  const hasSafeReplyTo = isSafeMimeHeaderEmail(entry.email);
 
-  const bodyLines = isCareAlert
-    ? [
-        "Operational alert from clarvia.org (no sensitive case content included).",
-        "",
-        `Submitted (UTC): ${entry.date}`,
-        ...(entry.id ? [`Alert ID: ${entry.id}`] : []),
-        "",
-        normalizeBodyText(entry.message),
-      ]
-    : [
-        isServices
-          ? "New nonprofit services inquiry from clarvia.org"
-          : "New contact message from clarvia.org",
-        "",
-        `From: ${stripHeaderControlChars(entry.name)} <${stripHeaderControlChars(entry.email)}>`,
-        `Inquiry type: ${entry.inquiryType ?? "general"}`,
-        `Locale: ${entry.locale}`,
-        `Submitted (UTC): ${entry.date}`,
-        ...(cleanSubject ? [`Subject: ${cleanSubject}`] : []),
-        ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
-        "",
-        "--- Message ---",
-        normalizeBodyText(entry.message),
-        "",
-        "---",
-        hasSafeReplyTo
-          ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
-          : "Reply-To was omitted because the submitted email address contained non-standard characters; see the From line above.",
-      ];
+  const bodyLines = [
+    isServices
+      ? "New nonprofit services inquiry from clarvia.org"
+      : "New contact message from clarvia.org",
+    "",
+    `From: ${stripHeaderControlChars(entry.name)} <${stripHeaderControlChars(entry.email)}>`,
+    `Inquiry type: ${entry.inquiryType ?? "general"}`,
+    `Locale: ${entry.locale}`,
+    `Submitted (UTC): ${entry.date}`,
+    ...(cleanSubject ? [`Subject: ${cleanSubject}`] : []),
+    ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
+    "",
+    "--- Message ---",
+    normalizeBodyText(entry.message),
+    "",
+    "---",
+    hasSafeReplyTo
+      ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
+      : "Reply-To was omitted because the submitted email address contained non-standard characters; see the From line above.",
+  ];
 
   const rawMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Website", config.senderEmail),

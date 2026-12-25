@@ -10,6 +10,11 @@ import {
   sanitizeCareSlugParam,
 } from "@/lib/care";
 import {
+  checkCareTurnstile,
+  extractCareClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/care-api";
+import {
   enqueueCareOpsAlert,
   generateCareCaseRef,
   sendCareEvaluationEmail,
@@ -55,38 +60,9 @@ const evaluateSchema = z.object({
   turnstileToken: z.string().max(4096).optional().default(""),
 });
 
-async function verifyTurnstile(secret: string, token: string): Promise<boolean> {
-  if (!secret) return true;
-  const res = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret, response: token }),
-      signal: AbortSignal.timeout(5_000),
-    },
-  );
-  const data = (await res.json()) as { success?: unknown };
-  return data.success === true;
-}
-
 export async function POST(req: NextRequest) {
-  const forwarded = req.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || "unknown";
-  const { allowed, retryAfterMs } = limiter(ip);
-  if (!allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please wait a few minutes and try again." },
-      {
-        status: 429,
-        headers: withNoStoreHeaders(
-          retryAfterMs
-            ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-            : undefined,
-        ),
-      },
-    );
-  }
+  const { allowed, retryAfterMs } = limiter(extractCareClientIp(req));
+  if (!allowed) return rateLimitExceededResponse(retryAfterMs);
 
   let rawBody: unknown;
   try {
@@ -100,38 +76,19 @@ export async function POST(req: NextRequest) {
 
   const parsed = evaluateSchema.safeParse(rawBody);
   if (!parsed.success) {
-    const firstIssue =
-      parsed.error.issues[0]?.message || "Please check the required fields.";
     return NextResponse.json(
-      { error: firstIssue },
+      {
+        error:
+          parsed.error.issues[0]?.message ||
+          "Please check the required fields.",
+      },
       { status: 400, headers: withNoStoreHeaders() },
     );
   }
 
   const data = parsed.data;
-  const turnstileSecret = process.env.TURNSTILE_SECRET || "";
-  if (turnstileSecret && !data.turnstileToken) {
-    return NextResponse.json(
-      { error: "Bot check failed. Please try again." },
-      { status: 400, headers: withNoStoreHeaders() },
-    );
-  }
-  if (turnstileSecret) {
-    try {
-      const ok = await verifyTurnstile(turnstileSecret, data.turnstileToken);
-      if (!ok) {
-        return NextResponse.json(
-          { error: "Bot check failed. Please try again." },
-          { status: 403, headers: withNoStoreHeaders() },
-        );
-      }
-    } catch {
-      return NextResponse.json(
-        { error: "Bot check timed out. Please try again." },
-        { status: 503, headers: withNoStoreHeaders() },
-      );
-    }
-  }
+  const botError = await checkCareTurnstile(data.turnstileToken);
+  if (botError) return botError;
 
   const now = new Date();
   const submittedAtIso = now.toISOString();
@@ -167,7 +124,7 @@ export async function POST(req: NextRequest) {
   }
 
   await enqueueCareOpsAlert({
-    subject: `Free Eval (${data.countries || "General"} · ${caseRef})`,
+    subject: `Free Eval (${currency.toUpperCase()} · ${caseRef})`,
     lines: [
       "A new Clarvia Care free evaluation request arrived in care@clarvia.org.",
       `Case Ref: ${caseRef}`,

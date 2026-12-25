@@ -22,6 +22,7 @@ import {
 
 const DEFAULT_CARE_EMAIL = "care@clarvia.org";
 const CARE_SEND_TIMEOUT_MS = 8_000;
+const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const CARE_SIGNATURE =
   "Clarvia Care\r\nWe have your back. For as long as it takes.";
 
@@ -43,6 +44,35 @@ export function generateCareCaseRef(now = new Date()): string {
   return `CC-${year}-${suffix}`;
 }
 
+function parseCareSaJsonB64(
+  encoded: string | undefined,
+): { clientEmail: string; privateKey: string; tokenUri: string } | null {
+  const raw = encoded?.trim();
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf-8")) as {
+      client_email?: unknown;
+      private_key?: unknown;
+      token_uri?: unknown;
+    };
+    return {
+      clientEmail:
+        typeof parsed.client_email === "string"
+          ? parsed.client_email.trim()
+          : "",
+      privateKey:
+        typeof parsed.private_key === "string" ? parsed.private_key.trim() : "",
+      tokenUri:
+        typeof parsed.token_uri === "string" && parsed.token_uri.trim()
+          ? parsed.token_uri.trim()
+          : DEFAULT_TOKEN_URI,
+    };
+  } catch {
+    console.error("[care-email] Invalid CARE_GMAIL_SA_JSON_B64 payload");
+    return null;
+  }
+}
+
 /**
  * Resolve Gmail API credentials for the dedicated Clarvia Care mailbox
  * (`care@clarvia.org`), reusing Clarvia's Google Workspace domain-wide
@@ -59,35 +89,17 @@ export function getCareGmailConfig(
     return null;
   }
 
-  let clientEmail = env.CARE_GMAIL_CLIENT_EMAIL?.trim() || "";
-  let privateKey = env.CARE_GMAIL_PRIVATE_KEY?.trim() || "";
-  let tokenUri =
-    env.CARE_GMAIL_TOKEN_URI?.trim() || "https://oauth2.googleapis.com/token";
-
-  const careSaB64 = env.CARE_GMAIL_SA_JSON_B64?.trim();
-  if (careSaB64 && (!clientEmail || !privateKey)) {
-    try {
-      const parsed = JSON.parse(
-        Buffer.from(careSaB64, "base64").toString("utf-8"),
-      ) as {
-        client_email?: unknown;
-        private_key?: unknown;
-        token_uri?: unknown;
-      };
-      if (!clientEmail && typeof parsed.client_email === "string") {
-        clientEmail = parsed.client_email.trim();
-      }
-      if (!privateKey && typeof parsed.private_key === "string") {
-        privateKey = parsed.private_key.trim();
-      }
-      if (typeof parsed.token_uri === "string" && parsed.token_uri.trim()) {
-        tokenUri = parsed.token_uri.trim();
-      }
-    } catch {
-      console.error("[care-email] Invalid CARE_GMAIL_SA_JSON_B64 payload");
-      return null;
-    }
+  const fromSa = parseCareSaJsonB64(env.CARE_GMAIL_SA_JSON_B64);
+  if (env.CARE_GMAIL_SA_JSON_B64?.trim() && !fromSa) {
+    return null;
   }
+
+  const clientEmail =
+    env.CARE_GMAIL_CLIENT_EMAIL?.trim() || fromSa?.clientEmail || "";
+  const privateKey =
+    env.CARE_GMAIL_PRIVATE_KEY?.trim() || fromSa?.privateKey || "";
+  const tokenUri =
+    env.CARE_GMAIL_TOKEN_URI?.trim() || fromSa?.tokenUri || DEFAULT_TOKEN_URI;
 
   if (clientEmail && privateKey) {
     return {
@@ -118,11 +130,26 @@ export function getCarePortalLoginUrl(
   if (!raw) return null;
   try {
     const parsed = new URL(raw);
-    if (parsed.protocol !== "https:") return null;
-    return parsed.toString();
+    return parsed.protocol === "https:" ? parsed.toString() : null;
   } catch {
     return null;
   }
+}
+
+function requireCareGmailConfig(env?: NodeJS.ProcessEnv): GmailNotifyConfig {
+  const config = getCareGmailConfig(env);
+  if (!config) {
+    throw new Error("Clarvia Care mailbox delivery is not configured.");
+  }
+  return config;
+}
+
+function requireRecipientEmail(raw: string): string {
+  const recipient = raw.trim().toLowerCase();
+  if (!isSafeMimeHeaderEmail(recipient)) {
+    throw new Error("Invalid recipient email for Clarvia Care delivery.");
+  }
+  return recipient;
 }
 
 async function sendCareMessageWithRetry(
@@ -144,7 +171,7 @@ async function sendCareMessageWithRetry(
 /**
  * Enqueue a strictly non-sensitive operational heads-up to `contact@clarvia.org`
  * via Clarvia's existing durable notification pipeline (`notify.ts`).
- * Never include user email addresses, names, or case narrative text here.
+ * Never include user email addresses, names, or free-text case content here.
  */
 export async function enqueueCareOpsAlert(params: {
   subject: string;
@@ -194,11 +221,7 @@ export async function sendCareEvaluationEmail(params: {
   submittedAtIso: string;
   env?: NodeJS.ProcessEnv;
 }): Promise<{ messageId: string }> {
-  const config = getCareGmailConfig(params.env);
-  if (!config) {
-    throw new Error("Clarvia Care mailbox delivery is not configured.");
-  }
-
+  const config = requireCareGmailConfig(params.env);
   const cleanCountries = stripControlChars(params.countries).slice(0, 120);
   const cleanSlug = stripControlChars(params.sourceSlug).slice(0, 100);
   const subject = `[Care Eval | ${cleanCountries || "General"} | ${params.caseRef}] Free evaluation request`;
@@ -238,8 +261,10 @@ export async function sendCareEvaluationEmail(params: {
 }
 
 /**
- * Send immediate durable UTC-timestamped withdrawal acknowledgment email to the
- * consumer (EU Directive 2023/2673 Art. 11a) and operational notice to `care@`.
+ * Send internal withdrawal notice to `care@clarvia.org` FIRST, then deliver
+ * the immediate UTC-timestamped durable acknowledgment email to the consumer
+ * (EU Directive 2023/2673 Art. 11a). Sending ops first prevents split-brain
+ * where a consumer holds a withdrawal receipt while ops has no record.
  */
 export async function sendCareWithdrawalEmails(params: {
   withdrawalRef: string;
@@ -249,61 +274,8 @@ export async function sendCareWithdrawalEmails(params: {
   submittedAtIso: string;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
-  const config = getCareGmailConfig(params.env);
-  if (!config) {
-    throw new Error("Clarvia Care mailbox delivery is not configured.");
-  }
-
-  const recipient = params.email.trim().toLowerCase();
-  if (!isSafeMimeHeaderEmail(recipient)) {
-    throw new Error("Invalid recipient email for withdrawal receipt.");
-  }
-
-  const userBody = [
-    "We have received your request to withdraw from your Clarvia Care contract.",
-    "",
-    `Withdrawal reference: ${params.withdrawalRef}`,
-    `Received at (UTC): ${params.submittedAtIso}`,
-    ...(params.customerReference
-      ? [`Provided reference: ${stripControlChars(params.customerReference)}`]
-      : []),
-    "",
-    "Our team will process your cancellation promptly and confirm any applicable refund by email. No further subscription renewals will be charged.",
-    "",
-    "If you also want any case emails deleted immediately rather than during our standard next-quarter cleanup, simply reply to this email and let us know.",
-    "",
-    CARE_SIGNATURE,
-  ].join("\r\n");
-
-  const userMime = buildPlainTextMime({
-    from: formatAddressHeader("Clarvia Care", config.senderEmail),
-    to: recipient,
-    replyTo: config.senderEmail,
-    subject: `Clarvia Care — Withdrawal request received (${params.withdrawalRef})`,
-    messageId: `<clarvia-care-withdraw-user-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
-    body: userBody,
-  });
-
-  await sendCareMessageWithRetry(
-    { ...config, toEmails: [recipient] },
-    userMime,
-  );
-
-  const internalBody = [
-    "Clarvia Care online withdrawal form submitted on clarvia.org.",
-    "",
-    `Withdrawal Ref: ${params.withdrawalRef}`,
-    `Submitted (UTC): ${params.submittedAtIso}`,
-    `User Email: ${recipient}`,
-    ...(params.customerReference
-      ? [`Provided Reference / Name: ${stripControlChars(params.customerReference)}`]
-      : []),
-    ...(params.reason
-      ? ["", "--- Optional note ---", normalizeCrlf(params.reason)]
-      : []),
-    "",
-    "Action: locate matching Stripe subscription, cancel immediately, and issue applicable refund.",
-  ].join("\r\n");
+  const config = requireCareGmailConfig(params.env);
+  const recipient = requireRecipientEmail(params.email);
 
   const internalMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
@@ -311,10 +283,49 @@ export async function sendCareWithdrawalEmails(params: {
     replyTo: recipient,
     subject: `[Care Withdrawal | ${params.withdrawalRef}] Immediate cancellation requested`,
     messageId: `<clarvia-care-withdraw-ops-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
-    body: internalBody,
+    body: [
+      "Clarvia Care online withdrawal form submitted on clarvia.org.",
+      "",
+      `Withdrawal Ref: ${params.withdrawalRef}`,
+      `Submitted (UTC): ${params.submittedAtIso}`,
+      `User Email: ${recipient}`,
+      ...(params.customerReference
+        ? [`Provided Reference / Name: ${stripControlChars(params.customerReference)}`]
+        : []),
+      ...(params.reason
+        ? ["", "--- Optional note ---", normalizeCrlf(params.reason)]
+        : []),
+      "",
+      "Action: locate matching Stripe subscription, cancel immediately, and issue applicable refund.",
+    ].join("\r\n"),
   });
 
   await sendCareMessageWithRetry(config, internalMime);
+
+  const userMime = buildPlainTextMime({
+    from: formatAddressHeader("Clarvia Care", config.senderEmail),
+    to: recipient,
+    replyTo: config.senderEmail,
+    subject: `Clarvia Care — Withdrawal request received (${params.withdrawalRef})`,
+    messageId: `<clarvia-care-withdraw-user-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
+    body: [
+      "We have received your request to withdraw from your Clarvia Care contract.",
+      "",
+      `Withdrawal reference: ${params.withdrawalRef}`,
+      `Received at (UTC): ${params.submittedAtIso}`,
+      ...(params.customerReference
+        ? [`Provided reference: ${stripControlChars(params.customerReference)}`]
+        : []),
+      "",
+      "Our team will process your cancellation promptly and confirm any applicable refund by email. No further subscription renewals will be charged.",
+      "",
+      "If you also want any case emails deleted immediately rather than during our standard next-quarter cleanup, simply reply to this email and let us know.",
+      "",
+      CARE_SIGNATURE,
+    ].join("\r\n"),
+  });
+
+  await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
 }
 
 async function sendCareWelcomeEmails(params: {
@@ -327,15 +338,8 @@ async function sendCareWelcomeEmails(params: {
   env?: NodeJS.ProcessEnv;
   dataDir?: string;
 }): Promise<void> {
-  const config = getCareGmailConfig(params.env);
-  if (!config) {
-    console.warn("[care-email] Skipping welcome email: Gmail not configured");
-    return;
-  }
-
-  const recipient = params.subscriberEmail.trim().toLowerCase();
-  if (!isSafeMimeHeaderEmail(recipient)) return;
-
+  const config = requireCareGmailConfig(params.env);
+  const recipient = requireRecipientEmail(params.subscriberEmail);
   const portalUrl = getCarePortalLoginUrl(params.env);
   const greeting = params.subscriberName
     ? `Hello ${stripControlChars(params.subscriberName)},`
@@ -351,42 +355,37 @@ async function sendCareWelcomeEmails(params: {
         "https://clarvia.org/en/care/withdraw",
       ];
 
-  const userBody = [
-    greeting,
-    "",
-    "Thank you for trusting Clarvia Care. Your monthly subscription is active, and our team is ready to help shoulder the administrative work with you.",
-    "",
-    "How to get started right now:",
-    "1. Hit Reply to this email and tell us what is on your plate (or forward any confusing letters, forms, or agency emails you have received).",
-    "2. Include the countries and institutions involved so we can verify the exact requirements, deadlines, and filing destinations.",
-    "",
-    "A few helpful reminders:",
-    "- One subscription covers one person's affairs. For your privacy, we reply strictly to you (never Reply All) — you are welcome to forward our emails and drafts to any family members you wish.",
-    "- We work through your situation in order of urgency and importance, agreeing priorities with you when several items need attention.",
-    "- We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex items).",
-    "- Please do not send medical records, clinical diagnoses, passwords, PINs, or payment card numbers.",
-    "- Clarvia Care provides best-effort administrative research and drafting (not legal, tax, or medical advice); you remain responsible for reviewing, signing, and submitting documents.",
-    "",
-    ...manageLines,
-    "",
-    "Service terms: https://clarvia.org/en/care/terms",
-    "",
-    CARE_SIGNATURE,
-  ].join("\r\n");
-
   const userMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
     subject: "Welcome to Clarvia Care — reply here whenever you're ready",
     messageId: `<clarvia-care-welcome-${stripControlChars(params.sessionId).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
-    body: userBody,
+    body: [
+      greeting,
+      "",
+      "Thank you for trusting Clarvia Care. Your monthly subscription is active, and our team is ready to help shoulder the administrative work with you.",
+      "",
+      "How to get started right now:",
+      "1. Hit Reply to this email and tell us what is on your plate (or forward any confusing letters, forms, or agency emails you have received).",
+      "2. Include the countries and institutions involved so we can verify the exact requirements, deadlines, and filing destinations.",
+      "",
+      "A few helpful reminders:",
+      "- One subscription covers one person's affairs. For your privacy, we reply strictly to you (never Reply All) — you are welcome to forward our emails and drafts to any family members you wish.",
+      "- We work through your situation in order of urgency and importance, agreeing priorities with you when several items need attention.",
+      "- We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex items).",
+      "- Please do not send medical records, clinical diagnoses, passwords, PINs, or payment card numbers.",
+      "- Clarvia Care provides best-effort administrative research and drafting (not legal, tax, or medical advice); you remain responsible for reviewing, signing, and submitting documents.",
+      "",
+      ...manageLines,
+      "",
+      "Service terms: https://clarvia.org/en/care/terms",
+      "",
+      CARE_SIGNATURE,
+    ].join("\r\n"),
   });
 
-  await sendCareMessageWithRetry(
-    { ...config, toEmails: [recipient] },
-    userMime,
-  );
+  await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
 
   const internalMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
@@ -436,12 +435,8 @@ async function sendCareCancellationScheduledEmails(params: {
   periodEndDate: string | null;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
-  const config = getCareGmailConfig(params.env);
-  if (!config) return;
-
-  const recipient = params.subscriberEmail.trim().toLowerCase();
-  if (!isSafeMimeHeaderEmail(recipient)) return;
-
+  const config = requireCareGmailConfig(params.env);
+  const recipient = requireRecipientEmail(params.subscriberEmail);
   const periodLine = params.periodEndDate
     ? `Your current paid period continues through ${params.periodEndDate}, and you can keep writing to us until then.`
     : "Your current paid period will continue until its scheduled end date.";
@@ -467,10 +462,7 @@ async function sendCareCancellationScheduledEmails(params: {
     ].join("\r\n"),
   });
 
-  await sendCareMessageWithRetry(
-    { ...config, toEmails: [recipient] },
-    userMime,
-  );
+  await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
 
   const opsMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
@@ -496,11 +488,8 @@ async function sendCareSubscriptionEndedEmails(params: {
   closeQuarter: string;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
-  const config = getCareGmailConfig(params.env);
-  if (!config) return;
-
-  const recipient = params.subscriberEmail.trim().toLowerCase();
-  if (!isSafeMimeHeaderEmail(recipient)) return;
+  const config = requireCareGmailConfig(params.env);
+  const recipient = requireRecipientEmail(params.subscriberEmail);
 
   const userMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
@@ -521,10 +510,7 @@ async function sendCareSubscriptionEndedEmails(params: {
     ].join("\r\n"),
   });
 
-  await sendCareMessageWithRetry(
-    { ...config, toEmails: [recipient] },
-    userMime,
-  );
+  await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
 
   const opsMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
@@ -554,8 +540,7 @@ async function resolveStripeCustomerEmail(
       : (customer.email ?? null);
   }
   const fetched = await stripe.customers.retrieve(customer);
-  if ("deleted" in fetched && fetched.deleted) return null;
-  return fetched.email ?? null;
+  return "deleted" in fetched && fetched.deleted ? null : (fetched.email ?? null);
 }
 
 function formatSubscriptionPeriodEnd(
@@ -565,148 +550,188 @@ function formatSubscriptionPeriodEnd(
   const legacyEnd = (subscription as { current_period_end?: number })
     .current_period_end;
   const ts = itemEnd ?? legacyEnd;
-  if (typeof ts !== "number" || !Number.isFinite(ts)) return null;
-  return new Date(ts * 1000).toISOString().slice(0, 10);
+  return typeof ts === "number" && Number.isFinite(ts)
+    ? new Date(ts * 1000).toISOString().slice(0, 10)
+    : null;
+}
+
+async function handleCareCheckoutEvent(
+  event: Stripe.Event,
+  opts?: { env?: NodeJS.ProcessEnv; dataDir?: string },
+): Promise<{ handled: boolean; action: string }> {
+  const session = event.data.object as Stripe.Checkout.Session;
+  if (session.metadata?.program !== CARE_PROGRAM_ID) {
+    return { handled: false, action: "not_care_program" };
+  }
+  if (
+    event.type === "checkout.session.completed" &&
+    session.payment_status !== "paid"
+  ) {
+    return { handled: false, action: "awaiting_async_payment" };
+  }
+  const email = session.customer_details?.email ?? session.customer_email ?? null;
+  if (!email) {
+    throw new Error("Clarvia Care paid checkout missing subscriber email.");
+  }
+  const subscriptionId =
+    typeof session.subscription === "string"
+      ? session.subscription
+      : session.subscription?.id ?? "";
+  const currency = (session.currency || "eur").toUpperCase();
+  const amountMajor =
+    typeof session.amount_total === "number"
+      ? String(Math.round(session.amount_total / 100))
+      : "149";
+
+  await sendCareWelcomeEmails({
+    subscriberEmail: email,
+    subscriberName: session.customer_details?.name ?? null,
+    currency,
+    amountMajor,
+    subscriptionId,
+    sessionId: session.id,
+    env: opts?.env,
+    dataDir: opts?.dataDir,
+  });
+  return { handled: true, action: "welcome_sent" };
+}
+
+async function handleCareSubscriptionUpdated(
+  event: Stripe.Event,
+  stripe: Stripe,
+  opts?: { env?: NodeJS.ProcessEnv },
+): Promise<{ handled: boolean; action: string }> {
+  const subscription = event.data.object as Stripe.Subscription;
+  if (subscription.metadata?.program !== CARE_PROGRAM_ID) {
+    return { handled: false, action: "not_care_program" };
+  }
+  const prev = (
+    event.data.previous_attributes as { cancel_at_period_end?: boolean } | undefined
+  )?.cancel_at_period_end;
+
+  if (prev === false && subscription.cancel_at_period_end === true) {
+    const email = await resolveStripeCustomerEmail(stripe, subscription.customer);
+    if (!email) throw new Error("Clarvia Care cancel missing customer email.");
+    await sendCareCancellationScheduledEmails({
+      subscriberEmail: email,
+      subscriptionId: subscription.id,
+      periodEndDate: formatSubscriptionPeriodEnd(subscription),
+      env: opts?.env,
+    });
+    return { handled: true, action: "cancellation_scheduled_sent" };
+  }
+
+  if (prev === true && subscription.cancel_at_period_end === false) {
+    const config = requireCareGmailConfig(opts?.env);
+    const email = await resolveStripeCustomerEmail(stripe, subscription.customer);
+    const opsMime = buildPlainTextMime({
+      from: formatAddressHeader("Clarvia Care System", config.senderEmail),
+      to: config.senderEmail,
+      subject: `[Care Resumed | ${subscription.id}] Scheduled cancellation removed`,
+      messageId: `<clarvia-care-resumed-${stripControlChars(subscription.id).replace(/[^a-zA-Z0-9._-]/g, "")}-${Date.now()}@clarvia.org>`,
+      body: [
+        "Subscriber undid scheduled cancellation before period end.",
+        "",
+        `Subscriber Email: ${email ?? "(unknown)"}`,
+        `Stripe Subscription ID: ${subscription.id}`,
+        "Action: restore local case index state to ACTIVE_CLARVIA_ACTION or ACTIVE_AWAITING_FAMILY.",
+      ].join("\r\n"),
+    });
+    await sendCareMessageWithRetry(config, opsMime);
+    return { handled: true, action: "cancellation_undone_noted" };
+  }
+
+  return { handled: false, action: "no_cancellation_transition" };
+}
+
+async function handleCareSubscriptionDeleted(
+  event: Stripe.Event,
+  stripe: Stripe,
+  opts?: { env?: NodeJS.ProcessEnv },
+): Promise<{ handled: boolean; action: string }> {
+  const subscription = event.data.object as Stripe.Subscription;
+  if (subscription.metadata?.program !== CARE_PROGRAM_ID) {
+    return { handled: false, action: "not_care_program" };
+  }
+  if (subscription.status === "incomplete_expired") {
+    return { handled: false, action: "incomplete_expired_ignored" };
+  }
+  const email = await resolveStripeCustomerEmail(stripe, subscription.customer);
+  if (!email) throw new Error("Clarvia Care deleted subscription missing email.");
+
+  const endedAt =
+    typeof subscription.ended_at === "number"
+      ? new Date(subscription.ended_at * 1000)
+      : new Date();
+  await sendCareSubscriptionEndedEmails({
+    subscriberEmail: email,
+    subscriptionId: subscription.id,
+    closeQuarter: formatCalendarQuarter(endedAt),
+    env: opts?.env,
+  });
+  return { handled: true, action: "subscription_ended_sent" };
+}
+
+function careStripeFallbackSummary(event: Stripe.Event): {
+  isCare: boolean;
+  objectId: string;
+} {
+  const obj = event.data.object as {
+    id?: string;
+    metadata?: Record<string, string>;
+  };
+  return {
+    isCare: obj?.metadata?.program === CARE_PROGRAM_ID,
+    objectId: typeof obj?.id === "string" ? obj.id : "(unknown)",
+  };
 }
 
 /**
  * Dispatch Clarvia Care transactional emails for verified, non-duplicate Stripe
- * webhook events. Strictly checks `payment_status === "paid"` before triggering
- * onboarding and separates scheduled cancellation (`subscription.updated`) from
- * period-end termination (`subscription.deleted`).
+ * webhook events. On transient Gmail delivery failure, persists a durable
+ * non-PII `care_ops_alert` so ops never silently misses a subscriber event.
  */
 export async function dispatchCareStripeNotification(
   event: Stripe.Event,
   stripe: Stripe,
   opts?: { env?: NodeJS.ProcessEnv; dataDir?: string },
 ): Promise<{ handled: boolean; action: string }> {
-  if (
-    event.type === "checkout.session.completed" ||
-    event.type === "checkout.session.async_payment_succeeded"
-  ) {
-    const session = event.data.object as Stripe.Checkout.Session;
-    if (session.metadata?.program !== CARE_PROGRAM_ID) {
-      return { handled: false, action: "not_care_program" };
-    }
+  try {
     if (
-      event.type === "checkout.session.completed" &&
-      session.payment_status !== "paid"
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
     ) {
-      return { handled: false, action: "awaiting_async_payment" };
+      return await handleCareCheckoutEvent(event, opts);
     }
-
-    const email =
-      session.customer_details?.email ?? session.customer_email ?? null;
-    if (!email) {
-      return { handled: false, action: "missing_subscriber_email" };
+    if (event.type === "customer.subscription.updated") {
+      return await handleCareSubscriptionUpdated(event, stripe, opts);
     }
-
-    const subscriptionId =
-      typeof session.subscription === "string"
-        ? session.subscription
-        : session.subscription?.id ?? "";
-    const currency = (session.currency || "eur").toUpperCase();
-    const amountMajor =
-      typeof session.amount_total === "number"
-        ? String(Math.round(session.amount_total / 100))
-        : "149";
-
-    await sendCareWelcomeEmails({
-      subscriberEmail: email,
-      subscriberName: session.customer_details?.name ?? null,
-      currency,
-      amountMajor,
-      subscriptionId,
-      sessionId: session.id,
-      env: opts?.env,
-      dataDir: opts?.dataDir,
-    });
-    return { handled: true, action: "welcome_sent" };
-  }
-
-  if (event.type === "customer.subscription.updated") {
-    const subscription = event.data.object as Stripe.Subscription;
-    if (subscription.metadata?.program !== CARE_PROGRAM_ID) {
-      return { handled: false, action: "not_care_program" };
+    if (event.type === "customer.subscription.deleted") {
+      return await handleCareSubscriptionDeleted(event, stripe, opts);
     }
-
-    const prev = (
-      event.data.previous_attributes as
-        | { cancel_at_period_end?: boolean }
-        | undefined
-    )?.cancel_at_period_end;
-
-    if (prev === false && subscription.cancel_at_period_end === true) {
-      const email = await resolveStripeCustomerEmail(
-        stripe,
-        subscription.customer,
-      );
-      if (!email) {
-        return { handled: false, action: "missing_subscriber_email" };
-      }
-      await sendCareCancellationScheduledEmails({
-        subscriberEmail: email,
-        subscriptionId: subscription.id,
-        periodEndDate: formatSubscriptionPeriodEnd(subscription),
-        env: opts?.env,
-      });
-      return { handled: true, action: "cancellation_scheduled_sent" };
-    }
-
-    if (prev === true && subscription.cancel_at_period_end === false) {
-      const config = getCareGmailConfig(opts?.env);
-      if (config) {
-        const email = await resolveStripeCustomerEmail(
-          stripe,
-          subscription.customer,
-        );
-        const opsMime = buildPlainTextMime({
-          from: formatAddressHeader("Clarvia Care System", config.senderEmail),
-          to: config.senderEmail,
-          subject: `[Care Resumed | ${subscription.id}] Scheduled cancellation removed`,
-          messageId: `<clarvia-care-resumed-${stripControlChars(subscription.id).replace(/[^a-zA-Z0-9._-]/g, "")}-${Date.now()}@clarvia.org>`,
-          body: [
-            "Subscriber undid scheduled cancellation before period end.",
-            "",
-            `Subscriber Email: ${email ?? "(unknown)"}`,
-            `Stripe Subscription ID: ${subscription.id}`,
-            "Action: restore local case index state to ACTIVE_CLARVIA_ACTION or ACTIVE_AWAITING_FAMILY.",
-          ].join("\r\n"),
-        });
-        await sendCareMessageWithRetry(config, opsMime);
-      }
-      return { handled: true, action: "cancellation_undone_noted" };
-    }
-
-    return { handled: false, action: "no_cancellation_transition" };
-  }
-
-  if (event.type === "customer.subscription.deleted") {
-    const subscription = event.data.object as Stripe.Subscription;
-    if (subscription.metadata?.program !== CARE_PROGRAM_ID) {
-      return { handled: false, action: "not_care_program" };
-    }
-
-    const email = await resolveStripeCustomerEmail(
-      stripe,
-      subscription.customer,
+    return { handled: false, action: "ignored_event_type" };
+  } catch (err) {
+    const summary = careStripeFallbackSummary(event);
+    const errName = err instanceof Error ? err.name : "unknown";
+    console.error(
+      `[care-email] Stripe notification failed event=${event.type} id=${event.id} err=${errName}`,
     );
-    if (!email) {
-      return { handled: false, action: "missing_subscriber_email" };
+    if (summary.isCare) {
+      await enqueueCareOpsAlert({
+        subject: `Action Needed — Stripe ${event.type} (${summary.objectId})`,
+        lines: [
+          "Clarvia Care automated email delivery failed for a verified Stripe event.",
+          `Stripe Event Type: ${event.type}`,
+          `Stripe Event ID: ${event.id}`,
+          `Stripe Object ID: ${summary.objectId}`,
+          `Error: ${errName}`,
+          "",
+          "Check Stripe Dashboard and follow up manually from care@clarvia.org.",
+        ],
+        dataDir: opts?.dataDir,
+        env: opts?.env,
+      }).catch(() => undefined);
     }
-
-    const endedAt =
-      typeof subscription.ended_at === "number"
-        ? new Date(subscription.ended_at * 1000)
-        : new Date();
-    await sendCareSubscriptionEndedEmails({
-      subscriberEmail: email,
-      subscriptionId: subscription.id,
-      closeQuarter: formatCalendarQuarter(endedAt),
-      env: opts?.env,
-    });
-    return { handled: true, action: "subscription_ended_sent" };
+    return { handled: false, action: "delivery_failed_alert_enqueued" };
   }
-
-  return { handled: false, action: "ignored_event_type" };
 }

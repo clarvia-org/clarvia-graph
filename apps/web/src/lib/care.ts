@@ -146,13 +146,6 @@ export function isCarePilotGuide(
   );
 }
 
-export function careCurrencyForCountry(
-  countryCode: string | null | undefined,
-): CareCurrencyCode {
-  if (!countryCode) return "eur";
-  return COUNTRY_TO_CARE_CURRENCY[countryCode.trim().toUpperCase()] ?? "eur";
-}
-
 export function careCurrencyForGuide(guide: {
   countryOfDeathCode: string;
   citizenshipCountryCode: string;
@@ -194,20 +187,63 @@ export function sanitizeCareSlugParam(raw: string | null | undefined): string {
   return /^[a-z0-9-]{2,100}$/.test(cleaned) ? cleaned : "";
 }
 
+const US_STATE_SLUGS: Record<string, string> = {
+  california: "California, United States",
+  florida: "Florida, United States",
+  "new-york": "New York, United States",
+  pennsylvania: "Pennsylvania, United States",
+  texas: "Texas, United States",
+};
+
+const MULTI_WORD_SLUGS: ReadonlyArray<readonly [string, string]> = [
+  ["dominican-republic", "Dominican Republic"],
+  ["new-zealand", "New Zealand"],
+  ["south-africa", "South Africa"],
+  ["united-arab-emirates", "United Arab Emirates"],
+  ["united-kingdom", "United Kingdom"],
+  ["united-states", "United States"],
+  ["saudi-arabia", "Saudi Arabia"],
+  ["costa-rica", "Costa Rica"],
+  ["hong-kong", "Hong Kong"],
+  ["czech-republic", "Czech Republic"],
+  ["puerto-rico", "Puerto Rico"],
+  ["sri-lanka", "Sri Lanka"],
+];
+
+const SINGLE_TOKEN_LABELS: Record<string, string> = {
+  us: "United States",
+  uk: "United Kingdom",
+  uae: "United Arab Emirates",
+};
+
+function formatSlugToken(token: string): string {
+  if (SINGLE_TOKEN_LABELS[token]) return SINGLE_TOKEN_LABELS[token];
+  return token.charAt(0).toUpperCase() + token.slice(1);
+}
+
 export function countryLabelFromGuideSlug(slug: string): string {
   const clean = sanitizeCareSlugParam(slug);
   if (!clean) return "";
   const trimmed = clean
     .replace(/^terminal-illness-admin-/, "")
-    .replace(/-bereavement-checklist$/, "");
+    .replace(/-(?:bereavement|terminal-illness)-checklist$/, "");
   if (!trimmed) return "";
-  return trimmed
+  if (US_STATE_SLUGS[trimmed]) return US_STATE_SLUGS[trimmed];
+
+  let normalized = trimmed;
+  const placeholders: Record<string, string> = {};
+  MULTI_WORD_SLUGS.forEach(([key, label], idx) => {
+    const token = `mw${idx}`;
+    const re = new RegExp(`(^|-)${key}(?=-|$)`, "g");
+    if (re.test(normalized)) {
+      placeholders[token] = label;
+      normalized = normalized.replace(re, `$1${token}`);
+    }
+  });
+
+  return normalized
     .split("-")
-    .map((part) => {
-      if (part === "us") return "United States";
-      if (part === "uk") return "United Kingdom";
-      if (part === "uae") return "UAE";
-      return part.charAt(0).toUpperCase() + part.slice(1);
-    })
+    .filter(Boolean)
+    .map((part) => placeholders[part] ?? formatSlugToken(part))
     .join(" / ");
 }

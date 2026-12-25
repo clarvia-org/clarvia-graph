@@ -11,6 +11,10 @@ import {
   CARE_WITHDRAWAL_VERSION,
   sanitizeCareSlugParam,
 } from "@/lib/care";
+import {
+  extractCareClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/care-api";
 import { getCarePortalLoginUrl } from "@/lib/care-email";
 import { rateLimit } from "@/lib/rate-limit";
 import { withNoStoreHeaders } from "@/lib/security-headers";
@@ -32,11 +36,6 @@ const checkoutSchema = z.object({
       "Please confirm approval for third-party AI-assisted research and drafting.",
   }),
 });
-
-function extractClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
-}
 
 function buildLineItem(
   currency: keyof typeof CARE_PRICING,
@@ -67,20 +66,10 @@ function buildLineItem(
  * (Account 7050) in the selected fixed local currency.
  */
 export async function POST(req: NextRequest) {
-  const ip = extractClientIp(req);
+  const ip = extractCareClientIp(req);
   const { allowed, retryAfterMs } = checkoutLimiter(ip);
   if (!allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please try again shortly." },
-      {
-        status: 429,
-        headers: withNoStoreHeaders(
-          retryAfterMs
-            ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-            : undefined,
-        ),
-      },
-    );
+    return rateLimitExceededResponse(retryAfterMs);
   }
 
   const stripe = getStripe();
@@ -181,20 +170,10 @@ export async function POST(req: NextRequest) {
  * Returns non-PII status details for the post-checkout confirmation banner.
  */
 export async function GET(req: NextRequest) {
-  const ip = extractClientIp(req);
+  const ip = extractCareClientIp(req);
   const { allowed, retryAfterMs } = verifyLimiter(ip);
   if (!allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please try again shortly." },
-      {
-        status: 429,
-        headers: withNoStoreHeaders(
-          retryAfterMs
-            ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) }
-            : undefined,
-        ),
-      },
-    );
+    return rateLimitExceededResponse(retryAfterMs);
   }
 
   const stripe = getStripe();

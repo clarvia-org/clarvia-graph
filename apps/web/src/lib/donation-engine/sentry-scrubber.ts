@@ -28,6 +28,7 @@ const SENSITIVE_PATHS = [
   "/api/contact",
   "/api/subscribe",
   "/api/feedback",
+  "/api/care/",
   "/api/internal/",
 ];
 
@@ -38,6 +39,7 @@ const REDACTED_QUERY_PARAMS = new Set([
   "email",
   "donated",
   "joined",
+  "subscribed",
   "payment_intent",
   "payment_intent_client_secret",
 ]);

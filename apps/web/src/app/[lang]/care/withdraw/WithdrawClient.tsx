@@ -1,10 +1,142 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { headlineStyle } from "@/app/[lang]/data";
 import Turnstile from "@/components/Turnstile";
 import { isPlausibleEmail } from "@/lib/email";
+
+function WithdrawReceipt({
+  email,
+  withdrawalRef,
+  receivedAtUtc,
+}: {
+  email: string;
+  withdrawalRef: string;
+  receivedAtUtc: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 sm:p-8 space-y-4"
+    >
+      <h2
+        className="text-2xl font-semibold text-emerald-950"
+        style={headlineStyle}
+      >
+        Withdrawal request received
+      </h2>
+      <p className="text-sm sm:text-base text-emerald-900 leading-relaxed">
+        We have sent an immediate confirmation receipt to{" "}
+        <strong>{email}</strong>.
+      </p>
+      <dl className="text-sm text-emerald-950 space-y-1 bg-white/75 rounded-xl p-4 border border-emerald-200">
+        <div>
+          <dt className="inline font-semibold">Reference: </dt>
+          <dd className="inline">{withdrawalRef}</dd>
+        </div>
+        <div>
+          <dt className="inline font-semibold">Received (UTC): </dt>
+          <dd className="inline">{receivedAtUtc}</dd>
+        </div>
+      </dl>
+      <p className="text-sm text-emerald-900 leading-relaxed">
+        Our team will cancel your subscription immediately and confirm any
+        applicable refund by email.
+      </p>
+      <p className="pt-2">
+        <Link
+          href="/en/care"
+          className="text-sm font-semibold underline text-emerald-950"
+        >
+          Return to Clarvia Care
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+function WithdrawConfirmStep({
+  headingRef,
+  email,
+  customerReference,
+  turnstileKey,
+  submitting,
+  errorMsg,
+  onVerify,
+  onSubmit,
+  onBack,
+}: {
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  email: string;
+  customerReference: string;
+  turnstileKey: number;
+  submitting: boolean;
+  errorMsg: string;
+  onVerify: (token: string | null) => void;
+  onSubmit: (e: FormEvent) => void;
+  onBack: () => void;
+}) {
+  return (
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className="rounded-2xl border border-calm-blue-200 bg-white/95 p-6 sm:p-8 shadow-sm space-y-5"
+    >
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-2xl font-semibold text-calm-blue-800 focus:outline-none"
+        style={headlineStyle}
+      >
+        Step 2 of 2: Confirm contract withdrawal
+      </h2>
+      <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
+        Please confirm that you wish to withdraw from your Clarvia Care
+        subscription for{" "}
+        <strong className="text-calm-blue-800">{email}</strong>
+        {customerReference ? ` (reference: ${customerReference})` : ""}. We will
+        send an immediate timestamped acknowledgment to this email address.
+      </p>
+
+      <Turnstile key={turnstileKey} onVerify={onVerify} />
+
+      {errorMsg ? (
+        <p
+          role="alert"
+          className="text-[#c8102e] text-sm bg-red-50 p-3 rounded-xl border border-red-200"
+        >
+          {errorMsg}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-primary text-base px-6 py-3 min-h-12 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {submitting ? "Confirming withdrawal…" : "Confirm withdrawal"}
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          className="btn-secondary text-sm px-5 py-3 min-h-12"
+        >
+          Back to edit details
+        </button>
+      </div>
+    </form>
+  );
+}
 
 export default function WithdrawClient() {
   const baseId = useId();
@@ -26,13 +158,19 @@ export default function WithdrawClient() {
   const emailRef = useRef<HTMLInputElement>(null);
   const confirmHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  const emailValid = isPlausibleEmail(email.trim().toLowerCase());
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailValid = isPlausibleEmail(normalizedEmail);
   const emailInvalid = emailTouched && !emailValid;
 
   const handleTurnstileVerify = useCallback((token: string | null) => {
     setTurnstileToken(token);
     if (token) setErrorMsg("");
   }, []);
+
+  function resetBotWidget() {
+    setTurnstileToken("");
+    setTurnstileKey((k) => k + 1);
+  }
 
   function handleStepOne(e: FormEvent) {
     e.preventDefault();
@@ -42,8 +180,15 @@ export default function WithdrawClient() {
       return;
     }
     setErrorMsg("");
+    resetBotWidget();
     setStep("confirm");
     requestAnimationFrame(() => confirmHeadingRef.current?.focus());
+  }
+
+  function handleBackToDetails() {
+    resetBotWidget();
+    setErrorMsg("");
+    setStep("details");
   }
 
   async function handleConfirmSubmit(e: FormEvent) {
@@ -54,10 +199,7 @@ export default function WithdrawClient() {
       setErrorMsg(
         "Please wait a moment for the bot check to finish, then confirm again.",
       );
-      if (turnstileToken === null) {
-        setTurnstileToken("");
-        setTurnstileKey((k) => k + 1);
-      }
+      if (turnstileToken === null) resetBotWidget();
       return;
     }
 
@@ -69,7 +211,7 @@ export default function WithdrawClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: email.trim().toLowerCase(),
+          email: normalizedEmail,
           customerReference: customerReference.trim(),
           reason: reason.trim(),
           confirmed: true,
@@ -88,8 +230,7 @@ export default function WithdrawClient() {
           json.error ||
             "Could not process your withdrawal request right now. Please try again.",
         );
-        setTurnstileToken("");
-        setTurnstileKey((k) => k + 1);
+        resetBotWidget();
         return;
       }
 
@@ -102,119 +243,40 @@ export default function WithdrawClient() {
     } catch {
       setSubmitting(false);
       setErrorMsg("Network error. Please try again.");
-      setTurnstileToken("");
-      setTurnstileKey((k) => k + 1);
+      resetBotWidget();
     }
+  }
+
+  if (step === "done" && receipt) {
+    return (
+      <WithdrawReceipt
+        email={normalizedEmail}
+        withdrawalRef={receipt.withdrawalRef}
+        receivedAtUtc={receipt.receivedAtUtc}
+      />
+    );
+  }
+
+  if (step === "confirm") {
+    return (
+      <WithdrawConfirmStep
+        headingRef={confirmHeadingRef}
+        email={normalizedEmail}
+        customerReference={customerReference.trim()}
+        turnstileKey={turnstileKey}
+        submitting={submitting}
+        errorMsg={errorMsg}
+        onVerify={handleTurnstileVerify}
+        onSubmit={handleConfirmSubmit}
+        onBack={handleBackToDetails}
+      />
+    );
   }
 
   const emailId = `${baseId}-email`;
   const emailErrId = `${baseId}-email-err`;
   const refId = `${baseId}-ref`;
   const reasonId = `${baseId}-reason`;
-
-  if (step === "done" && receipt) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 sm:p-8 space-y-4"
-      >
-        <h2
-          className="text-2xl font-semibold text-emerald-950"
-          style={headlineStyle}
-        >
-          Withdrawal request received
-        </h2>
-        <p className="text-sm sm:text-base text-emerald-900 leading-relaxed">
-          We have sent an immediate confirmation receipt to{" "}
-          <strong>{email.trim().toLowerCase()}</strong>.
-        </p>
-        <dl className="text-sm text-emerald-950 space-y-1 bg-white/75 rounded-xl p-4 border border-emerald-200">
-          <div>
-            <dt className="inline font-semibold">Reference: </dt>
-            <dd className="inline">{receipt.withdrawalRef}</dd>
-          </div>
-          <div>
-            <dt className="inline font-semibold">Received (UTC): </dt>
-            <dd className="inline">{receipt.receivedAtUtc}</dd>
-          </div>
-        </dl>
-        <p className="text-sm text-emerald-900 leading-relaxed">
-          Our team will cancel your subscription immediately and confirm any
-          applicable refund by email.
-        </p>
-        <p className="pt-2">
-          <Link
-            href="/en/care"
-            className="text-sm font-semibold underline text-emerald-950"
-          >
-            Return to Clarvia Care
-          </Link>
-        </p>
-      </div>
-    );
-  }
-
-  if (step === "confirm") {
-    return (
-      <form
-        noValidate
-        onSubmit={handleConfirmSubmit}
-        className="rounded-2xl border border-calm-blue-200 bg-white/95 p-6 sm:p-8 shadow-sm space-y-5"
-      >
-        <h2
-          ref={confirmHeadingRef}
-          tabIndex={-1}
-          className="text-2xl font-semibold text-calm-blue-800 focus:outline-none"
-          style={headlineStyle}
-        >
-          Step 2 of 2: Confirm contract withdrawal
-        </h2>
-        <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
-          Please confirm that you wish to withdraw from your Clarvia Care
-          subscription for{" "}
-          <strong className="text-calm-blue-800">
-            {email.trim().toLowerCase()}
-          </strong>
-          {customerReference.trim()
-            ? ` (reference: ${customerReference.trim()})`
-            : ""}
-          . We will send an immediate timestamped acknowledgment to this email
-          address.
-        </p>
-
-        <Turnstile key={turnstileKey} onVerify={handleTurnstileVerify} />
-
-        <div aria-live="polite">
-          {errorMsg ? (
-            <p
-              role="alert"
-              className="text-[#c8102e] text-sm bg-red-50 p-3 rounded-xl border border-red-200"
-            >
-              {errorMsg}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-primary text-base px-6 py-3 min-h-12 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {submitting ? "Confirming withdrawal…" : "Confirm withdrawal"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStep("details")}
-            className="btn-secondary text-sm px-5 py-3 min-h-12"
-          >
-            Back to edit details
-          </button>
-        </div>
-      </form>
-    );
-  }
 
   return (
     <form

@@ -1,5 +1,6 @@
 import { siteAskHref } from "@/lib/ask-entry";
 import { type Lang, l, tr } from "@/lib/i18n";
+import CareCtaLink from "@/components/CareCtaLink";
 import CookieSettingsTrigger from "@/components/CookieSettingsTrigger";
 import { LinkedInLogoLink } from "@/components/LinkedInLink";
 import Image from "next/image";
@@ -200,6 +201,15 @@ export default function FooterSection({ lang }: { lang: Lang }) {
                     >
                       {link.label}
                     </a>
+                  ) : link.href === "/en/care" ? (
+                    <CareCtaLink
+                      key={link.href}
+                      href={link.href}
+                      sourceSurface="footer"
+                      className="text-sm text-calm-blue-600 hover:text-calm-blue-800 transition-colors"
+                    >
+                      {link.label}
+                    </CareCtaLink>
                   ) : (
                     <FooterLink key={link.href} href={link.href}>
                       {link.label}

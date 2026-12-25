@@ -23,6 +23,7 @@
 
 import { after, NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { dispatchCareStripeNotification } from "@/lib/care-email";
 import { db } from "@/lib/donation-engine/db";
@@ -31,6 +32,27 @@ import { kickAutomation } from "@/lib/donation-engine/job-queue";
 import { withNoStoreHeaders } from "@/lib/security-headers";
 
 export const runtime = "nodejs";
+
+function scheduleWebhookAfterEffects(
+  result: { jobId: string | null; duplicate: boolean },
+  event: Stripe.Event,
+  stripe: Stripe,
+): void {
+  if (!result.jobId && result.duplicate) return;
+  after(async () => {
+    if (result.jobId) {
+      await kickAutomation(result.jobId).catch(() => undefined);
+    }
+    if (!result.duplicate) {
+      await dispatchCareStripeNotification(event, stripe).catch((err) => {
+        console.error(
+          "[stripe-webhook] Clarvia Care notification failed:",
+          err instanceof Error ? err.name : "unknown",
+        );
+      });
+    }
+  });
+}
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -89,21 +111,7 @@ export async function POST(req: NextRequest) {
       });
     });
 
-    if (result.jobId || !result.duplicate) {
-      after(async () => {
-        if (result.jobId) {
-          await kickAutomation(result.jobId).catch(() => undefined);
-        }
-        if (!result.duplicate) {
-          await dispatchCareStripeNotification(event, stripe).catch((err) => {
-            console.error(
-              "[stripe-webhook] Clarvia Care notification failed:",
-              err instanceof Error ? err.name : "unknown",
-            );
-          });
-        }
-      });
-    }
+    scheduleWebhookAfterEffects(result, event, stripe);
 
     return NextResponse.json(
       {

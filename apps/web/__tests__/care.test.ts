@@ -22,10 +22,13 @@ import { POST as careEvaluatePost } from "@/app/api/care/evaluate/route";
 import { POST as careWithdrawPost } from "@/app/api/care/withdraw/route";
 import GuideCareCard from "@/components/GuideCareCard";
 import {
+  sanitizeAnalyticsLocation,
+  sanitizeAnalyticsPath,
   trackCareCardClick,
   trackCareCheckoutStart,
   trackCareEvalSubmit,
   trackCareSubscribed,
+  trackPageView,
 } from "@/lib/analytics";
 import {
   CARE_ACCOUNTING_CODE,
@@ -162,6 +165,21 @@ describe("Clarvia Care domain rules", () => {
     expect(countryLabelFromGuideSlug("spain-uk-bereavement-checklist")).toBe(
       "Spain / United Kingdom",
     );
+    expect(
+      countryLabelFromGuideSlug("australia-uk-terminal-illness-checklist"),
+    ).toBe("Australia / United Kingdom");
+    expect(countryLabelFromGuideSlug("new-york-bereavement-checklist")).toBe(
+      "New York, United States",
+    );
+    expect(
+      countryLabelFromGuideSlug("south-africa-uk-bereavement-checklist"),
+    ).toBe("South Africa / United Kingdom");
+    expect(
+      countryLabelFromGuideSlug("dominican-republic-us-bereavement-checklist"),
+    ).toBe("Dominican Republic / United States");
+    expect(countryLabelFromGuideSlug("uae-us-bereavement-checklist")).toBe(
+      "United Arab Emirates / United States",
+    );
     expect(formatCalendarQuarter(new Date("2026-12-25T00:00:00Z"))).toBe("2026-Q4");
     expect(formatCalendarQuarter(new Date("2027-01-15T00:00:00Z"))).toBe("2027-Q1");
     expect(CARE_PRICING.eur.amountMajor).toBe(149);
@@ -218,7 +236,7 @@ describe("Clarvia Care API routes", () => {
         headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.41" },
         body: JSON.stringify({
           email: "family@example.com",
-          countries: "United States",
+          countries: "United States — SecretCountryNote98765",
           situationType: "after_death",
           situation:
             "My father passed away in Florida last week. UniqueSecretNarrative12345 about his estate.",
@@ -241,7 +259,7 @@ describe("Clarvia Care API routes", () => {
     expect(sentRawMessages[0]).toContain("To: care@clarvia.org");
     expect(sentRawMessages[0]).toContain("Reply-To: family@example.com");
 
-    // Operational alert persisted to contact.json must contain ZERO sensitive narrative or user email
+    // Operational alert persisted to contact.json must contain ZERO sensitive narrative, user email, or free-text countries
     const contactJson = fs.readFileSync(
       path.join(tmpDir, ".data", "contact.json"),
       "utf-8",
@@ -249,6 +267,7 @@ describe("Clarvia Care API routes", () => {
     expect(contactJson).toContain(json.caseRef);
     expect(contactJson).toContain("care_ops_alert");
     expect(contactJson).not.toContain("UniqueSecretNarrative12345");
+    expect(contactJson).not.toContain("SecretCountryNote98765");
     expect(contactJson).not.toContain("family@example.com");
   });
 
@@ -368,11 +387,54 @@ describe("Clarvia Care API routes", () => {
     expect(json.withdrawalRef).toMatch(/^CW-\d{4}-[0-9A-F]{4}$/);
     expect(Date.parse(json.receivedAtUtc)).not.toBeNaN();
 
-    // User receipt + care@ ops notice + contact@ lean alert
+    // Ops-first ordering prevents split-brain: care@ ops notice -> user receipt -> contact@ lean alert
     expect(sentRawMessages.length).toBeGreaterThanOrEqual(3);
-    expect(sentRawMessages[0]).toContain("To: subscriber@example.com");
-    expect(sentRawMessages[0]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
-    expect(sentRawMessages[1]).toContain("To: care@clarvia.org");
+    expect(sentRawMessages[0]).toContain("To: care@clarvia.org");
+    expect(sentRawMessages[0]).toContain("Reply-To: subscriber@example.com");
+    expect(sentRawMessages[1]).toContain("To: subscriber@example.com");
+    expect(sentRawMessages[1]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
+  });
+
+  it("blocks user withdrawal receipt if ops delivery to care@ fails (no split-brain)", async () => {
+    const sentTo: string[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("oauth2.googleapis.com/token")) {
+        return new Response(
+          JSON.stringify({ access_token: "test-token", expires_in: 3600 }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (url.includes("/messages/send")) {
+        const parsed = JSON.parse(String(init?.body || "{}")) as { raw?: string };
+        if (parsed.raw) sentTo.push(decodeGmailRawBody(parsed.raw));
+        return new Response("gmail unavailable", { status: 503 });
+      }
+      return new Response("not mocked", { status: 404 });
+    });
+
+    const res = await careWithdrawPost(
+      new NextRequest("http://localhost:3000/api/care/withdraw", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": "198.51.100.47",
+        },
+        body: JSON.stringify({
+          email: "subscriber@example.com",
+          confirmed: true,
+        }),
+      }),
+    );
+
+    expect(res.status).toBe(503);
+    expect(sentTo.length).toBeGreaterThanOrEqual(1);
+    expect(sentTo.every((msg) => /^To: care@clarvia\.org\r?$/m.test(msg))).toBe(
+      true,
+    );
+    expect(
+      sentTo.some((msg) => /^To: subscriber@example\.com\r?$/m.test(msg)),
+    ).toBe(false);
   });
 
   it("dispatches Stripe lifecycle notifications accurately (paid welcome, unpaid skip, scheduled cancel, resume, period-end delete)", async () => {
@@ -498,10 +560,147 @@ describe("Clarvia Care API routes", () => {
       { dataDir: tmpDir },
     );
     expect(ignored).toEqual({ handled: false, action: "not_care_program" });
+
+    // 6. Never-paid incomplete_expired subscription deletion must NOT send "ended" email
+    const beforeIncompleteCount = sentRawMessages.length;
+    const incompleteRes = await dispatchCareStripeNotification(
+      {
+        id: "evt_6",
+        type: "customer.subscription.deleted",
+        data: {
+          object: {
+            id: "sub_never_paid",
+            customer: "cus_123",
+            status: "incomplete_expired",
+            metadata: { program: CARE_PROGRAM_ID },
+          },
+        },
+      } as unknown as Stripe.Event,
+      fakeStripe,
+      { dataDir: tmpDir },
+    );
+    expect(incompleteRes).toEqual({
+      handled: false,
+      action: "incomplete_expired_ignored",
+    });
+    expect(sentRawMessages.length).toBe(beforeIncompleteCount);
+
+    // 7. Scheduled cancellation undone (true -> false) notifies care@ ops
+    const beforeResumeCount = sentRawMessages.length;
+    const resumedRes = await dispatchCareStripeNotification(
+      {
+        id: "evt_7",
+        type: "customer.subscription.updated",
+        data: {
+          object: {
+            id: "sub_care_1",
+            customer: "cus_123",
+            cancel_at_period_end: false,
+            metadata: { program: CARE_PROGRAM_ID },
+          },
+          previous_attributes: { cancel_at_period_end: true },
+        },
+      } as unknown as Stripe.Event,
+      fakeStripe,
+      { dataDir: tmpDir },
+    );
+    expect(resumedRes).toEqual({
+      handled: true,
+      action: "cancellation_undone_noted",
+    });
+    expect(sentRawMessages.length).toBe(beforeResumeCount + 1);
+  });
+
+  it("persists a durable non-PII care_ops_alert fallback when Stripe email delivery fails", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("oauth2.googleapis.com/token")) {
+        return new Response(
+          JSON.stringify({ access_token: "test-token", expires_in: 3600 }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response("gmail down", { status: 503 });
+    });
+
+    const fakeStripe = {} as unknown as Stripe;
+    const res = await dispatchCareStripeNotification(
+      {
+        id: "evt_fail_1",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_fail_1",
+            payment_status: "paid",
+            currency: "eur",
+            amount_total: 14900,
+            subscription: "sub_fail_1",
+            metadata: { program: CARE_PROGRAM_ID },
+            customer_details: { email: "private-user@example.com", name: "SecretName" },
+          },
+        },
+      } as unknown as Stripe.Event,
+      fakeStripe,
+      { dataDir: tmpDir },
+    );
+
+    expect(res).toEqual({
+      handled: false,
+      action: "delivery_failed_alert_enqueued",
+    });
+
+    const contactJson = fs.readFileSync(
+      path.join(tmpDir, "contact.json"),
+      "utf-8",
+    );
+    expect(contactJson).toContain("evt_fail_1");
+    expect(contactJson).toContain("cs_fail_1");
+    expect(contactJson).toContain("care_ops_alert");
+    expect(contactJson).not.toContain("private-user@example.com");
+    expect(contactJson).not.toContain("SecretName");
   });
 });
 
 describe("Clarvia Care PII-free analytics and SSR compliance", () => {
+  it("strips sensitive Stripe and identity query params from GA4 page_view paths and locations", () => {
+    expect(
+      sanitizeAnalyticsPath(
+        "/en/care?subscribed=true&session_id=cs_live_secret123&email=user@example.com&token=tok_1&currency=usd",
+      ),
+    ).toBe("/en/care?subscribed=true&currency=usd");
+    expect(
+      sanitizeAnalyticsLocation(
+        "https://clarvia.org/en/care?subscribed=true&session_id=cs_live_secret123&payment_intent=pi_123&payment_intent_client_secret=sec_1",
+      ),
+    ).toBe("https://clarvia.org/en/care?subscribed=true");
+
+    const gtagCalls: unknown[][] = [];
+    const originalWindow = globalThis.window;
+    const originalDocument = globalThis.document;
+    (globalThis as unknown as { window: Record<string, unknown> }).window = {
+      dataLayer: [],
+      gtag: (...args: unknown[]) => gtagCalls.push(args),
+      location: {
+        href: "https://clarvia.org/en/care?subscribed=true&session_id=cs_live_secret123",
+      },
+    };
+    (globalThis as unknown as { document: Record<string, unknown> }).document = {
+      title: "Clarvia Care",
+    };
+
+    try {
+      trackPageView("/en/care?subscribed=true&session_id=cs_live_secret123");
+      const serialized = JSON.stringify(gtagCalls);
+      expect(serialized).toContain("page_view");
+      expect(serialized).toContain("/en/care?subscribed=true");
+      expect(serialized).not.toContain("cs_live_secret123");
+      expect(serialized).not.toContain("session_id");
+    } finally {
+      (globalThis as unknown as { window: unknown }).window = originalWindow;
+      (globalThis as unknown as { document: unknown }).document = originalDocument;
+    }
+  });
+
   it("emits strictly coarse, PII-free GA4 event payloads", async () => {
     const gtagCalls: unknown[][] = [];
     const originalWindow = globalThis.window;
@@ -580,9 +779,12 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       expect(html, `${label} must not mention internal tooling`).not.toMatch(/antigravity/i);
     }
 
+    expect(careHtml).toContain("<h1");
+    expect(careHtml).toContain("Clarvia has your back. For as long as it takes.");
+    expect(careHtml).toContain("€149/month");
     expect(clientHtml).toContain("Clarvia has your back. For as long as it takes.");
     expect(clientHtml).toContain("Clarvia Care is operated by Clarvia ASBL");
-    expect(clientHtml).toContain("$159/month");
+    expect(clientHtml).toContain("€149/month");
     expect(clientHtml).toContain('aria-invalid="false"');
     expect(clientHtml).not.toContain('aria-invalid="true"');
     expect(clientHtml).toContain('href="/en/care/withdraw"');

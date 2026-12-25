@@ -76,11 +76,47 @@ export function trackEvent(name: string, params?: Record<string, unknown>): void
   gtag("event", name, params);
 }
 
+const SENSITIVE_ANALYTICS_QUERY_PARAMS = new Set([
+  "session_id",
+  "token",
+  "email",
+  "payment_intent",
+  "payment_intent_client_secret",
+]);
+
+export function sanitizeAnalyticsPath(rawPath: string): string {
+  const qIdx = rawPath.indexOf("?");
+  if (qIdx < 0) return rawPath;
+  const pathname = rawPath.slice(0, qIdx);
+  const params = new URLSearchParams(rawPath.slice(qIdx + 1));
+  for (const key of Array.from(params.keys())) {
+    if (SENSITIVE_ANALYTICS_QUERY_PARAMS.has(key.toLowerCase())) {
+      params.delete(key);
+    }
+  }
+  const cleanSearch = params.toString();
+  return cleanSearch ? `${pathname}?${cleanSearch}` : pathname;
+}
+
+export function sanitizeAnalyticsLocation(rawHref: string): string {
+  try {
+    const url = new URL(rawHref);
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (SENSITIVE_ANALYTICS_QUERY_PARAMS.has(key.toLowerCase())) {
+        url.searchParams.delete(key);
+      }
+    }
+    return url.toString();
+  } catch {
+    return sanitizeAnalyticsPath(rawHref);
+  }
+}
+
 export function trackPageView(path: string): void {
   if (typeof window === "undefined") return;
   trackEvent("page_view", {
-    page_path: path,
-    page_location: window.location.href,
+    page_path: sanitizeAnalyticsPath(path),
+    page_location: sanitizeAnalyticsLocation(window.location.href),
     page_title: document.title,
   });
 }
