@@ -98,6 +98,13 @@ _GITHUB_URL = "https://github.com/clarvia-org"
 _LINKEDIN_URL = "https://www.linkedin.com/company/clarvia-org"
 _LEX_ADDRESS = "lex@clarvia.org"
 _SITE_ORIGIN = "https://clarvia.org"
+_CARE_URL = f"{_SITE_ORIGIN}/en/care"
+_CARE_FOOTER_EN_TEXT = (
+    "Want hands-on help with the paperwork? Clarvia Care can handle the "
+    "research and drafting with you (free evaluation first):"
+)
+_CARE_FOOTER_EN_LINK = "Clarvia Care"
+_CARE_FOOTER_MARKER = "Want hands-on help with the paperwork? Clarvia Care"
 
 _SIGN_OFF_KEYS: tuple[str, ...] = (
     "thread_closed",
@@ -228,7 +235,10 @@ def footer_text(locale: EmailLocale | str | None = "en") -> str:
     contact = site_url(resolved, "contact")
     privacy = site_url(resolved, "privacy")
     home = site_url(resolved)
-    return "\n".join(
+    lines: list[str] = []
+    if resolved == "en":
+        lines.extend([_CARE_FOOTER_EN_TEXT, _CARE_URL, ""])
+    lines.extend(
         [
             copy["footer_donate"],
             support,
@@ -252,7 +262,8 @@ def footer_text(locale: EmailLocale | str | None = "en") -> str:
             f"{copy['footer_contact']}: {contact}",
             f"Website: {home}",
         ]
-    ).strip()
+    )
+    return "\n".join(lines).strip()
 
 
 def footer_html(locale: EmailLocale | str | None = "en") -> str:
@@ -262,6 +273,15 @@ def footer_html(locale: EmailLocale | str | None = "en") -> str:
     contact = site_url(resolved, "contact")
     privacy = site_url(resolved, "privacy")
     home = site_url(resolved)
+    care_block = ""
+    if resolved == "en":
+        care_linked = _linkify_label(
+            f"{_rstrip_colon(_CARE_FOOTER_EN_TEXT)}.",
+            _CARE_FOOTER_EN_LINK,
+            _CARE_URL,
+            _LINK_STYLE,
+        )
+        care_block = f'<p style="margin:0 0 12px">{care_linked}</p>'
     donate = _linkify_label(
         copy["footer_donate"],
         copy["footer_donate_link"],
@@ -290,6 +310,7 @@ def footer_html(locale: EmailLocale | str | None = "en") -> str:
     return (
         '<div style="font-size:13px;color:#555;font-family:sans-serif;'
         'border-top:1px solid #ddd;padding-top:12px;margin-top:24px">'
+        f"{care_block}"
         f'<p style="margin:0 0 10px">{_rstrip_colon(donate)}</p>'
         f'<p style="margin:0 0 14px">{_rstrip_colon(volunteer)}</p>'
         f'<p style="margin:0 0 14px">{_rstrip_colon(linkedin)}</p>'
@@ -329,6 +350,7 @@ def forbidden_body_fragments() -> tuple[str, ...]:
     fragments = [
         "We're happy to help with anything else",
         "Tip: long conversation threads can become difficult for Lex",
+        _CARE_FOOTER_MARKER,
     ]
     keys = (
         "footer_donate",
@@ -355,6 +377,7 @@ def boilerplate_markers() -> tuple[str, ...]:
     markers = [
         "We're happy to help with anything else.",
         "Clarvia is a nonprofit.",
+        _CARE_FOOTER_MARKER,
     ]
     seen = set(markers)
     for locale in EMAIL_LOCALES:

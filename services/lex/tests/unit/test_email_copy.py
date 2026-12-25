@@ -5,7 +5,11 @@ from __future__ import annotations
 import html as html_module
 
 import pytest
-from app.email.composition import compose_lex_email, validate_response_body
+from app.email.composition import (
+    EmailCompositionError,
+    compose_lex_email,
+    validate_response_body,
+)
 from app.email.copy import (
     EMAIL_COPY_KEYS,
     EMAIL_LOCALES,
@@ -21,6 +25,7 @@ from app.email.copy import (
     site_path_prefix,
     site_url,
 )
+from app.email.parsing import strip_lex_boilerplate
 from app.llm.source_render import insert_sources_before_signoff, render_sources_block
 
 from .conftest import make_answer_response
@@ -244,3 +249,33 @@ def test_italian_apostrophe_is_html_escaped_but_still_verifies() -> None:
     assert "un&#x27;organizzazione" in html_content
     assert html_content.count(token) == 0
     assert html_content.count(html_module.escape(token)) == 1
+
+
+def test_english_footer_includes_clarvia_care_bridge_and_non_en_excludes_it() -> None:
+    en_text = footer_text("en")
+    en_html = footer_html("en")
+    assert "https://clarvia.org/en/care" in en_text
+    assert "Clarvia Care" in en_text
+    assert 'href="https://clarvia.org/en/care"' in en_html
+    assert ">Clarvia Care</a>" in en_html
+    assert "care@clarvia.org" not in en_text.lower()
+    assert "care@clarvia.org" not in en_html.lower()
+
+    for locale in EMAIL_LOCALES:
+        if locale == "en":
+            continue
+        assert "clarvia.org/en/care" not in footer_text(locale), locale
+        assert "clarvia.org/en/care" not in footer_html(locale), locale
+        assert "Clarvia Care" not in footer_text(locale), locale
+        assert "Clarvia Care" not in footer_html(locale), locale
+
+
+def test_care_footer_stripped_on_reply_and_forbidden_in_llm_body() -> None:
+    quoted_reply = "Thank you for the info!\n\n" + footer_text("en")
+    assert strip_lex_boilerplate(quoted_reply) == "Thank you for the info!"
+
+    with pytest.raises(EmailCompositionError):
+        validate_response_body(
+            "Want hands-on help with the paperwork? Clarvia Care can help.\n\nLex."
+        )
+
