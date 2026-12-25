@@ -17,7 +17,6 @@ export interface NotificationState {
 
 export type ContactInquiryType =
   | "general"
-  | "paid_support_interest"
   | "nonprofit_services"
   | "care_ops_alert";
 
