@@ -167,6 +167,21 @@ export const SERVICES_REDIRECTS = [
   { source: "/services", destination: "/en/services", permanent: true },
 ] as const;
 
+/**
+ * Clarvia Care Wave 1 launches in English under `/en/care*`.
+ * Redirect bare `/care*` permanently and non-EN `/:lang/care*` temporarily to `/en/care*`.
+ */
+export const CARE_REDIRECTS = [
+  { source: "/care", destination: "/en/care", permanent: true },
+  { source: "/care/:slug*", destination: "/en/care/:slug*", permanent: true },
+  { source: "/fr/care", destination: "/en/care", permanent: false },
+  { source: "/fr/care/:slug*", destination: "/en/care/:slug*", permanent: false },
+  { source: "/de/care", destination: "/en/care", permanent: false },
+  { source: "/de/care/:slug*", destination: "/en/care/:slug*", permanent: false },
+  { source: "/lu/care", destination: "/en/care", permanent: false },
+  { source: "/lu/care/:slug*", destination: "/en/care/:slug*", permanent: false },
+] as const;
+
 /** hreflang map for a path after the language prefix (`""` for home, `"contact"` for /{lang}/contact). */
 export function hreflangLanguages(pathAfterLang = ""): Record<string, string> {
   const suffix = pathAfterLang ? `/${pathAfterLang}` : "";

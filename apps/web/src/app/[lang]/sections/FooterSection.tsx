@@ -22,6 +22,9 @@ export default function FooterSection({ lang }: { lang: Lang }) {
       links: [
         { href: siteAskHref(lang), label: tr(lang, "Ask Clarvia") },
         { href: `/${lang}/guidance`, label: tr(lang, "Guidance") },
+        ...(lang === "en"
+          ? [{ href: "/en/care", label: "Clarvia Care" }]
+          : []),
       ],
     },
     {
@@ -138,6 +141,9 @@ export default function FooterSection({ lang }: { lang: Lang }) {
             "Zougänglechkeet",
           ),
         },
+        ...(lang === "en"
+          ? [{ href: "/en/care/withdraw", label: "Withdraw from contract" }]
+          : []),
         {
           href: "/en/research",
           label: l(lang, "Research", "Recherche (EN)", "Forschung (EN)", "Fuerschung (EN)"),

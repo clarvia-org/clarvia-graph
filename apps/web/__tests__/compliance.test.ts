@@ -156,10 +156,17 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
       "/api/demand-poll",
       "/api/ask",
       "/api/donate",
+      "/api/care/evaluate",
+      "/api/care/checkout",
+      "/api/care/withdraw",
       "/ask",
       "/ask/sent",
       "/en/ask",
       "/fr/ask/sent",
+      "/care",
+      "/en/care",
+      "/en/care/terms",
+      "/en/care/withdraw",
       "/en/checklist",
       "/de/checklist",
       "/contact",
@@ -231,6 +238,7 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
       ASK_REF_STORAGE_KEY,
       ASK_MARKET_STORAGE_KEY,
       "clarvia-donation-tracked-*",
+      "clarvia-care-tracked-*",
       PATRON_PENDING_NAME_STORAGE_KEY,
       GA_MEASUREMENT_ID,
       "_ga",
@@ -268,6 +276,9 @@ describe("Code-to-privacy-policy parity and consent consistency", () => {
       );
       expect(section5, `${lang} sec. 5 missing nonprofit services disclosure`).toMatch(
         /peer-nonprofit services|services payants de Clarvia destinés aux associations|kostenpflichtigen Angeboten für Non-Profits/,
+      );
+      expect(section5, `${lang} sec. 5 missing Clarvia Care disclosure`).toContain(
+        "Clarvia Care",
       );
 
       // Section 6 includes Art. 20 data portability
@@ -309,6 +320,7 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
       expect(legalHtml, `/${lang}/legal`).toContain("F15680");
       expect(legalHtml, `/${lang}/legal`).toContain("46, Rue de la Lavande");
       expect(legalHtml, `/${lang}/legal`).toContain("2024/1689");
+      expect(legalHtml, `/${lang}/legal`).toContain("Clarvia Care");
       expect(legalHtml, `/${lang}/legal`).toContain('dir="ltr"');
       expect(legalHtml, `/${lang}/legal`).toContain(`/${lang}/privacy`);
       expect(legalHtml, `/${lang}/legal`).toContain(`/${lang}/accessibility`);
@@ -344,6 +356,10 @@ describe("Legal, accessibility, privacy pages, and form ARIA", () => {
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/privacy"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/accessibility"`);
       expect(html, `footer ${lang}`).toContain(`href="/${lang}/services"`);
+      if (lang === "en") {
+        expect(html, "footer en care link").toContain('href="/en/care"');
+        expect(html, "footer en withdraw link").toContain('href="/en/care/withdraw"');
+      }
     }
   });
 
@@ -628,6 +644,8 @@ describe("API validation and no-store cache headers", () => {
     expect(
       switchLangPath("/en/guide/us-bereavement-checklist", "fr", new URLSearchParams("topic=services")),
     ).toBe("/fr/guidance");
+    expect(switchLangPath("/en/care", "fr")).toBe("/fr/guidance");
+    expect(switchLangPath("/en/care/terms", "de")).toBe("/de/guidance");
 
     for (const lang of LANGUAGES) {
       expect(resolveServicesSubject("", lang, true)).toBe(SERVICES_SUBJECT_BY_LANG[lang]);

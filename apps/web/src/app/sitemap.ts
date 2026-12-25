@@ -134,6 +134,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${BASE_URL}/en/care`,
+      lastModified: new Date("2026-12-25"),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/en/care/terms`,
+      lastModified: new Date("2026-12-25"),
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
       url: `${BASE_URL}/ask`,
       lastModified: new Date("2026-12-22"),
       changeFrequency: "weekly",

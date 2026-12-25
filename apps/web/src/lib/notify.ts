@@ -18,7 +18,8 @@ export interface NotificationState {
 export type ContactInquiryType =
   | "general"
   | "paid_support_interest"
-  | "nonprofit_services";
+  | "nonprofit_services"
+  | "care_ops_alert";
 
 export interface ContactEntry {
   id?: string;
@@ -289,7 +290,7 @@ export function encodeMimeHeaderWord(value: string): string {
   return chunks.join("\r\n ");
 }
 
-function formatAddressHeader(displayName: string, email: string): string {
+export function formatAddressHeader(displayName: string, email: string): string {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = stripHeaderControlChars(displayName)
     .replace(/["\\<>]/g, "")
@@ -388,33 +389,53 @@ export function buildContactEmail(
   config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
 ): { subject: string; rawMime: string } {
   const isServices = entry.inquiryType === "nonprofit_services";
-  const tag = isServices ? "[Clarvia Services]" : "[Clarvia Contact]";
+  const isCareAlert = entry.inquiryType === "care_ops_alert";
+  const tag = isCareAlert
+    ? "[Clarvia Care Alert]"
+    : isServices
+      ? "[Clarvia Services]"
+      : "[Clarvia Contact]";
   const cleanSubject = stripHeaderControlChars(entry.subject).slice(0, 140);
   const cleanName = stripHeaderControlChars(entry.name).slice(0, 80);
-  const fallbackTopic = isServices ? "Nonprofit services inquiry" : "Website contact";
-  const subject = `${tag} ${cleanSubject || fallbackTopic}${cleanName ? ` - ${cleanName}` : ""}`;
-  const hasSafeReplyTo = isSafeMimeHeaderEmail(entry.email);
+  const fallbackTopic = isCareAlert
+    ? "Clarvia Care operational notice"
+    : isServices
+      ? "Nonprofit services inquiry"
+      : "Website contact";
+  const subject = isCareAlert
+    ? `${tag} ${cleanSubject || fallbackTopic}`
+    : `${tag} ${cleanSubject || fallbackTopic}${cleanName ? ` - ${cleanName}` : ""}`;
+  const hasSafeReplyTo = !isCareAlert && isSafeMimeHeaderEmail(entry.email);
 
-  const bodyLines = [
-    isServices
-      ? "New nonprofit services inquiry from clarvia.org"
-      : "New contact message from clarvia.org",
-    "",
-    `From: ${stripHeaderControlChars(entry.name)} <${stripHeaderControlChars(entry.email)}>`,
-    `Inquiry type: ${entry.inquiryType ?? "general"}`,
-    `Locale: ${entry.locale}`,
-    `Submitted (UTC): ${entry.date}`,
-    ...(cleanSubject ? [`Subject: ${cleanSubject}`] : []),
-    ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
-    "",
-    "--- Message ---",
-    normalizeBodyText(entry.message),
-    "",
-    "---",
-    hasSafeReplyTo
-      ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
-      : "Reply-To was omitted because the submitted email address contained non-standard characters; see the From line above.",
-  ];
+  const bodyLines = isCareAlert
+    ? [
+        "Operational alert from clarvia.org (no sensitive case content included).",
+        "",
+        `Submitted (UTC): ${entry.date}`,
+        ...(entry.id ? [`Alert ID: ${entry.id}`] : []),
+        "",
+        normalizeBodyText(entry.message),
+      ]
+    : [
+        isServices
+          ? "New nonprofit services inquiry from clarvia.org"
+          : "New contact message from clarvia.org",
+        "",
+        `From: ${stripHeaderControlChars(entry.name)} <${stripHeaderControlChars(entry.email)}>`,
+        `Inquiry type: ${entry.inquiryType ?? "general"}`,
+        `Locale: ${entry.locale}`,
+        `Submitted (UTC): ${entry.date}`,
+        ...(cleanSubject ? [`Subject: ${cleanSubject}`] : []),
+        ...(entry.id ? [`Reference ID: ${entry.id}`] : []),
+        "",
+        "--- Message ---",
+        normalizeBodyText(entry.message),
+        "",
+        "---",
+        hasSafeReplyTo
+          ? "Reply directly to this email to answer the sender (Reply-To is set to their address)."
+          : "Reply-To was omitted because the submitted email address contained non-standard characters; see the From line above.",
+      ];
 
   const rawMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Website", config.senderEmail),
@@ -470,7 +491,7 @@ export function buildFeedbackEmail(
   return { subject, rawMime };
 }
 
-function buildPlainTextMime(params: {
+export function buildPlainTextMime(params: {
   from: string;
   to: string;
   replyTo?: string;
@@ -635,7 +656,7 @@ async function acquireSendToken(
   }
 }
 
-async function sendViaGmailApi(
+export async function sendViaGmailApi(
   config: GmailNotifyConfig,
   rawMime: string,
   timeoutMs: number,

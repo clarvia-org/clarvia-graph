@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import {
   ASK_PATH_REDIRECTS,
+  CARE_REDIRECTS,
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
   RESEARCH_REDIRECTS,
@@ -54,6 +55,7 @@ const nextConfig: NextConfig = {
       ...RESEARCH_REDIRECTS,
       ...RESOURCES_REDIRECTS,
       ...SERVICES_REDIRECTS,
+      ...CARE_REDIRECTS,
     ];
   },
 };

@@ -20,7 +20,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Statutory imprint, legal identity, hosting details, open licensing, and EU AI Act Article 50 transparency disclosures for Clarvia ASBL (RCS Luxembourg F15680).",
     title: "Legal Notice & AI Transparency",
-    lastUpdated: "Last updated: 5 December 2026",
+    lastUpdated: "Last updated: 25 December 2026",
     sections: [
       {
         heading: "1. Publisher and legal identity",
@@ -55,6 +55,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
         body: [
           "In accordance with Article 50 of Regulation (EU) 2024/1689 (EU Artificial Intelligence Act), Clarvia discloses where artificial intelligence systems are used in its public services:",
           "• Ask Clarvia (Lex): Inquiries submitted via Ask Clarvia or sent to Lex by email are processed by an automated guidance pipeline using large language models and verification scripts to research official sources, translate messages, and compose structured replies. Replies are signed Lex at Clarvia, may be sent automatically without prior human review, and include official source links so families can verify every step.",
+          "• Clarvia Care (optional hands-on support): Third-party artificial intelligence and large language model tools assist our team with research and document drafting; every substantive outgoing reply is reviewed by our team before sending.",
           "• Published multilingual guidance: AI assists with source discovery, drafting, and translation across 14 languages. Published pages undergo automated citation and schema checks plus ongoing staff and community review.",
           "• Clarvia Consequence Graph: Formal checklist assertions in Clarvia Graph require human reviewer approval under our public Review Policy; AI-assisted records remain labelled as AI-assisted after approval.",
         ],
@@ -102,7 +103,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Mentions légales, identité de l’association, hébergement, licences ouvertes et informations de transparence au titre de l’article 50 du règlement européen sur l’IA pour Clarvia ASBL (RCS Luxembourg F15680).",
     title: "Mentions légales et transparence IA",
-    lastUpdated: "Dernière mise à jour : 5 décembre 2026",
+    lastUpdated: "Dernière mise à jour : 25 décembre 2026",
     sections: [
       {
         heading: "1. Éditeur et identité légale",
@@ -137,6 +138,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
         body: [
           "Conformément à l’article 50 du règlement (UE) 2024/1689 (AI Act), Clarvia informe les utilisateurs de l’usage de systèmes d’intelligence artificielle dans ses services publics :",
           "• Demandez à Clarvia (Lex) : Les questions envoyées via le formulaire ou par e-mail à Lex sont traitées par un système automatisé utilisant de grands modèles linguistiques et des scripts de vérification afin de rechercher des sources officielles, traduire les messages et préparer une réponse structurée. Les réponses sont signées Lex chez Clarvia, peuvent être envoyées automatiquement sans relecture humaine préalable et incluent des liens vers les sources officielles.",
+          "• Clarvia Care (accompagnement facultatif) : Des outils tiers d’intelligence artificielle et de grands modèles linguistiques aident notre équipe pour la recherche et la préparation des projets de documents ; chaque réponse substantielle est vérifiée par notre équipe avant envoi.",
           "• Guides multilingues publiés : L’IA aide à repérer les sources, rédiger et traduire les guides en 14 langues. Les pages publiées font l’objet de contrôles automatisés des citations et schémas ainsi que de révisions par l’équipe et les contributeurs.",
           "• Clarvia Graph : Les assertions formelles publiées dans la liste de démarches nécessitent une approbation humaine selon notre politique de révision publique ; les fiches assistées par IA restent signalées comme telles après validation.",
         ],
@@ -184,7 +186,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Impressum, rechtliche Angaben, Hosting, offene Lizenzen und Transparenzhinweise gemäß Artikel 50 der EU-KI-Verordnung für Clarvia ASBL (RCS Luxemburg F15680).",
     title: "Impressum & KI-Transparenz",
-    lastUpdated: "Zuletzt aktualisiert: 5. Dezember 2026",
+    lastUpdated: "Zuletzt aktualisiert: 25. Dezember 2026",
     sections: [
       {
         heading: "1. Anbieter und rechtliche Angaben",
@@ -219,6 +221,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
         body: [
           "Gemäß Artikel 50 der Verordnung (EU) 2024/1689 (EU-KI-Verordnung) legt Clarvia offen, wo Systeme künstlicher Intelligenz eingesetzt werden:",
           "• Clarvia fragen (Lex): Anfragen über das Formular oder per E-Mail an Lex werden von einer automatisierten Informations-Pipeline mit großen Sprachmodellen und Prüfskripten verarbeitet, um offizielle Quellen zu recherchieren, Nachrichten zu übersetzen und strukturierte Antworten zu erstellen. Antworten werden mit Lex bei Clarvia signiert, können automatisch ohne vorherige menschliche Prüfung versendet werden und enthalten Links zu den amtlichen Quellen.",
+          "• Clarvia Care (optionale Unterstützung): Drittanbieter-Werkzeuge der künstlichen Intelligenz und große Sprachmodelle unterstützen unser Team bei Recherche und Dokumentenentwürfen; jede inhaltliche Antwort wird vor dem Versand von unserem Team geprüft.",
           "• Veröffentlichte mehrsprachige Leitfäden: KI unterstützt bei Quellenrecherche, Entwurf und Übersetzung in 14 Sprachen. Veröffentlichte Seiten durchlaufen automatisierte Quellen- und Schemaprüfungen sowie laufende Prüfungen durch Team und Community.",
           "• Clarvia Graph: Formale Checklisten-Aussagen im Clarvia Graph erfordern vor Veröffentlichung eine menschliche Freigabe gemäß unserer öffentlichen Review Policy; KI-gestützte Datensätze bleiben auch nach Freigabe entsprechend gekennzeichnet.",
         ],
@@ -266,7 +269,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Rechtlech Identitéit, Hosting, oppe Lizenzen an Transparenz-Informatiounen nom Artikel 50 vum EU AI Act fir Clarvia ASBL (RCS Lëtzebuerg F15680).",
     title: "Rechtlech Hiwäiser & KI-Transparenz",
-    lastUpdated: "Lescht Aktualiséierung: 5. Dezember 2026",
+    lastUpdated: "Lescht Aktualiséierung: 25. Dezember 2026",
     sections: [
       {
         heading: "1. Editeur a juristesch Identitéit",
@@ -301,6 +304,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
         body: [
           "Geméiss Artikel 50 vun der EU-Veruerdnung 2024/1689 (EU AI Act) informéiert Clarvia iwwer den Asaz vu kënschtlecher Intelligenz:",
           "• Frot Clarvia (Lex): Froen iwwer de Formulaire oder per E-Mail u Lex gi vun enger automatiséierter Pipeline mat grousse Sproochmodeller a Verifizéierungsskripter verschafft, fir offiziell Quellen ze recherchéieren, Noriichten ze iwwersetzen a strukturéiert Äntwerten ze erstellen. D’Äntwerte si mat Lex bei Clarvia ënnerschriwwen, kënnen automatesch ouni virdru mënschlech Kontroll geschéckt ginn a enthalen offiziell Quellelinken.",
+          "• Clarvia Care (optional Ënnerstëtzung): Drëttubidder-KI-Tools a grouss Sproochmodeller hëllefen eiser Ekipp bei der Recherche a beim Entwerfe vun Dokumenter; all inhaltlech Äntwert gëtt virum Schécke vun eiser Ekipp iwwerpréift.",
           "• Verëffentlecht méisproocheg Guiden: KI hëlleft bei der Quellensich, dem Entworf an der Iwwersetzung a 14 Sproochen. All Säite ginn automatiséiert op Quellen a Schema gepréift a vum Team a Contributeure weider kontrolléiert.",
           "• Clarvia Graph: Formal Checklëscht-Aussoen am Clarvia Graph musse virun der Verëffentlechung vun engem Mënsch no eiser ëffentlecher Review Policy approuvéiert ginn; KI-ënnerstëtzt Donnéeë bleiwen als solch markéiert.",
         ],
