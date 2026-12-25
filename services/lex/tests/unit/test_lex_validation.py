@@ -93,6 +93,17 @@ def test_footer_in_body_rejected() -> None:
     _assert_code(exc, "footer_in_body")
 
 
+def test_care_footer_in_body_rejected_before_composition() -> None:
+    resp = make_answer_response(
+        body_markdown=(
+            "Want hands-on help with the paperwork? Clarvia Care can help [1].\n\nLex."
+        )
+    )
+    with pytest.raises(LexValidationError) as exc:
+        validate_lex_response(resp)
+    _assert_code(exc, "footer_in_body")
+
+
 def test_donation_in_body_rejected() -> None:
     resp = make_answer_response(
         body_markdown="Consider making a donation today [1].\n\nLex."

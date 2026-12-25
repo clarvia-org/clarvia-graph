@@ -35,6 +35,7 @@ _CONTINUATION_MARKERS = (
     "we're happy to help with anything else",
 )
 _FOOTER_MARKERS = (
+    "want hands-on help with the paperwork?",
     "clarvia is a nonprofit",
     "lex is clarvia's ai-powered information service",
     "we're also looking for volunteers",
