@@ -104,7 +104,7 @@ _CARE_FOOTER_EN_TEXT = (
     "research and drafting with you (free evaluation first):"
 )
 _CARE_FOOTER_EN_LINK = "Clarvia Care"
-_CARE_FOOTER_MARKER = "Want hands-on help with the paperwork? Clarvia Care"
+_CARE_FOOTER_MARKER = "Want hands-on help with the paperwork?"
 
 _SIGN_OFF_KEYS: tuple[str, ...] = (
     "thread_closed",

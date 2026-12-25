@@ -274,8 +274,16 @@ def test_care_footer_stripped_on_reply_and_forbidden_in_llm_body() -> None:
     quoted_reply = "Thank you for the info!\n\n" + footer_text("en")
     assert strip_lex_boilerplate(quoted_reply) == "Thank you for the info!"
 
+    wrapped_html_quote = (
+        "Follow up question here.\n\n"
+        "Want hands-on help with the paperwork?\n"
+        "Clarvia Care can handle the research and drafting with you "
+        "(free evaluation first).\n\n"
+        "Clarvia is a nonprofit."
+    )
+    assert strip_lex_boilerplate(wrapped_html_quote) == "Follow up question here."
+
     with pytest.raises(EmailCompositionError):
         validate_response_body(
             "Want hands-on help with the paperwork? Clarvia Care can help.\n\nLex."
         )
-
