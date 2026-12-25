@@ -8,7 +8,6 @@ import { describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
 import { POST as askPost } from "@/app/api/ask/route";
 import { POST as contactPost } from "@/app/api/contact/route";
-import { POST as demandPollPost } from "@/app/api/demand-poll/route";
 import { POST as feedbackPost } from "@/app/api/feedback/route";
 import { POST as internalStripePost } from "@/app/api/internal/automation/stripe/process/route";
 import LegalNoticePage from "@/app/[lang]/legal/page";
@@ -153,7 +152,6 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
     // Must NOT receive 7-day CDN cache
     for (const excluded of [
       "/api/contact",
-      "/api/demand-poll",
       "/api/ask",
       "/api/donate",
       "/api/care/evaluate",
@@ -458,127 +456,26 @@ describe("API validation and no-store cache headers", () => {
     expect(internalRes.headers.get("cdn-cache-control")).toBe("no-store");
   });
 
-  it("validates /api/demand-poll payloads, updates tasks by voteId, and emits no-store headers", async () => {
-    const badSlug = await demandPollPost(
-      new NextRequest("http://localhost:3000/api/demand-poll", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.10" },
-        body: JSON.stringify({
-          action: "vote",
-          slug: "canada-bereavement-checklist",
-          locale: "en",
-          choice: "yes",
-          offerVersion: "admin-help-500-v1",
-        }),
-      }),
-    );
-    expect(badSlug.status).toBe(400);
-    expect(badSlug.headers.get("cache-control")).toBe("private, no-store");
-    expect(badSlug.headers.get("cdn-cache-control")).toBe("no-store");
-
-    const badChoice = await demandPollPost(
-      new NextRequest("http://localhost:3000/api/demand-poll", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.11" },
-        body: JSON.stringify({
-          action: "vote",
-          slug: "us-bereavement-checklist",
-          locale: "en",
-          choice: "maybe",
-          offerVersion: "admin-help-500-v1",
-        }),
-      }),
-    );
-    expect(badChoice.status).toBe(400);
-    expect(badChoice.headers.get("cache-control")).toBe("private, no-store");
-    expect(badChoice.headers.get("cdn-cache-control")).toBe("no-store");
-
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clarvia-poll-"));
-    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpDir);
-    try {
-      const voteRes = await demandPollPost(
-        new NextRequest("http://localhost:3000/api/demand-poll", {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.12" },
-          body: JSON.stringify({
-            action: "vote",
-            slug: "us-bereavement-checklist",
-            locale: "en",
-            choice: "yes",
-            offerVersion: "admin-help-500-v1",
-          }),
-        }),
-      );
-      expect(voteRes.status).toBe(200);
-      expect(voteRes.headers.get("cache-control")).toBe("private, no-store");
-      expect(voteRes.headers.get("cdn-cache-control")).toBe("no-store");
-      const voteJson = (await voteRes.json()) as { ok: boolean; voteId: string };
-      expect(voteJson.ok).toBe(true);
-      expect(voteJson.voteId).toMatch(/^[0-9a-f-]{36}$/i);
-
-      const tasksRes = await demandPollPost(
-        new NextRequest("http://localhost:3000/api/demand-poll", {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.13" },
-          body: JSON.stringify({
-            action: "tasks",
-            voteId: voteJson.voteId,
-            tasks: ["contact_agencies", "prefill_forms", "contact_agencies"],
-          }),
-        }),
-      );
-      expect(tasksRes.status).toBe(200);
-      expect(tasksRes.headers.get("cache-control")).toBe("private, no-store");
-      expect(tasksRes.headers.get("cdn-cache-control")).toBe("no-store");
-
-      const saved = JSON.parse(
-        fs.readFileSync(path.join(tmpDir, ".data", "demand-poll.json"), "utf-8"),
-      ) as Array<{ id: string; choice: string; tasks: string[] }>;
-      expect(saved).toHaveLength(1);
-      expect(saved[0].id).toBe(voteJson.voteId);
-      expect(saved[0].choice).toBe("yes");
-      expect(saved[0].tasks).toEqual(["contact_agencies", "prefill_forms"]);
-
-      const missingRes = await demandPollPost(
-        new NextRequest("http://localhost:3000/api/demand-poll", {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.14" },
-          body: JSON.stringify({
-            action: "tasks",
-            voteId: "11111111-1111-4111-8111-111111111111",
-            tasks: ["map_steps"],
-          }),
-        }),
-      );
-      expect(missingRes.status).toBe(404);
-      expect(missingRes.headers.get("cache-control")).toBe("private, no-store");
-      expect(missingRes.headers.get("cdn-cache-control")).toBe("no-store");
-    } finally {
-      cwdSpy.mockRestore();
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-
-  it("persists Art. 6(1)(b) legalBasis for paid_support_interest and nonprofit_services inquiries and Art. 6(1)(f) for general contact", async () => {
+  it("persists Art. 6(1)(b) legalBasis for nonprofit_services inquiries, Art. 6(1)(f) for general contact, and rejects retired inquiry types", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clarvia-contact-"));
     const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpDir);
     vi.stubEnv("TURNSTILE_SECRET", "");
     try {
-      const paidRes = await contactPost(
+      const retiredRes = await contactPost(
         new NextRequest("http://localhost:3000/api/contact", {
           method: "POST",
           headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.21" },
           body: JSON.stringify({
-            name: "Guide demand poll respondent",
+            name: "Former poll respondent",
             email: "interest@example.com",
-            subject: "Paid admin support interest ($500 pilot): us-bereavement-checklist",
-            message: "Offer version: admin-help-500-v1",
+            subject: "Legacy inquiry",
+            message: "Hello",
             locale: "en",
             inquiryType: "paid_support_interest",
           }),
         }),
       );
-      expect(paidRes.status).toBe(200);
+      expect(retiredRes.status).toBe(400);
 
       const servicesRes = await contactPost(
         new NextRequest("http://localhost:3000/api/contact", {
@@ -614,16 +511,12 @@ describe("API validation and no-store cache headers", () => {
       const saved = JSON.parse(
         fs.readFileSync(path.join(tmpDir, ".data", "contact.json"), "utf-8"),
       ) as Array<{ email: string; legalBasis: string }>;
-      expect(saved).toHaveLength(3);
+      expect(saved).toHaveLength(2);
       expect(saved[0]).toMatchObject({
-        email: "interest@example.com",
-        legalBasis: "art_6_1_b_precontractual",
-      });
-      expect(saved[1]).toMatchObject({
         email: "director@hospice.example",
         legalBasis: "art_6_1_b_precontractual",
       });
-      expect(saved[2]).toMatchObject({
+      expect(saved[1]).toMatchObject({
         email: "general@example.com",
         legalBasis: "art_6_1_f_inquiry",
       });

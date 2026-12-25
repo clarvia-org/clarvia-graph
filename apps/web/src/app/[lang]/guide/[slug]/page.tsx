@@ -36,12 +36,10 @@ import {
   careHrefForGuide,
   isCarePilotGuide,
 } from "@/lib/care";
-import { isDemandPollPilotPage } from "@/lib/demand-poll";
 import { isPatronCalloutEligibleGuide } from "@/content/associate-members";
 import { adsLanguageCode, l } from "@/lib/i18n";
 import PatronCtaLink from "@/components/PatronCtaLink";
 import GuideCtaClient from "./GuideCtaClient";
-import GuideDemandPoll from "./GuideDemandPoll";
 import GuideShareLinkBox from "./GuideShareLinkBox";
 import UsStateLookup from "./UsStateLookup";
 
@@ -573,11 +571,7 @@ export default async function CorridorGuidePage({
           />
         ) : null}
 
-        {showCareOffer ? (
-          <GuideCareCard guide={guide} />
-        ) : isDemandPollPilotPage(lang, guide.slug) ? (
-          <GuideDemandPoll slug={guide.slug} lang={lang} />
-        ) : null}
+        {showCareOffer ? <GuideCareCard guide={guide} /> : null}
 
         {/* Structural SEO Hub Section: 'If the Deceased or an Heir Lives Abroad' */}
         {!isCrossBorder && !isSubdivision ? (

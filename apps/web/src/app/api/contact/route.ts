@@ -28,7 +28,7 @@ const contactSchema = z.object({
   message: z.string().trim().min(1, "Name, email, and message are required").max(10_000),
   locale: z.enum(LANGUAGES).optional().default("en"),
   inquiryType: z
-    .enum(["general", "paid_support_interest", "nonprofit_services"])
+    .enum(["general", "nonprofit_services"])
     .optional()
     .default("general"),
   turnstileToken: z.string().max(4096).optional().default(""),
@@ -104,7 +104,6 @@ export async function POST(req: NextRequest) {
     }
 
     const nowIso = new Date().toISOString();
-    const shouldNotify = inquiryType !== "paid_support_interest";
 
     const entry: ContactEntry = {
       id: randomUUID(),
@@ -115,19 +114,16 @@ export async function POST(req: NextRequest) {
       locale,
       inquiryType,
       legalBasis:
-        inquiryType === "paid_support_interest" || inquiryType === "nonprofit_services"
+        inquiryType === "nonprofit_services"
           ? "art_6_1_b_precontractual"
           : "art_6_1_f_inquiry",
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
       date: nowIso,
-      notification: createInitialNotificationState(shouldNotify, nowIso),
+      notification: createInitialNotificationState(true, nowIso),
     };
 
     await appendJsonArrayEntry(contactFile, entry);
-
-    if (shouldNotify) {
-      await triggerNotificationDrain({ dataDir });
-    }
+    await triggerNotificationDrain({ dataDir });
 
     return NextResponse.json({ ok: true }, { headers: withNoStoreHeaders() });
   } catch (err: unknown) {

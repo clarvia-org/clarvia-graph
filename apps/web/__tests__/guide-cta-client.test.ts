@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -21,17 +19,11 @@ import GuideCtaClient, {
   buildGuideFocusPrompt,
   formatInitialGuidePrefill,
 } from "@/app/[lang]/guide/[slug]/GuideCtaClient";
-import GuideDemandPoll from "@/app/[lang]/guide/[slug]/GuideDemandPoll";
 import UsStateLookup, {
   buildStateAskPrefill,
 } from "@/app/[lang]/guide/[slug]/UsStateLookup";
 import { getSubdivisionSpokesForHub } from "@/content/corridor-guides";
 import { getUsStateReferences } from "@/content/us-states-reference";
-import {
-  DEMAND_POLL_OFFER_VERSION,
-  formatDemandPollContactMessage,
-  isDemandPollPilotPage,
-} from "@/lib/demand-poll";
 
 describe("GuideCtaClient", () => {
   it("normalizes initial prefill whitespace and legacy trailing colons/semicolons", () => {
@@ -141,66 +133,6 @@ describe("GuideCtaClient", () => {
         expect(decodedHtml, `${lang}/${slug}`).not.toContain("“”");
       }
     }
-  });
-});
-
-describe("GuideDemandPoll", () => {
-  it("gates the pilot strictly to /en/guide/us-bereavement-checklist", () => {
-    expect(isDemandPollPilotPage("en", "us-bereavement-checklist")).toBe(true);
-    expect(isDemandPollPilotPage("tr", "turkey-bereavement-checklist")).toBe(false);
-    expect(isDemandPollPilotPage("es", "argentina-bereavement-checklist")).toBe(false);
-    expect(isDemandPollPilotPage("en", "canada-bereavement-checklist")).toBe(false);
-    expect(isDemandPollPilotPage("es", "us-bereavement-checklist")).toBe(false);
-  });
-
-  it("renders the $500 boolean question without Turnstile, email inputs, or em/en dashes", () => {
-    const html = renderToStaticMarkup(
-      createElement(GuideDemandPoll, {
-        slug: "us-bereavement-checklist",
-        lang: "en",
-      }),
-    );
-    const decoded = html
-      .replace(/&#x27;/g, "'")
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, "&");
-
-    expect(decoded).toContain("Would you pay for hands-on help with the paperwork?");
-    expect(decoded).toContain("$500");
-    expect(decoded).toContain(
-      "Contact government agencies to clarify requirements and exact filing addresses",
-    );
-    expect(decoded).toContain("Yes, I’d pay $500 for this");
-    expect(decoded).toContain("No, the free guide is enough");
-    expect(decoded).not.toMatch(/[—–]/);
-    expect(decoded).not.toContain('type="email"');
-    expect(decoded).not.toContain("Keep me posted");
-    expect(decoded).not.toContain("challenges.cloudflare.com");
-
-    const source = fs.readFileSync(
-      path.resolve(
-        __dirname,
-        "../src/app/[lang]/guide/[slug]/GuideDemandPoll.tsx",
-      ),
-      "utf8",
-    );
-    expect(source).not.toMatch(/[—–]/);
-  });
-
-  it("formats selected task options cleanly for /api/contact", () => {
-    const emptyMsg = formatDemandPollContactMessage("us-bereavement-checklist", []);
-    expect(emptyMsg).toContain(`Offer version: ${DEMAND_POLL_OFFER_VERSION}`);
-    expect(emptyMsg).toContain("Guide slug: us-bereavement-checklist");
-    expect(emptyMsg).toContain("- None selected");
-
-    const multiMsg = formatDemandPollContactMessage("us-bereavement-checklist", [
-      "contact_agencies",
-      "prefill_forms",
-      "contact_agencies",
-    ]);
-    expect(multiMsg).toContain("- Contacting government agencies to clarify requirements");
-    expect(multiMsg).toContain("- Pre-filling required forms for me to review & send");
-    expect(multiMsg.match(/Contacting government agencies/g)).toHaveLength(1);
   });
 });
 

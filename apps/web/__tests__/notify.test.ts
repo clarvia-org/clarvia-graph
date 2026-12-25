@@ -192,7 +192,7 @@ describe("Durable outbox delivery, isolation, backoff, and fault tolerance", () 
     expect(state).toBeDefined();
   });
 
-  it("delivers contact and feedback alerts to contact@clarvia.org, skips poll leads and legacy entries, and marks self-sends UNREAD", async () => {
+  it("delivers contact and feedback alerts to contact@clarvia.org, skips legacy entries, and marks self-sends UNREAD", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "clarvia-notify-ok-"));
     const dataDir = path.join(tmpDir, ".data");
     fs.mkdirSync(dataDir, { recursive: true });
@@ -250,22 +250,9 @@ describe("Durable outbox delivery, isolation, backoff, and fault tolerance", () 
     vi.stubGlobal("fetch", fetchMock);
 
     try {
-      const pollRes = await contactPost(
-        new NextRequest("http://localhost:3000/api/contact", {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.31" },
-          body: JSON.stringify({
-            name: "Guide demand poll respondent",
-            email: "poll@example.org",
-            subject: "Paid admin support interest ($500 pilot): us-bereavement-checklist",
-            message: "Offer version: admin-help-500-v1",
-            locale: "en",
-            inquiryType: "paid_support_interest",
-          }),
-        }),
-      );
-      expect(pollRes.status).toBe(200);
-      expect(sentRawMimes).toHaveLength(0);
+      expect(
+        createInitialNotificationState(false, "2026-12-26T00:00:00.000Z").status,
+      ).toBe("skipped");
 
       const servicesRes = await contactPost(
         new NextRequest("http://localhost:3000/api/contact", {
@@ -312,11 +299,10 @@ describe("Durable outbox delivery, isolation, backoff, and fault tolerance", () 
       const savedContacts = JSON.parse(
         fs.readFileSync(path.join(dataDir, "contact.json"), "utf-8"),
       ) as ContactEntry[];
-      expect(savedContacts).toHaveLength(3);
+      expect(savedContacts).toHaveLength(2);
       expect(savedContacts[0].notification).toBeUndefined();
-      expect(savedContacts[1].notification?.status).toBe("skipped");
-      expect(savedContacts[2].notification?.status).toBe("sent");
-      expect(savedContacts[2].notification?.providerMessageId).toBe("gmail-msg-1");
+      expect(savedContacts[1].notification?.status).toBe("sent");
+      expect(savedContacts[1].notification?.providerMessageId).toBe("gmail-msg-1");
 
       const savedFeedback = JSON.parse(
         fs.readFileSync(path.join(dataDir, "feedback.json"), "utf-8"),
