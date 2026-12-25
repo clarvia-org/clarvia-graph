@@ -76,11 +76,47 @@ export function trackEvent(name: string, params?: Record<string, unknown>): void
   gtag("event", name, params);
 }
 
+const SENSITIVE_ANALYTICS_QUERY_PARAMS = new Set([
+  "session_id",
+  "token",
+  "email",
+  "payment_intent",
+  "payment_intent_client_secret",
+]);
+
+export function sanitizeAnalyticsPath(rawPath: string): string {
+  const qIdx = rawPath.indexOf("?");
+  if (qIdx < 0) return rawPath;
+  const pathname = rawPath.slice(0, qIdx);
+  const params = new URLSearchParams(rawPath.slice(qIdx + 1));
+  for (const key of Array.from(params.keys())) {
+    if (SENSITIVE_ANALYTICS_QUERY_PARAMS.has(key.toLowerCase())) {
+      params.delete(key);
+    }
+  }
+  const cleanSearch = params.toString();
+  return cleanSearch ? `${pathname}?${cleanSearch}` : pathname;
+}
+
+export function sanitizeAnalyticsLocation(rawHref: string): string {
+  try {
+    const url = new URL(rawHref);
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (SENSITIVE_ANALYTICS_QUERY_PARAMS.has(key.toLowerCase())) {
+        url.searchParams.delete(key);
+      }
+    }
+    return url.toString();
+  } catch {
+    return sanitizeAnalyticsPath(rawHref);
+  }
+}
+
 export function trackPageView(path: string): void {
   if (typeof window === "undefined") return;
   trackEvent("page_view", {
-    page_path: path,
-    page_location: window.location.href,
+    page_path: sanitizeAnalyticsPath(path),
+    page_location: sanitizeAnalyticsLocation(window.location.href),
     page_title: document.title,
   });
 }
@@ -306,6 +342,67 @@ export function trackGuideShareCopy(params: {
     copy_format: params.copy_format,
     ...(params.language ? { language: params.language } : {}),
   });
+}
+
+/**
+ * PII-free Clarvia Care analytics events.
+ * Strictly forbid case_ref, emails, form contents, checkout session_id, or
+ * sensitive query params from entering GA4/Ads payloads.
+ */
+export function trackCareCardClick(params: {
+  source_surface: "guide_top_pointer" | "guide_post_checklist" | "footer";
+  guide_slug?: string;
+  currency?: string;
+}): void {
+  trackEvent("care_card_click", {
+    source_surface: params.source_surface,
+    ...(params.guide_slug ? { guide_slug: params.guide_slug.slice(0, 80) } : {}),
+    ...(params.currency ? { currency: params.currency.toUpperCase().slice(0, 8) } : {}),
+  });
+}
+
+export function trackCareEvalSubmit(params: {
+  situation_type: string;
+  currency?: string;
+  guide_slug?: string;
+}): void {
+  trackEvent("care_eval_submit", {
+    situation_type: params.situation_type.slice(0, 40),
+    ...(params.currency ? { currency: params.currency.toUpperCase().slice(0, 8) } : {}),
+    ...(params.guide_slug ? { guide_slug: params.guide_slug.slice(0, 80) } : {}),
+  });
+}
+
+export function trackCareCheckoutStart(params: {
+  currency: string;
+  value: number;
+  entry_path: "direct" | "evaluation";
+}): Promise<void> {
+  trackEvent("care_checkout_start", {
+    currency: params.currency.toUpperCase().slice(0, 8),
+    value: params.value,
+    entry_path: params.entry_path,
+  });
+  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+    return Promise.resolve();
+  }
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, CHECKOUT_BEACON_TIMEOUT_MS);
+  });
+}
+
+export function trackCareSubscribed(params: {
+  currency: string;
+  value?: number | null;
+}): void {
+  const payload: Record<string, unknown> = {
+    currency: params.currency.toUpperCase().slice(0, 8),
+    item_category: "clarvia_care",
+  };
+  if (typeof params.value === "number" && Number.isFinite(params.value)) {
+    payload.value = params.value;
+  }
+  trackEvent("care_subscribed", payload);
 }
 
 /**

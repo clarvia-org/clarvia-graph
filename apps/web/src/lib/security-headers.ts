@@ -41,7 +41,7 @@ export const SECURITY_HEADERS = [
 ] as const;
 
 export const STATIC_CDN_CACHE_SOURCE =
-  "/((?!api(?:/|$)|ask(?:/|$)|(?:[a-z]{2}/)?ask(?:/|$)|(?:[a-z]{2}/)?checklist(?:/|$)|(?:[a-z]{2}/)?contact(?:/|$)|(?:[a-z]{2}/)?contribute(?:/|$)|\\.well-known(?:/|$)|_next/static|_next/image).*)";
+  "/((?!api(?:/|$)|ask(?:/|$)|(?:[a-z]{2}/)?ask(?:/|$)|(?:[a-z]{2}/)?care(?:/|$)|(?:[a-z]{2}/)?checklist(?:/|$)|(?:[a-z]{2}/)?contact(?:/|$)|(?:[a-z]{2}/)?contribute(?:/|$)|\\.well-known(?:/|$)|_next/static|_next/image).*)";
 
 export const STATIC_CDN_CACHE_HEADER = {
   key: "CDN-Cache-Control",

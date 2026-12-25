@@ -13,6 +13,7 @@ import ServicesPage, { generateMetadata as generateServicesMetadata } from "@/ap
 import {
   ADS_FINAL_URLS,
   ASK_PATH_REDIRECTS,
+  CARE_REDIRECTS,
   LANGUAGES,
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
@@ -26,7 +27,10 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1098);
+    expect(entries).toHaveLength(1100);
+    expect(urls).toContain("https://clarvia.org/en/care");
+    expect(urls).toContain("https://clarvia.org/en/care/terms");
+    expect(urls).not.toContain("https://clarvia.org/en/care/withdraw");
     expect(urls).toContain("https://clarvia.org/en/how-it-works");
     expect(urls).toContain("https://clarvia.org/en/legal");
     expect(urls).toContain("https://clarvia.org/fr/legal");
@@ -199,6 +203,16 @@ describe("sitemap", () => {
     expect(SERVICES_REDIRECTS).toEqual([
       { source: "/services", destination: "/en/services", permanent: true },
     ]);
+    expect(CARE_REDIRECTS).toContainEqual({
+      source: "/care",
+      destination: "/en/care",
+      permanent: true,
+    });
+    expect(CARE_REDIRECTS).toContainEqual({
+      source: "/fr/care",
+      destination: "/en/care",
+      permanent: false,
+    });
 
     for (const lang of LANGUAGES) {
       const meta = await generateServicesMetadata({ params: Promise.resolve({ lang }) });
@@ -293,6 +307,7 @@ describe("robots.txt RFC 9309 compliance", () => {
       "/*?token=",
       "/*?email=",
       "/*?donated=",
+      "/*?subscribed=",
       "/ask/sent",
     ];
     for (const group of groups) {

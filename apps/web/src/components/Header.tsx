@@ -31,6 +31,9 @@ export function switchLangPath(
   if (rest[0] === "resources" && nextLang !== "en") {
     return `/${nextLang}/for-institutions`;
   }
+  if (rest[0] === "care" && nextLang !== "en") {
+    return `/${nextLang}/guidance`;
+  }
   const basePath = rest.length ? `/${nextLang}/${rest.join("/")}` : `/${nextLang}`;
   if (!searchParams) return basePath;
 

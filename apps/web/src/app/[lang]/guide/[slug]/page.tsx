@@ -28,6 +28,14 @@ import {
 } from "@/content/corridor-guides";
 import { getUsStateReferences } from "@/content/us-states-reference";
 import GuideOutboundTracker from "@/components/GuideOutboundTracker";
+import CareCtaLink from "@/components/CareCtaLink";
+import GuideCareCard from "@/components/GuideCareCard";
+import {
+  CARE_PRICING,
+  careCurrencyForGuide,
+  careHrefForGuide,
+  isCarePilotGuide,
+} from "@/lib/care";
 import { isDemandPollPilotPage } from "@/lib/demand-poll";
 import { isPatronCalloutEligibleGuide } from "@/content/associate-members";
 import { adsLanguageCode, l } from "@/lib/i18n";
@@ -111,6 +119,10 @@ export default async function CorridorGuidePage({
 
   const canonicalUrl = `${BASE_URL}${corridorGuidePath(guide.slug, lang)}`;
   const sourcesVerifiedDate = getGuideSourcesVerifiedDate(guide);
+  const showCareOffer = isCarePilotGuide(guide, lang);
+  const careCurrency = showCareOffer ? careCurrencyForGuide(guide) : "eur";
+  const carePrice = CARE_PRICING[careCurrency];
+  const careHref = showCareOffer ? careHrefForGuide(guide) : "/en/care";
   const showPatronCallout = isPatronCalloutEligibleGuide(guide, lang);
   const isCrossBorder =
     guide.countryOfDeathCode !== guide.citizenshipCountryCode;
@@ -349,23 +361,40 @@ export default async function CorridorGuidePage({
         </h1>
 
         {/* Top Quick-Action CTA Box */}
-        <div className="mb-8 rounded-xl border border-calm-blue-200 bg-white/75 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-calm-blue-800">
-              {ui.topCtaTitle}
-            </p>
-            <p className="text-xs text-calm-blue-600 mt-0.5">
-              {ui.topCtaSubtitle}
-            </p>
+        <div className="mb-8 rounded-xl border border-calm-blue-200 bg-white/75 p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-calm-blue-800">
+                {ui.topCtaTitle}
+              </p>
+              <p className="text-xs text-calm-blue-600 mt-0.5">
+                {ui.topCtaSubtitle}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href="#ask-bridge"
+                className="btn-primary text-sm px-4 py-2.5 min-h-11 inline-flex items-center whitespace-nowrap"
+              >
+                {ui.topCtaButton}
+              </a>
+            </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href="#ask-bridge"
-              className="btn-primary text-sm px-4 py-2.5 min-h-11 inline-flex items-center whitespace-nowrap"
-            >
-              {ui.topCtaButton}
-            </a>
-          </div>
+          {showCareOffer ? (
+            <p className="text-xs text-calm-blue-700 pt-2.5 border-t border-calm-blue-100">
+              Prefer our team to handle the paperwork research and drafting with
+              you?{" "}
+              <CareCtaLink
+                href={careHref}
+                sourceSurface="guide_top_pointer"
+                guideSlug={guide.slug}
+                currency={careCurrency}
+                className="font-semibold text-calm-blue-800 underline hover:text-calm-blue-900"
+              >
+                See Clarvia Care (free evaluation or {carePrice.formattedMonthly}) →
+              </CareCtaLink>
+            </p>
+          ) : null}
         </div>
 
         {isGeorgiaCountryGuide ? (
@@ -544,7 +573,9 @@ export default async function CorridorGuidePage({
           />
         ) : null}
 
-        {isDemandPollPilotPage(lang, guide.slug) ? (
+        {showCareOffer ? (
+          <GuideCareCard guide={guide} />
+        ) : isDemandPollPilotPage(lang, guide.slug) ? (
           <GuideDemandPoll slug={guide.slug} lang={lang} />
         ) : null}
 
@@ -643,24 +674,26 @@ export default async function CorridorGuidePage({
         ) : null}
 
         {/* Mid-Page Institutional & Family Referral Banner */}
-        <div className="my-8 rounded-xl border border-calm-blue-200 bg-calm-blue-50/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-calm-blue-800">
-              {ui.midCtaTitle}
-            </p>
-            <p className="text-xs text-calm-blue-600 mt-1">
-              {ui.midCtaSubtitle}
-            </p>
+        {!showCareOffer ? (
+          <div className="my-8 rounded-xl border border-calm-blue-200 bg-calm-blue-50/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-calm-blue-800">
+                {ui.midCtaTitle}
+              </p>
+              <p className="text-xs text-calm-blue-600 mt-1">
+                {ui.midCtaSubtitle}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a
+                href="#ask-bridge"
+                className="btn-primary text-sm px-4 py-2 min-h-11 inline-flex items-center"
+              >
+                {ui.midCtaPrimary}
+              </a>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <a
-              href="#ask-bridge"
-              className="btn-primary text-sm px-4 py-2 min-h-11 inline-flex items-center"
-            >
-              {ui.midCtaPrimary}
-            </a>
-          </div>
-        </div>
+        ) : null}
 
         {/* Verified Official Authorities & Contacts */}
         {guide.contacts.length > 0 ? (

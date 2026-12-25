@@ -18,7 +18,8 @@ export interface NotificationState {
 export type ContactInquiryType =
   | "general"
   | "paid_support_interest"
-  | "nonprofit_services";
+  | "nonprofit_services"
+  | "care_ops_alert";
 
 export interface ContactEntry {
   id?: string;
@@ -289,7 +290,7 @@ export function encodeMimeHeaderWord(value: string): string {
   return chunks.join("\r\n ");
 }
 
-function formatAddressHeader(displayName: string, email: string): string {
+export function formatAddressHeader(displayName: string, email: string): string {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = stripHeaderControlChars(displayName)
     .replace(/["\\<>]/g, "")
@@ -303,11 +304,7 @@ function formatAddressHeader(displayName: string, email: string): string {
 }
 
 function toBase64Url(input: string | Buffer): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
+  return Buffer.from(input).toString("base64url");
 }
 
 function normalizePrivateKey(raw: string): string {
@@ -383,10 +380,37 @@ function normalizeBodyText(text: string): string {
   return text.replace(/\r?\n/g, "\r\n");
 }
 
+function buildCareOpsAlertEmail(
+  entry: ContactEntry,
+  config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
+): { subject: string; rawMime: string } {
+  const cleanSubject = stripHeaderControlChars(entry.subject).slice(0, 140);
+  const subject = `[Clarvia Care Alert] ${cleanSubject || "Clarvia Care operational notice"}`;
+  const bodyLines = [
+    "Operational alert from clarvia.org (no sensitive case content included).",
+    "",
+    `Submitted (UTC): ${entry.date}`,
+    ...(entry.id ? [`Alert ID: ${entry.id}`] : []),
+    "",
+    normalizeBodyText(entry.message),
+  ];
+  const rawMime = buildPlainTextMime({
+    from: formatAddressHeader("Clarvia Website", config.senderEmail),
+    to: config.toEmails.join(", "),
+    subject,
+    messageId: `<clarvia-contact-${stripHeaderControlChars(entry.id || String(Date.now())).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
+    body: bodyLines.join("\r\n"),
+  });
+  return { subject, rawMime };
+}
+
 export function buildContactEmail(
   entry: ContactEntry,
   config: Pick<GmailNotifyConfig, "senderEmail" | "toEmails">,
 ): { subject: string; rawMime: string } {
+  if (entry.inquiryType === "care_ops_alert") {
+    return buildCareOpsAlertEmail(entry, config);
+  }
   const isServices = entry.inquiryType === "nonprofit_services";
   const tag = isServices ? "[Clarvia Services]" : "[Clarvia Contact]";
   const cleanSubject = stripHeaderControlChars(entry.subject).slice(0, 140);
@@ -470,7 +494,7 @@ export function buildFeedbackEmail(
   return { subject, rawMime };
 }
 
-function buildPlainTextMime(params: {
+export function buildPlainTextMime(params: {
   from: string;
   to: string;
   replyTo?: string;
@@ -635,7 +659,7 @@ async function acquireSendToken(
   }
 }
 
-async function sendViaGmailApi(
+export async function sendViaGmailApi(
   config: GmailNotifyConfig,
   rawMime: string,
   timeoutMs: number,
