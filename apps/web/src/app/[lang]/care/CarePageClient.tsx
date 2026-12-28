@@ -38,7 +38,7 @@ const CARE_FAQS = [
   },
   {
     q: "What if my case needs a licensed lawyer, notary, or tax advisor?",
-    a: "Clarvia Care does not provide legal, tax, notarial, financial, or medical advice. Whenever a step requires a licensed professional, we clearly flag the boundary and prepare a structured handoff brief (organized facts and exact questions) so you spend less on billable professional time.",
+    a: "Clarvia Care does not provide legal, tax, notarial, financial, or medical advice. Whenever a step requires a licensed professional, we clearly flag the boundary and prepare a structured handoff brief (organized facts and exact questions) so you can make the most of your time with a professional.",
   },
 ] as const;
 
@@ -121,12 +121,12 @@ export default function CarePageClient({
         </h1>
 
         <p className="text-base sm:text-lg text-calm-blue-700 leading-relaxed mb-5 text-pretty">
-          When someone is seriously ill or has died, the practical paperwork can
-          feel overwhelming. Clarvia Care gives your family personal
-          administrative help: we research what needs to be done across
-          registries, banks, insurers, pensions, and utilities, find the exact
-          offices and deadlines, and prepare factual draft letters and routine
-          forms for you to review, sign, and send.
+          When someone is seriously ill or has died, the paperwork can feel like
+          a second full-time job. You don&apos;t have to figure it all out
+          alone. Send us the letters, forms, and questions that are weighing on
+          you. We&apos;ll research what needs doing, find the right offices and
+          deadlines, and prepare the administrative letters and draft forms for
+          you to review, sign, and send.
         </p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:text-base font-semibold text-calm-blue-800 mb-6">
@@ -184,56 +184,105 @@ export default function CarePageClient({
         </p>
       </section>
 
-      <section aria-labelledby="care-scope-heading" className="space-y-6">
+      <section
+        aria-labelledby="care-continuity-heading"
+        className="grid grid-cols-1 md:grid-cols-2 gap-5"
+      >
+        <div className="rounded-2xl border border-calm-lilac-200 bg-white/90 p-5 sm:p-6 shadow-sm">
+          <h2
+            id="care-continuity-heading"
+            className="text-xl font-semibold text-calm-blue-800 mb-2.5"
+            style={headlineStyle}
+          >
+            You don&apos;t have to start from scratch every time
+          </h2>
+          <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
+            We keep track of your situation, what you&apos;ve already done, and
+            what&apos;s still outstanding. When another letter arrives or an
+            institution replies, simply forward it to us. We&apos;ll pick up
+            where we left off.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-calm-blue-200/80 bg-calm-blue-50/55 p-5 sm:p-6">
+          <h2
+            className="text-xl font-semibold text-calm-blue-800 mb-2.5"
+            style={headlineStyle}
+          >
+            What might that look like?
+          </h2>
+          <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
+            Perhaps your father has died in Spain, you&apos;re living in the UK,
+            and you&apos;ve received a letter from his pension provider that you
+            don&apos;t understand. We can explain what they&apos;re asking for,
+            identify the documents needed, find where to send them, and prepare
+            a factual draft reply. When they respond, we&apos;re still here to
+            help.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="care-scope-heading" className="space-y-5">
         <h2
           id="care-scope-heading"
           className="text-2xl sm:text-3xl font-semibold text-calm-blue-800"
           style={headlineStyle}
         >
-          What we do — and where we draw the line
+          What Clarvia Care covers
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="rounded-2xl border border-emerald-200 bg-white/85 p-5 sm:p-6">
-            <h3 className="text-base font-semibold text-emerald-950 mb-3">
-              Included in Clarvia Care
-            </h3>
-            <ul className="space-y-2.5 text-sm text-calm-blue-700 leading-relaxed list-disc pl-5">
-              <li>
-                Mapping what needs to be done for your specific domestic or
-                cross-border situation, in order of urgency.
-              </li>
-              <li>
-                Researching exact official offices, portals, postal addresses,
-                forms, and deadlines.
-              </li>
-              <li>
-                Drafting factual administrative letters and emails (banks,
-                utilities, pensions, insurers, employers, landlords,
-                subscriptions, registries, consulates).
-              </li>
-              <li>
-                Pre-filling routine administrative forms from facts you provide,
-                clearly marked as drafts for you to check, sign, and send.
-              </li>
-              <li>
-                Explaining confusing administrative letters or notices you
-                forward to us and preparing factual replies.
-              </li>
-              <li>
-                Flagging matters that cross into legal, notarial, or tax
-                territory and preparing a structured{" "}
-                <strong>Professional Handoff Brief</strong> (organized facts and
-                exact questions) so you spend less on billable advisor time.
-              </li>
-            </ul>
-          </div>
+        <div className="rounded-2xl border border-emerald-200 bg-white/85 p-5 sm:p-6">
+          <h3 className="text-base font-semibold text-emerald-950 mb-3">
+            Included in Clarvia Care
+          </h3>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-calm-blue-700 leading-relaxed list-disc pl-5">
+            <li>
+              Mapping what needs to be done for your specific domestic or
+              cross-border situation, in order of urgency.
+            </li>
+            <li>
+              Researching exact official offices, portals, postal addresses,
+              forms, and deadlines.
+            </li>
+            <li>
+              Drafting factual administrative letters and emails (banks,
+              utilities, pensions, insurers, employers, landlords,
+              subscriptions, registries, consulates).
+            </li>
+            <li>
+              Pre-filling routine administrative forms from facts you provide,
+              clearly marked as drafts for you to check, sign, and send.
+            </li>
+            <li>
+              Explaining confusing administrative letters or notices you forward
+              to us and preparing factual replies.
+            </li>
+            <li>
+              Flagging matters that cross into legal, notarial, or tax territory
+              and preparing a structured{" "}
+              <strong>Professional Handoff Brief</strong> (organized facts and
+              exact questions) so you can make the most of your time with a
+              professional.
+            </li>
+          </ul>
+        </div>
 
-          <div className="rounded-2xl border border-calm-blue-200 bg-calm-blue-50/50 p-5 sm:p-6">
-            <h3 className="text-base font-semibold text-calm-blue-800 mb-3">
-              Not included (regulated &amp; legal work)
-            </h3>
-            <ul className="space-y-2.5 text-sm text-calm-blue-700 leading-relaxed list-disc pl-5">
+        <div className="rounded-2xl border border-calm-blue-200 bg-calm-blue-50/50 p-5 sm:p-6">
+          <h3 className="text-sm font-semibold text-calm-blue-800 mb-1.5">
+            Where we draw the line
+          </h3>
+          <p className="text-sm text-calm-blue-700 leading-relaxed">
+            Clarvia Care covers practical administrative research and factual
+            correspondence only — not legal, tax, notarial, financial, medical,
+            or psychological advice, court filings, or acting under Power of
+            Attorney. Whenever a step requires a licensed professional, we flag
+            it clearly and prepare a structured handoff brief for your advisor.
+          </p>
+          <details className="mt-3">
+            <summary className="text-xs sm:text-sm font-medium text-calm-blue-800 underline cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-calm-lilac-400 rounded">
+              See full list of what is not included (regulated &amp; legal work)
+            </summary>
+            <ul className="mt-3 space-y-2 text-sm text-calm-blue-700 leading-relaxed list-disc pl-5">
               <li>
                 Individualized legal advice, decisions affecting legal rights or
                 obligations, interpreting wills or trusts, or handling contested
@@ -261,7 +310,7 @@ export default function CarePageClient({
                 sending documents.
               </li>
             </ul>
-          </div>
+          </details>
         </div>
 
         <dl className="glass-panel p-5 sm:p-6 border border-white/80 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -299,15 +348,17 @@ export default function CarePageClient({
           </div>
           <div>
             <dt className="font-semibold text-calm-blue-800 mb-1">
-              Free alternative always available
+              Prefer to handle things yourself?
             </dt>
             <dd className="text-calm-blue-700 leading-relaxed">
-              If {price.formattedMonthly} is out of reach, our 1,000+ country
-              and cross-border guides and{" "}
               <Link href="/ask?lang=en" className="underline text-calm-blue-800">
                 Ask Clarvia
               </Link>{" "}
-              remain 100% free for everyone.
+              and our{" "}
+              <Link href="/en/guidance" className="underline text-calm-blue-800">
+                1,000+ public guides
+              </Link>{" "}
+              are always available free of charge.
             </dd>
           </div>
         </dl>
