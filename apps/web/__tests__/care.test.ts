@@ -67,15 +67,37 @@ function decodeGmailRawBody(rawB64Url: string): string {
   return Buffer.from(padded, "base64").toString("utf-8");
 }
 
-function decodeMimeTextBody(rawMime: string): string {
+function decodeMimeParts(rawMime: string): { text: string; html: string } {
   const splitIdx = rawMime.indexOf("\r\n\r\n");
-  if (splitIdx === -1) return rawMime;
+  if (splitIdx === -1) return { text: rawMime, html: "" };
   const headers = rawMime.slice(0, splitIdx);
   const body = rawMime.slice(splitIdx + 4);
-  if (/Content-Transfer-Encoding:\s*base64/i.test(headers)) {
-    return Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf-8");
+  const boundaryMatch = headers.match(
+    /Content-Type:\s*multipart\/alternative;\s*boundary="([^"]+)"/i,
+  );
+  if (boundaryMatch) {
+    const boundary = boundaryMatch[1];
+    let text = "";
+    let html = "";
+    for (const chunk of body.split(`--${boundary}`)) {
+      const trimmed = chunk.trim();
+      if (!trimmed || trimmed === "--") continue;
+      const partSplit = trimmed.indexOf("\r\n\r\n");
+      if (partSplit === -1) continue;
+      const partHeaders = trimmed.slice(0, partSplit);
+      const partBody = trimmed.slice(partSplit + 4);
+      const decoded = /Content-Transfer-Encoding:\s*base64/i.test(partHeaders)
+        ? Buffer.from(partBody.replace(/\s+/g, ""), "base64").toString("utf-8")
+        : partBody;
+      if (/Content-Type:\s*text\/plain/i.test(partHeaders)) text = decoded;
+      if (/Content-Type:\s*text\/html/i.test(partHeaders)) html = decoded;
+    }
+    return { text, html };
   }
-  return body;
+  const decoded = /Content-Transfer-Encoding:\s*base64/i.test(headers)
+    ? Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf-8")
+    : body;
+  return { text: decoded, html: "" };
 }
 
 function mockGmailFetch() {
@@ -423,7 +445,8 @@ describe("Clarvia Care API routes", () => {
         headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.46" },
         body: JSON.stringify({
           email: "subscriber@example.com",
-          customerReference: "Invoice 1042",
+          customerReference:
+            '<img src=x onerror=alert(1)> https://evil.example/pay?x=1&y=2 "https://evil2.example" https://. javascript:alert(1)',
           confirmed: true,
         }),
       }),
@@ -446,10 +469,20 @@ describe("Clarvia Care API routes", () => {
     expect(sentRawMessages[0]).toContain("Reply-To: subscriber@example.com");
     expect(sentRawMessages[1]).toContain("To: subscriber@example.com");
     expect(sentRawMessages[1]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
-    const withdrawBody = decodeMimeTextBody(sentRawMessages[1]);
-    expect(withdrawBody).toContain("46, Rue de la Lavande, L-1923 Luxembourg");
-    expect(withdrawBody).toContain("R.C.S. Luxembourg F15680");
-    expect(withdrawBody).not.toMatch(/Article 57bis|VAT/i);
+    const withdrawParts = decodeMimeParts(sentRawMessages[1]);
+    expect(withdrawParts.text).toContain("46, Rue de la Lavande, L-1923 Luxembourg\r\nR.C.S. Luxembourg F15680");
+    expect(withdrawParts.text).toContain("Terms: https://clarvia.org/en/care/terms\r\nPrivacy: https://clarvia.org/en/privacy");
+    expect(withdrawParts.text).not.toMatch(/Article 57bis|VAT/i);
+    expect(withdrawParts.html).toContain("max-width:560px");
+    expect(withdrawParts.html).toContain("<b>Clarvia Care</b>");
+    expect(withdrawParts.html).toContain("R.C.S. Luxembourg F15680");
+    expect(withdrawParts.html).toContain('href="https://clarvia.org/en/care/terms"');
+    expect(withdrawParts.html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(withdrawParts.html).toContain("https://evil.example/pay?x=1&amp;y=2");
+    expect(withdrawParts.html).not.toContain('href="https://evil');
+    expect(withdrawParts.html).not.toContain('href="https://"');
+    expect(withdrawParts.html).not.toContain("<img ");
+    expect(withdrawParts.html).not.toMatch(/Article 57bis|VAT/i);
   });
 
   it("blocks user withdrawal receipt if ops delivery to care@ fails (no split-brain)", async () => {
@@ -538,20 +571,71 @@ describe("Clarvia Care API routes", () => {
             amount_total: 14900,
             subscription: "sub_care_1",
             metadata: { program: CARE_PROGRAM_ID },
+            customer_details: {
+              email: "member@example.com",
+              name: "Alex <Test> https://evil.example/phish",
+            },
+          },
+        },
+      } as unknown as Stripe.Event,
+      fakeStripe,
+      {
+        dataDir: tmpDir,
+        env: {
+          ...process.env,
+          STRIPE_CARE_PORTAL_URL:
+            "https://billing.stripe.com/p/login/test_123?prefilled=1&lang=en",
+        },
+      },
+    );
+    expect(paidRes).toEqual({ handled: true, action: "welcome_sent" });
+    expect(sentRawMessages[0]).toContain("To: member@example.com");
+    expect(sentRawMessages[0]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
+    const welcomeParts = decodeMimeParts(sentRawMessages[0]);
+    expect(welcomeParts.text).toContain("46, Rue de la Lavande, L-1923 Luxembourg\r\nR.C.S. Luxembourg F15680");
+    expect(welcomeParts.text).toContain("Terms: https://clarvia.org/en/care/terms\r\nPrivacy: https://clarvia.org/en/privacy");
+    expect(welcomeParts.text).not.toMatch(/Article 57bis|VAT/i);
+    expect(welcomeParts.html).toContain("Hello Alex &lt;Test&gt; https://evil.example/phish,");
+    expect(welcomeParts.html).not.toContain("<Test>");
+    expect(welcomeParts.html).not.toContain('href="https://evil.example');
+    expect(welcomeParts.html).toContain("<ul ");
+    expect(welcomeParts.html).toContain("max-width:560px");
+    expect(welcomeParts.html).toContain("overflow-wrap:anywhere;word-break:break-word");
+    expect(welcomeParts.html).toContain("R.C.S. Luxembourg F15680");
+    expect(welcomeParts.html).toContain(
+      'href="https://billing.stripe.com/p/login/test_123?prefilled=1&amp;lang=en"',
+    );
+    expect(welcomeParts.html).toContain('href="https://clarvia.org/en/care/terms"');
+    expect(welcomeParts.html).not.toMatch(/Article 57bis|VAT/i);
+
+    // 2b. Paid welcome with STRIPE_CARE_PORTAL_URL unset omits Billing / cancel footer link and links withdraw URL
+    const beforeNoPortalCount = sentRawMessages.length;
+    const noPortalEnv = { ...process.env };
+    delete noPortalEnv.STRIPE_CARE_PORTAL_URL;
+    const noPortalRes = await dispatchCareStripeNotification(
+      {
+        id: "evt_2b",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_paid_noportal",
+            payment_status: "paid",
+            currency: "eur",
+            amount_total: 14900,
+            subscription: "sub_care_2",
+            metadata: { program: CARE_PROGRAM_ID },
             customer_details: { email: "member@example.com", name: "Alex" },
           },
         },
       } as unknown as Stripe.Event,
       fakeStripe,
-      { dataDir: tmpDir },
+      { dataDir: tmpDir, env: noPortalEnv },
     );
-    expect(paidRes).toEqual({ handled: true, action: "welcome_sent" });
-    expect(sentRawMessages[0]).toContain("To: member@example.com");
-    expect(sentRawMessages[0]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
-    const welcomeBody = decodeMimeTextBody(sentRawMessages[0]);
-    expect(welcomeBody).toContain("46, Rue de la Lavande, L-1923 Luxembourg");
-    expect(welcomeBody).toContain("R.C.S. Luxembourg F15680");
-    expect(welcomeBody).not.toMatch(/Article 57bis|VAT/i);
+    expect(noPortalRes).toEqual({ handled: true, action: "welcome_sent" });
+    const noPortalParts = decodeMimeParts(sentRawMessages[beforeNoPortalCount]);
+    expect(noPortalParts.text).not.toContain("Billing / cancel:");
+    expect(noPortalParts.html).not.toContain("Billing / cancel");
+    expect(noPortalParts.html).toContain('href="https://clarvia.org/en/care/withdraw"');
 
     // 3. Scheduled cancellation (subscription.updated cancel_at_period_end false -> true)
     const beforeCancelCount = sentRawMessages.length;
@@ -579,9 +663,12 @@ describe("Clarvia Care API routes", () => {
     });
     expect(sentRawMessages.length).toBe(beforeCancelCount + 2);
     expect(sentRawMessages[beforeCancelCount]).toContain("To: member@example.com");
-    const cancelBody = decodeMimeTextBody(sentRawMessages[beforeCancelCount]);
-    expect(cancelBody).toContain("R.C.S. Luxembourg F15680");
-    expect(cancelBody).not.toMatch(/Article 57bis|VAT/i);
+    const cancelParts = decodeMimeParts(sentRawMessages[beforeCancelCount]);
+    expect(cancelParts.text).toContain("R.C.S. Luxembourg F15680");
+    expect(cancelParts.text).not.toMatch(/Article 57bis|VAT/i);
+    expect(cancelParts.html).toContain("max-width:560px");
+    expect(cancelParts.html).toContain("R.C.S. Luxembourg F15680");
+    expect(cancelParts.html).not.toMatch(/Article 57bis|VAT/i);
 
     // 4. Period-end deletion (subscription.deleted)
     const beforeEndCount = sentRawMessages.length;
@@ -606,9 +693,12 @@ describe("Clarvia Care API routes", () => {
       action: "subscription_ended_sent",
     });
     expect(sentRawMessages.length).toBe(beforeEndCount + 2);
-    const endedBody = decodeMimeTextBody(sentRawMessages[beforeEndCount]);
-    expect(endedBody).toContain("R.C.S. Luxembourg F15680");
-    expect(endedBody).not.toMatch(/Article 57bis|VAT/i);
+    const endedParts = decodeMimeParts(sentRawMessages[beforeEndCount]);
+    expect(endedParts.text).toContain("R.C.S. Luxembourg F15680");
+    expect(endedParts.text).not.toMatch(/Article 57bis|VAT/i);
+    expect(endedParts.html).toContain("max-width:560px");
+    expect(endedParts.html).toContain("R.C.S. Luxembourg F15680");
+    expect(endedParts.html).not.toMatch(/Article 57bis|VAT/i);
 
     // 5. Non-care subscription ignored
     const ignored = await dispatchCareStripeNotification(

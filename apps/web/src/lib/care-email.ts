@@ -9,6 +9,7 @@ import {
 import { PRIVACY_POLICY_VERSION } from "@/lib/consent";
 import {
   appendJsonArrayEntry,
+  buildMultipartEmailMime,
   buildPlainTextMime,
   createInitialNotificationState,
   formatAddressHeader,
@@ -25,22 +26,198 @@ const CARE_SEND_TIMEOUT_MS = 8_000;
 const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const CARE_SIGNATURE =
   "Clarvia Care\r\nWe have your back. For as long as it takes.";
+const URL_LINKIFY_RE = /(https:\/\/[^\s<>()"'\[\]]+)/g;
+const BODY_LINK_STYLE =
+  "color:#1155cc;overflow-wrap:anywhere;word-break:break-word";
 
-function buildCareEmailFooter(env?: NodeJS.ProcessEnv): string {
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isTrustedClarviaUrl(candidate: string): boolean {
+  try {
+    const parsed = new URL(candidate);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "clarvia.org" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.port
+    );
+  } catch {
+    return false;
+  }
+}
+
+function renderInlineHtml(
+  rawLine: string,
+  allowedPortalUrl: string | null,
+): string {
+  let out = "";
+  let pos = 0;
+  for (const match of rawLine.matchAll(URL_LINKIFY_RE)) {
+    const start = match.index ?? 0;
+    if (start > pos) {
+      out += escapeHtml(rawLine.slice(pos, start));
+    }
+    const rawToken = match[0];
+    let url = rawToken;
+    let trailing = "";
+
+    // Match the exact configured Stripe billing portal URL verbatim before
+    // stripping trailing punctuation so body and footer hrefs stay identical.
+    if (allowedPortalUrl && rawToken === allowedPortalUrl) {
+      const safeUrl = escapeHtml(url);
+      out += `<a href="${safeUrl}" style="${BODY_LINK_STYLE}">${safeUrl}</a>`;
+      pos = start + rawToken.length;
+      continue;
+    }
+
+    while (url.length > 0 && ".,;:!?)".includes(url[url.length - 1])) {
+      trailing = url[url.length - 1] + trailing;
+      url = url.slice(0, -1);
+      if (allowedPortalUrl && url === allowedPortalUrl) {
+        break;
+      }
+    }
+
+    const isAllowed =
+      (allowedPortalUrl !== null && url === allowedPortalUrl) ||
+      isTrustedClarviaUrl(url);
+
+    if (isAllowed) {
+      const safeUrl = escapeHtml(url);
+      out += `<a href="${safeUrl}" style="${BODY_LINK_STYLE}">${safeUrl}</a>${escapeHtml(trailing)}`;
+    } else {
+      out += escapeHtml(rawToken);
+    }
+    pos = start + rawToken.length;
+  }
+  if (pos < rawLine.length) {
+    out += escapeHtml(rawLine.slice(pos));
+  }
+  return out;
+}
+
+function buildCareEmailFooterText(env?: NodeJS.ProcessEnv): string {
   const portalUrl = getCarePortalLoginUrl(env);
-  const links = [
+  return [
+    "---",
+    "Clarvia Care | Clarvia ASBL",
+    "46, Rue de la Lavande, L-1923 Luxembourg",
+    "R.C.S. Luxembourg F15680",
+    "",
+    "Best-effort administrative research and factual drafting only (not legal, tax, financial, or medical advice). Please verify all details and drafts before sending.",
+    "",
+    "Please do not send medical records, diagnoses, passwords, or payment details. We reply to the sender only (never Reply All); feel free to forward to family. This email and any attachments are confidential and intended solely for the recipient.",
+    "",
     "Terms: https://clarvia.org/en/care/terms",
     "Privacy: https://clarvia.org/en/privacy",
     ...(portalUrl ? [`Billing / cancel: ${portalUrl}`] : []),
     "EU withdrawal: https://clarvia.org/en/care/withdraw",
-  ].join(" | ");
-  return [
-    "---",
-    "Clarvia Care | Clarvia ASBL | 46, Rue de la Lavande, L-1923 Luxembourg | R.C.S. Luxembourg F15680",
-    "Best-effort administrative research and factual drafting only (not legal, tax, financial, or medical advice). Please verify all details and drafts before sending.",
-    "Privacy: Please do not send medical records, diagnoses, passwords, or payment details. We reply to the sender only (never Reply All); feel free to forward to family. This email and any attachments are confidential and intended solely for the recipient.",
-    links,
   ].join("\r\n");
+}
+
+function buildCareEmailFooterHtml(env?: NodeJS.ProcessEnv): string {
+  const portalUrl = getCarePortalLoginUrl(env);
+  const links = [
+    '<a href="https://clarvia.org/en/care/terms" style="color:#666666">Terms</a>',
+    '<a href="https://clarvia.org/en/privacy" style="color:#666666">Privacy</a>',
+    ...(portalUrl
+      ? [
+          `<a href="${escapeHtml(portalUrl)}" style="color:#666666">Billing / cancel</a>`,
+        ]
+      : []),
+    '<a href="https://clarvia.org/en/care/withdraw" style="color:#666666">EU withdrawal</a>',
+  ].join(" &middot; ");
+
+  return (
+    '<div dir="ltr" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;' +
+    'line-height:1.5;color:#666666;border-top:1px solid #dddddd;padding-top:10px;' +
+    'margin-top:20px;max-width:560px">' +
+    '<p style="margin:0 0 8px 0;color:#444444">' +
+    "<b>Clarvia Care</b> &middot; Clarvia ASBL<br>" +
+    "46, Rue de la Lavande, L-1923 Luxembourg<br>" +
+    "R.C.S. Luxembourg F15680" +
+    "</p>" +
+    '<p style="margin:0 0 8px 0">Best-effort administrative research and factual ' +
+    "drafting only (not legal, tax, financial, or medical advice). " +
+    "Please verify all details and drafts before sending.</p>" +
+    '<p style="margin:0 0 8px 0">Please do not send medical records, diagnoses, ' +
+    "passwords, or payment details. We reply to the sender only (never Reply All); " +
+    "feel free to forward to family. This email and any attachments are confidential " +
+    "and intended solely for the recipient.</p>" +
+    `<p style="margin:0">${links}</p>` +
+    "</div>"
+  );
+}
+
+function renderCareBodyHtml(
+  bodyLines: readonly string[],
+  env?: NodeJS.ProcessEnv,
+): string {
+  const allowedPortalUrl = getCarePortalLoginUrl(env);
+  const normalized = bodyLines
+    .join("\n")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .trim();
+  const blocks = normalized.split(/\n{2,}/);
+  const htmlBlocks = blocks.map((block) => {
+    const lines = block.split("\n").map((line) => line.trimEnd());
+    if (lines.every((line) => line.startsWith("- "))) {
+      const items = lines
+        .map(
+          (line) =>
+            `<li style="margin:0 0 6px 0">${renderInlineHtml(line.slice(2), allowedPortalUrl)}</li>`,
+        )
+        .join("");
+      return `<ul style="margin:0 0 14px 0;padding-left:20px">${items}</ul>`;
+    }
+    const inner = lines
+      .map((line) => renderInlineHtml(line, allowedPortalUrl))
+      .join("<br>");
+    return `<p style="margin:0 0 14px 0">${inner}</p>`;
+  });
+
+  return (
+    '<div dir="ltr" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;' +
+    'line-height:1.55;color:#222222;max-width:560px">' +
+    htmlBlocks.join("") +
+    "</div>" +
+    buildCareEmailFooterHtml(env)
+  );
+}
+
+function buildCareCustomerMime(params: {
+  from: string;
+  to: string;
+  replyTo: string;
+  subject: string;
+  messageId: string;
+  bodyLines: readonly string[];
+  env?: NodeJS.ProcessEnv;
+}): string {
+  const textBody = [
+    ...params.bodyLines,
+    "",
+    buildCareEmailFooterText(params.env),
+  ].join("\r\n");
+  const htmlBody = renderCareBodyHtml(params.bodyLines, params.env);
+  return buildMultipartEmailMime({
+    from: params.from,
+    to: params.to,
+    replyTo: params.replyTo,
+    subject: params.subject,
+    messageId: params.messageId,
+    textBody,
+    htmlBody,
+  });
 }
 
 function stripControlChars(value: string): string {
@@ -293,13 +470,16 @@ export async function sendCareWithdrawalEmails(params: {
 }): Promise<void> {
   const config = requireCareGmailConfig(params.env);
   const recipient = requireRecipientEmail(params.email);
+  const safeWithdrawalRefId = stripControlChars(params.withdrawalRef)
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "");
 
   const internalMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
     to: config.senderEmail,
     replyTo: recipient,
     subject: `[Care Withdrawal | ${params.withdrawalRef}] Immediate cancellation requested`,
-    messageId: `<clarvia-care-withdraw-ops-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
+    messageId: `<clarvia-care-withdraw-ops-${safeWithdrawalRefId}@clarvia.org>`,
     body: [
       "Clarvia Care online withdrawal form submitted on clarvia.org.",
       "",
@@ -319,13 +499,13 @@ export async function sendCareWithdrawalEmails(params: {
 
   await sendCareMessageWithRetry(config, internalMime);
 
-  const userMime = buildPlainTextMime({
+  const userMime = buildCareCustomerMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
     subject: `Clarvia Care — Withdrawal request received (${params.withdrawalRef})`,
-    messageId: `<clarvia-care-withdraw-user-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
-    body: [
+    messageId: `<clarvia-care-withdraw-user-${safeWithdrawalRefId}@clarvia.org>`,
+    bodyLines: [
       "We have received your request to withdraw from your Clarvia Care contract.",
       "",
       `Withdrawal reference: ${params.withdrawalRef}`,
@@ -339,9 +519,8 @@ export async function sendCareWithdrawalEmails(params: {
       "If you also want any case emails deleted immediately rather than during our standard next-quarter cleanup, simply reply to this email and let us know.",
       "",
       CARE_SIGNATURE,
-      "",
-      buildCareEmailFooter(params.env),
-    ].join("\r\n"),
+    ],
+    env: params.env,
   });
 
   await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
@@ -374,13 +553,13 @@ async function sendCareWelcomeEmails(params: {
         "https://clarvia.org/en/care/withdraw",
       ];
 
-  const userMime = buildPlainTextMime({
+  const userMime = buildCareCustomerMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
     subject: "Welcome to Clarvia Care — reply here whenever you're ready",
     messageId: `<clarvia-care-welcome-${stripControlChars(params.sessionId).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
-    body: [
+    bodyLines: [
       greeting,
       "",
       "Thank you for trusting Clarvia Care. Your monthly subscription is active, and we are ready to help with your administrative research and factual drafting.",
@@ -390,6 +569,7 @@ async function sendCareWelcomeEmails(params: {
       "2. Include the countries and institutions involved so we can verify the exact requirements, deadlines, and filing destinations.",
       "",
       "A few helpful reminders:",
+      "",
       "- One subscription covers one person's affairs. For your privacy, we reply strictly to you (never Reply All) — you are welcome to forward our emails and drafts to any family members you wish.",
       "- We work through your situation in order of urgency and importance, agreeing priorities with you when several items need attention.",
       "- We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex items).",
@@ -401,9 +581,8 @@ async function sendCareWelcomeEmails(params: {
       "Service terms: https://clarvia.org/en/care/terms",
       "",
       CARE_SIGNATURE,
-      "",
-      buildCareEmailFooter(params.env),
-    ].join("\r\n"),
+    ],
+    env: params.env,
   });
 
   await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
@@ -462,13 +641,13 @@ async function sendCareCancellationScheduledEmails(params: {
     ? `Your current paid period continues through ${params.periodEndDate}, and you can keep writing to us until then.`
     : "Your current paid period will continue until its scheduled end date.";
 
-  const userMime = buildPlainTextMime({
+  const userMime = buildCareCustomerMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
     subject: "Clarvia Care — Cancellation confirmed",
     messageId: `<clarvia-care-cancel-sched-${stripControlChars(params.subscriptionId).replace(/[^a-zA-Z0-9._-]/g, "")}-${Date.now()}@clarvia.org>`,
-    body: [
+    bodyLines: [
       "Hello,",
       "",
       "We are writing to confirm that your Clarvia Care subscription has been scheduled to cancel, and you will not be charged again.",
@@ -480,9 +659,8 @@ async function sendCareCancellationScheduledEmails(params: {
       "Remember that Clarvia's free guides and Ask Clarvia remain available whenever you need them.",
       "",
       CARE_SIGNATURE,
-      "",
-      buildCareEmailFooter(params.env),
-    ].join("\r\n"),
+    ],
+    env: params.env,
   });
 
   await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);
@@ -514,13 +692,13 @@ async function sendCareSubscriptionEndedEmails(params: {
   const config = requireCareGmailConfig(params.env);
   const recipient = requireRecipientEmail(params.subscriberEmail);
 
-  const userMime = buildPlainTextMime({
+  const userMime = buildCareCustomerMime({
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
     subject: "Clarvia Care — Your subscription has ended",
     messageId: `<clarvia-care-ended-${stripControlChars(params.subscriptionId).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
-    body: [
+    bodyLines: [
       "Hello,",
       "",
       "Your Clarvia Care subscription period has now ended and no further charges will be made.",
@@ -530,9 +708,8 @@ async function sendCareSubscriptionEndedEmails(params: {
       "If you ever need us again in the future, you can restart anytime at https://clarvia.org/en/care — and our public guides and Ask Clarvia remain free for everyone.",
       "",
       CARE_SIGNATURE,
-      "",
-      buildCareEmailFooter(params.env),
-    ].join("\r\n"),
+    ],
+    env: params.env,
   });
 
   await sendCareMessageWithRetry({ ...config, toEmails: [recipient] }, userMime);

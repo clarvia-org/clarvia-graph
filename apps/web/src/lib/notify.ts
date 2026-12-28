@@ -493,6 +493,26 @@ export function buildFeedbackEmail(
   return { subject, rawMime };
 }
 
+function encodeBase64MimeBody(body: string): string {
+  return Buffer.from(body, "utf-8")
+    .toString("base64")
+    .replace(/.{1,76}/g, "$&\r\n")
+    .trimEnd();
+}
+
+function sanitizeFoldableHeader(value: string): string {
+  // Preserve valid RFC 5322 CRLF+WSP folding (e.g. from encodeMimeHeaderWord)
+  // while neutralizing any unfolded CR/LF header injection or control chars.
+  return value
+    .split(/\r\n(?=[ \t])/)
+    .map((segment, index) => {
+      const cleaned = segment.replace(/[\r\n\0-\x1f\x7f]+/g, " ");
+      return index === 0 ? cleaned.trimStart() : cleaned;
+    })
+    .join("\r\n")
+    .trimEnd();
+}
+
 export function buildPlainTextMime(params: {
   from: string;
   to: string;
@@ -501,23 +521,62 @@ export function buildPlainTextMime(params: {
   messageId: string;
   body: string;
 }): string {
+  const safeReplyTo = params.replyTo
+    ? sanitizeFoldableHeader(params.replyTo)
+    : "";
   const headers = [
-    `From: ${params.from}`,
-    `To: ${params.to}`,
-    ...(params.replyTo ? [`Reply-To: ${params.replyTo}`] : []),
+    `From: ${sanitizeFoldableHeader(params.from)}`,
+    `To: ${stripHeaderControlChars(params.to)}`,
+    ...(safeReplyTo ? [`Reply-To: ${safeReplyTo}`] : []),
     `Subject: ${encodeMimeHeaderWord(params.subject)}`,
-    `Message-ID: ${params.messageId}`,
+    `Message-ID: ${stripHeaderControlChars(params.messageId)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     "Auto-Submitted: auto-generated",
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
   ];
-  const base64Body = Buffer.from(params.body, "utf-8")
-    .toString("base64")
-    .replace(/.{1,76}/g, "$&\r\n")
-    .trimEnd();
-  return `${headers.join("\r\n")}\r\n\r\n${base64Body}\r\n`;
+  return `${headers.join("\r\n")}\r\n\r\n${encodeBase64MimeBody(params.body)}\r\n`;
+}
+
+export function buildMultipartEmailMime(params: {
+  from: string;
+  to: string;
+  replyTo?: string;
+  subject: string;
+  messageId: string;
+  textBody: string;
+  htmlBody: string;
+}): string {
+  const boundary = `clarvia-alt-${randomBytes(12).toString("hex")}`;
+  const safeReplyTo = params.replyTo
+    ? sanitizeFoldableHeader(params.replyTo)
+    : "";
+  const headers = [
+    `From: ${sanitizeFoldableHeader(params.from)}`,
+    `To: ${stripHeaderControlChars(params.to)}`,
+    ...(safeReplyTo ? [`Reply-To: ${safeReplyTo}`] : []),
+    `Subject: ${encodeMimeHeaderWord(params.subject)}`,
+    `Message-ID: ${stripHeaderControlChars(params.messageId)}`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0",
+    "Auto-Submitted: auto-generated",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+  ];
+  const parts = [
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeBase64MimeBody(params.textBody),
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeBase64MimeBody(params.htmlBody),
+    `--${boundary}--`,
+  ];
+  return `${headers.join("\r\n")}\r\n\r\n${parts.join("\r\n")}\r\n`;
 }
 
 class GmailHttpError extends Error {
