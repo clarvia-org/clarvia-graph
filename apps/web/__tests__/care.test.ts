@@ -847,12 +847,21 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
     }
 
     expect(careHtml).not.toMatch(/on your behalf/i);
+    expect(careHtml).not.toMatch(/spend less on billable/i);
+    expect(careHtml).not.toMatch(/is out of reach/i);
+    expect(careHtml).not.toMatch(/frontier artificial/i);
     expect(cardHtml).not.toMatch(/on your behalf/i);
     expect(careHtml).toContain("<h1");
     expect(careHtml).toContain("Clarvia has your back. For as long as it takes.");
     expect(careHtml).toContain("LimitedAvailability");
     expect(careHtml).toContain("€149/month");
     expect(careHtml).toContain("seriously ill or has died");
+    expect(careHtml).toContain("start from scratch every time");
+    expect(careHtml).toContain("What might that look like?");
+    expect(careHtml).toContain("<details");
+    expect(careHtml).toContain("make the most of your time with a professional");
+    expect(careHtml).toContain("Prefer to handle things yourself?");
+    expect(careHtml).toContain("a person reviews every substantive reply");
     expect(clientHtml).toContain("Clarvia has your back. For as long as it takes.");
     expect(clientHtml).toContain("Clarvia is a small Luxembourg nonprofit");
     expect(clientHtml).toContain("R.C.S. Luxembourg F15680");

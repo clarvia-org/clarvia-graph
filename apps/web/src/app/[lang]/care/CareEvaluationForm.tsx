@@ -188,10 +188,10 @@ export default function CareEvaluationForm({
         Request a free evaluation of your situation
       </h2>
       <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed mb-6">
-        Tell us briefly what you are dealing with. A member of our team will
-        review your note, flag anything urgent, and reply by email explaining
-        specifically what Clarvia Care would take off your plate first — with
-        zero obligation to subscribe.
+        Tell us briefly what you&apos;re dealing with. We&apos;ll look at your
+        situation, flag anything that may need prompt attention, suggest a
+        practical first step, and explain exactly what we could take off your
+        plate. No card required, no obligation to subscribe.
       </p>
 
       {status === "sent" ? (
@@ -443,11 +443,18 @@ export default function CareEvaluationForm({
                   htmlFor={ids.ai}
                   className="text-xs sm:text-sm text-calm-blue-700 leading-relaxed cursor-pointer"
                 >
-                  I approve Clarvia Care using third-party frontier artificial
-                  intelligence / large language model tools alongside human
-                  review to assist with research and drafting for my request
-                  (which may involve processing outside the EEA under
-                  provider-standard terms).
+                  I agree that Clarvia Care may use third-party AI tools to
+                  assist with research and drafting (a person reviews every
+                  substantive reply before it is sent; processing may take place
+                  outside the EEA under the AI provider&apos;s standard terms,
+                  as described in our{" "}
+                  <Link
+                    href="/en/privacy"
+                    className="underline font-medium text-calm-blue-800"
+                  >
+                    Privacy Policy
+                  </Link>
+                  ).
                 </label>
               </div>
               {aiInvalid ? (
