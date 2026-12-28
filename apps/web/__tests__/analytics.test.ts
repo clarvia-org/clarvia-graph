@@ -103,6 +103,77 @@ describe("Google Ads / GA4 helpers", () => {
     expect(script).not.toContain("gtag('config','AW-");
   });
 
+  it("emits a sanitized initial page_view from the bootstrap script on DOMContentLoaded without duplicating if already sent", () => {
+    const dataLayer: unknown[][] = [];
+    const listeners = new Map<string, () => void>();
+    const doc = {
+      readyState: "loading",
+      title: "Clarvia Guide",
+      addEventListener: (ev: string, cb: () => void) => {
+        listeners.set(ev, cb);
+      },
+    };
+    const win: Record<string, unknown> = {
+      dataLayer,
+      location: {
+        href: "https://clarvia.org/es/guide/peru-bereavement-checklist?session_id=cs_secret&token=tok_1&email=a@b.com&utm_source=google",
+        pathname: "/es/guide/peru-bereavement-checklist",
+      },
+    };
+    const fn = new Function(
+      "window",
+      "document",
+      "localStorage",
+      googleTagBootstrapScript({ adsId: "AW-18472344537" }),
+    );
+    fn(win, doc, { getItem: () => null });
+
+    expect(listeners.has("DOMContentLoaded")).toBe(true);
+    expect(win.__clarviaInitialPvDone).toBeUndefined();
+    listeners.get("DOMContentLoaded")!();
+
+    expect(win.__clarviaInitialPvDone).toBe(true);
+    expect(win.__clarviaInitialPvPath).toBe(
+      "/es/guide/peru-bereavement-checklist?utm_source=google",
+    );
+    const pvEvents = dataLayer
+      .map((entry) => Array.from(entry as ArrayLike<unknown>))
+      .filter((args) => args[0] === "event" && args[1] === "page_view");
+    expect(pvEvents).toHaveLength(1);
+    expect(pvEvents[0][2]).toEqual({
+      page_path: "/es/guide/peru-bereavement-checklist?utm_source=google",
+      page_location:
+        "https://clarvia.org/es/guide/peru-bereavement-checklist?utm_source=google",
+      page_title: "Clarvia Guide",
+    });
+
+    // If React already claimed the initial page_view before DOMContentLoaded, callback must not double-fire
+    const dataLayer2: unknown[][] = [];
+    const listeners2 = new Map<string, () => void>();
+    const win2: Record<string, unknown> = {
+      dataLayer: dataLayer2,
+      location: {
+        href: "https://clarvia.org/en/guidance",
+        pathname: "/en/guidance",
+      },
+    };
+    fn(
+      win2,
+      {
+        readyState: "loading",
+        title: "Guidance",
+        addEventListener: (ev: string, cb: () => void) => listeners2.set(ev, cb),
+      },
+      { getItem: () => null },
+    );
+    win2.__clarviaInitialPvDone = true;
+    listeners2.get("DOMContentLoaded")!();
+    const pvEvents2 = dataLayer2
+      .map((entry) => Array.from(entry as ArrayLike<unknown>))
+      .filter((args) => args[0] === "event" && args[1] === "page_view");
+    expect(pvEvents2).toHaveLength(0);
+  });
+
   describe("event payloads", () => {
     let gtag: ReturnType<typeof vi.fn<(...args: unknown[]) => void>>;
 

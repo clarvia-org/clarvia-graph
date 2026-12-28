@@ -7,7 +7,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import CarePage from "@/app/[lang]/care/page";
+import CarePage, {
+  generateMetadata as generateCareMetadata,
+} from "@/app/[lang]/care/page";
 import CarePageClient from "@/app/[lang]/care/CarePageClient";
 import { resolveBannerCopy } from "@/app/[lang]/care/CareSuccessBanner";
 import CareTermsPage from "@/app/[lang]/care/terms/page";
@@ -822,6 +824,12 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
         },
       }),
     );
+
+    const careMeta = await generateCareMetadata({
+      params: Promise.resolve({ lang: "en" }),
+    });
+    expect(typeof careMeta.description).toBe("string");
+    expect(String(careMeta.description).length).toBeLessThanOrEqual(158);
 
     const withdrawMeta = await generateWithdrawMetadata({
       params: Promise.resolve({ lang: "en" }),

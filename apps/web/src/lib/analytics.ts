@@ -457,5 +457,22 @@ gtag('set','url_passthrough',true);
 gtag('js',new Date());
 gtag('config',${JSON.stringify(GA_MEASUREMENT_ID)},{send_page_view:false,anonymize_ip:true});
 ${adsConfig}
+if(typeof document!=='undefined'&&window.location&&window.location.pathname){
+  var emitInitialPv=function(){
+    if(window.__clarviaInitialPvDone)return;
+    try{
+      var drop=${JSON.stringify(Array.from(SENSITIVE_ANALYTICS_QUERY_PARAMS))};
+      var u=new URL(window.location.href);
+      for(var i=0;i<drop.length;i++){u.searchParams.delete(drop[i]);}
+      var qs=u.searchParams.toString();
+      var p=qs?(u.pathname+'?'+qs):u.pathname;
+      window.__clarviaInitialPvDone=true;
+      window.__clarviaInitialPvPath=p;
+      gtag('event','page_view',{page_path:p,page_location:u.toString(),page_title:document.title||''});
+    }catch(e){}
+  };
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',emitInitialPv,{once:true});}
+  else{emitInitialPv();}
+}
 })();`;
 }

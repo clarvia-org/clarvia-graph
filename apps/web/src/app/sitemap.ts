@@ -1,5 +1,10 @@
 import { MetadataRoute } from "next";
-import { LANGUAGES, hreflangLanguages } from "@/lib/i18n";
+import {
+  GUIDANCE_HUB_LANGUAGES,
+  LANGUAGES,
+  guidanceHubHreflangLanguages,
+  hreflangLanguages,
+} from "@/lib/i18n";
 import {
   corridorGuideHreflangAlternates,
   corridorGuidePath,
@@ -52,14 +57,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
   for (const page of localizedPages) {
-    for (const lang of LANGUAGES) {
+    const pageLocales =
+      page.path === "guidance" ? GUIDANCE_HUB_LANGUAGES : LANGUAGES;
+    const alternatesLanguages =
+      page.path === "guidance"
+        ? guidanceHubHreflangLanguages()
+        : hreflangLanguages(page.path);
+    for (const lang of pageLocales) {
       const localizedPath = page.path ? `/${lang}/${page.path}` : `/${lang}`;
       entries.push({
         url: `${BASE_URL}${localizedPath}`,
         lastModified: new Date(page.lastModified),
         changeFrequency: page.changeFrequency,
         priority: page.priority,
-        ...(page.translated ? { alternates: { languages: hreflangLanguages(page.path) } } : {}),
+        ...(page.translated ? { alternates: { languages: alternatesLanguages } } : {}),
       });
     }
   }

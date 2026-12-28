@@ -17,6 +17,7 @@ import {
   formatGuideSeoTitle,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getGuidePublishedDate,
   getGuideSourcesVerifiedDate,
   getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
@@ -37,7 +38,7 @@ import {
   isCarePilotGuide,
 } from "@/lib/care";
 import { isPatronCalloutEligibleGuide } from "@/content/associate-members";
-import { adsLanguageCode, l } from "@/lib/i18n";
+import { adsLanguageCode, guidanceHubLang, l } from "@/lib/i18n";
 import PatronCtaLink from "@/components/PatronCtaLink";
 import GuideCtaClient from "./GuideCtaClient";
 import GuideShareLinkBox from "./GuideShareLinkBox";
@@ -102,6 +103,7 @@ export default async function CorridorGuidePage({
   if (!guide) notFound();
 
   const siteLang = siteLangForAskLocale(parseAskLocale(lang) ?? "en");
+  const hubLang = guidanceHubLang(lang);
   const ui = getGuideUiCopy(lang);
   const bcp47Lang = lang === "lu" ? "lb" : lang;
   const seoDescription = formatGuideSeoDescription(guide, lang);
@@ -116,6 +118,7 @@ export default async function CorridorGuidePage({
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const canonicalUrl = `${BASE_URL}${corridorGuidePath(guide.slug, lang)}`;
+  const publishedDate = getGuidePublishedDate(guide);
   const sourcesVerifiedDate = getGuideSourcesVerifiedDate(guide);
   const showCareOffer = isCarePilotGuide(guide, lang);
   const careCurrency = showCareOffer ? careCurrencyForGuide(guide) : "eur";
@@ -144,7 +147,7 @@ export default async function CorridorGuidePage({
             "@type": "ListItem",
             position: 1,
             name: ui.breadcrumbGuidance,
-            item: `${BASE_URL}/${siteLang}/guidance`,
+            item: `${BASE_URL}/${hubLang}/guidance`,
           },
           {
             "@type": "ListItem",
@@ -164,7 +167,7 @@ export default async function CorridorGuidePage({
             "@type": "ListItem",
             position: 1,
             name: ui.breadcrumbGuidance,
-            item: `${BASE_URL}/${siteLang}/guidance`,
+            item: `${BASE_URL}/${hubLang}/guidance`,
           },
           {
             "@type": "ListItem",
@@ -189,7 +192,7 @@ export default async function CorridorGuidePage({
         url: canonicalUrl,
         image: `${BASE_URL}/og-image.png`,
         inLanguage: bcp47Lang,
-        datePublished: sourcesVerifiedDate,
+        datePublished: publishedDate,
         dateModified: guide.lastReviewed,
         author: {
           "@id": "https://clarvia.org/#organization",
@@ -254,7 +257,12 @@ export default async function CorridorGuidePage({
 
   return (
     <>
-      <Header lang={siteLang} />
+      <Header
+        lang={siteLang}
+        displayLang={hubLang}
+        askLocale={lang}
+        guideLocales={guide.locales}
+      />
       <main
         id="main-content"
         lang={lang === "lu" ? "lb" : lang}
@@ -268,7 +276,7 @@ export default async function CorridorGuidePage({
 
         <nav className="text-sm text-calm-blue-500 mb-5" aria-label="Breadcrumb">
           <Link
-            href={`/${siteLang}/guidance`}
+            href={`/${hubLang}/guidance`}
             className="underline hover:text-calm-blue-800"
           >
             {ui.breadcrumbGuidance}
@@ -939,7 +947,7 @@ export default async function CorridorGuidePage({
 
         <p className="mt-8">
           <Link
-            href={`/${siteLang}/guidance`}
+            href={`/${hubLang}/guidance`}
             className="text-sm font-medium text-calm-blue-600 underline hover:text-calm-blue-800"
           >
             {ui.backToGuidance}
@@ -947,7 +955,7 @@ export default async function CorridorGuidePage({
         </p>
       </main>
       <GuideOutboundTracker slug={guide.slug} lang={lang} />
-      <FooterSection lang={siteLang} />
+      <FooterSection lang={siteLang} displayLang={hubLang} askLocale={lang} />
     </>
   );
 }

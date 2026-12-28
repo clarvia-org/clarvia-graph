@@ -3,8 +3,33 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, l, tr } from "@/lib/i18n";
+import { type GuidanceHubLang, l, tr } from "@/lib/i18n";
 import { headlineStyle } from "../data";
+
+function gl(
+  lang: GuidanceHubLang,
+  en: string,
+  fr: string,
+  de: string,
+  lu: string,
+  es: string,
+  ar: string,
+): string {
+  if (lang === "es") return es;
+  if (lang === "ar") return ar;
+  return l(lang, en, fr, de, lu);
+}
+
+function guidanceAskHref(lang: GuidanceHubLang): string {
+  if (lang === "es" || lang === "ar") return `/ask?lang=${lang}`;
+  return siteAskHref(lang);
+}
+
+function guidanceAskLabel(lang: GuidanceHubLang): string {
+  if (lang === "es") return "Preguntar a Clarvia";
+  if (lang === "ar") return "اسأل كلارفيا";
+  return tr(lang, "Ask Clarvia");
+}
 
 export type MacroRegion = "europe" | "americas" | "asia_pacific" | "mea";
 
@@ -47,11 +72,13 @@ export type GuidanceCountryOption = {
 
 type SituationFilter = "all" | "bereavement" | "terminal" | "cross_border";
 
-const QUICK_COUNTRY_CODES_BY_LANG: Record<Lang, readonly string[]> = {
+const QUICK_COUNTRY_CODES_BY_LANG: Record<GuidanceHubLang, readonly string[]> = {
   en: ["US", "GB", "CA", "AU", "IN", "FR", "DE", "ES", "IT", "MX"],
   fr: ["FR", "CA", "US", "GB", "DE", "ES", "IT", "AU", "IN", "MX"],
   de: ["DE", "US", "GB", "FR", "ES", "IT", "CA", "AU", "IN", "MX"],
   lu: ["LU", "FR", "DE", "GB", "US", "ES", "IT", "CA", "AU", "IN"],
+  es: ["MX", "CO", "ES", "AR", "PE", "VE", "EC", "DO", "BO", "US"],
+  ar: ["EG", "DZ", "MA", "SA", "AE", "JO", "OM", "TN", "IQ", "FR"],
 };
 
 export const COUNTRY_SEARCH_ALIASES: Record<string, string> = {
@@ -288,7 +315,7 @@ function compileTopicAliases(entry: {
 const QUERY_SPLIT_RE = /[\s,;?!:()[\]"]+/;
 
 const DISPLAY_NAMES_CACHE: Record<string, string> = {};
-const INTL_LOCALES = ["en", "fr", "de"] as const;
+const INTL_LOCALES = ["en", "fr", "de", "es", "ar"] as const;
 const INTL_FORMATTERS =
   typeof Intl !== "undefined" && typeof Intl.DisplayNames !== "undefined"
     ? INTL_LOCALES.map(
@@ -404,89 +431,108 @@ export function countryMatchScore(
   return score;
 }
 
-const MACRO_REGION_ORDER: MacroRegion[] = [
-  "europe",
-  "americas",
-  "mea",
-  "asia_pacific",
-];
+function macroRegionOrderForLang(lang: GuidanceHubLang): MacroRegion[] {
+  if (lang === "es") return ["americas", "europe", "mea", "asia_pacific"];
+  if (lang === "ar") return ["mea", "europe", "americas", "asia_pacific"];
+  return ["europe", "americas", "mea", "asia_pacific"];
+}
 
-function macroRegionLabel(region: MacroRegion, lang: Lang): string {
+function macroRegionLabel(region: MacroRegion, lang: GuidanceHubLang): string {
   switch (region) {
     case "europe":
-      return l(lang, "Europe", "Europe", "Europa", "Europa");
+      return gl(lang, "Europe", "Europe", "Europa", "Europa", "Europa", "أوروبا");
     case "americas":
-      return l(
+      return gl(
         lang,
         "Americas & Caribbean",
         "Amériques et Caraïbes",
         "Amerika & Karibik",
         "Amerika & Karibik",
+        "América y el Caribe",
+        "الأمريكتان والكاريبي",
       );
     case "mea":
-      return l(
+      return gl(
         lang,
         "Middle East & Africa",
         "Moyen-Orient et Afrique",
         "Naher Osten & Afrika",
         "Noen Osten & Afrika",
+        "Oriente Medio y África",
+        "الشرق الأوسط وأفريقيا",
       );
     case "asia_pacific":
-      return l(
+      return gl(
         lang,
         "Asia-Pacific",
         "Asie-Pacifique",
         "Asien-Pazifik",
         "Asien-Pazifik",
+        "Asia-Pacífico",
+        "آسيا والمحيط الهادئ",
       );
   }
 }
 
 function categoryBadgeLabel(
   category: GuidanceCardItem["category"],
-  lang: Lang,
+  lang: GuidanceHubLang,
 ): string {
   switch (category) {
     case "domestic-bereavement":
-      return l(
+      return gl(
         lang,
         "After a death",
         "Après un décès",
         "Nach einem Todesfall",
         "No engem Doudesfall",
+        "Tras un fallecimiento",
+        "بعد الوفاة",
       );
     case "terminal-illness-admin":
-      return l(
+      return gl(
         lang,
         "Serious or terminal illness",
         "Maladie grave ou fin de vie",
         "Schwere Krankheit & Vorsorge",
         "Schwéier Krankheet & Virsuerg",
+        "Enfermedad grave o terminal",
+        "مرض خطير أو عضال",
       );
     case "cross-border-bereavement":
-      return l(
+      return gl(
         lang,
         "Cross-border · After a death",
         "International · Après un décès",
         "Grenzüberschreitend · Todesfall",
         "Grenzüberschreidend · Doudesfall",
+        "Internacional · Fallecimiento",
+        "عابر للحدود · بعد الوفاة",
       );
     case "cross-border-terminal-illness":
-      return l(
+      return gl(
         lang,
         "Cross-border · Serious illness",
         "International · Maladie grave",
         "Grenzüberschreitend · Vorsorge",
         "Grenzüberschreidend · Virsuerg",
+        "Internacional · Enfermedad grave",
+        "عابر للحدود · مرض خطير",
       );
   }
 }
 
 function languageBadgeInfo(
   item: GuidanceCardItem,
-  siteLang: Lang,
+  siteLang: GuidanceHubLang,
 ): { text: string; isNativeMatch: boolean } | null {
-  if (siteLang === "fr" || siteLang === "de" || siteLang === "lu") {
+  if (
+    siteLang === "fr" ||
+    siteLang === "de" ||
+    siteLang === "lu" ||
+    siteLang === "es" ||
+    siteLang === "ar"
+  ) {
     if (item.targetLang === siteLang) {
       return {
         text:
@@ -494,12 +540,24 @@ function languageBadgeInfo(
             ? "Français"
             : siteLang === "de"
               ? "Deutsch"
-              : "Lëtzebuergesch",
+              : siteLang === "lu"
+                ? "Lëtzebuergesch"
+                : siteLang === "es"
+                  ? "Español"
+                  : "العربية",
         isNativeMatch: true,
       };
     }
     return {
-      text: l(siteLang, "English", "En anglais", "Auf Englisch", "Op Englesch"),
+      text: gl(
+        siteLang,
+        "English",
+        "En anglais",
+        "Auf Englisch",
+        "Op Englesch",
+        "En inglés",
+        "بالإنجليزية",
+      ),
       isNativeMatch: false,
     };
   }
@@ -532,7 +590,7 @@ function matchesSituation(
   return item.countryOfDeathCode !== item.citizenshipCountryCode;
 }
 
-function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: Lang }) {
+function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: GuidanceHubLang }) {
   const isCrossBorder = item.countryOfDeathCode !== item.citizenshipCountryCode;
   const isTerminal =
     item.category === "terminal-illness-admin" ||
@@ -606,7 +664,7 @@ export default function GuidanceBrowser({
   countries,
   items,
 }: {
-  lang: Lang;
+  lang: GuidanceHubLang;
   countries: GuidanceCountryOption[];
   items: GuidanceCardItem[];
 }) {
@@ -648,6 +706,8 @@ export default function GuidanceBrowser({
     });
   }, [items, normalizedQuery, selectedCountryCode, situation]);
 
+  const sortLocale = lang === "lu" ? "fr" : lang;
+  const macroRegionOrder = useMemo(() => macroRegionOrderForLang(lang), [lang]);
   const singleCountryItems = useMemo(
     () =>
       filteredItems
@@ -662,11 +722,11 @@ export default function GuidanceBrowser({
           const aNative = a.targetLang === lang ? 0 : 1;
           const bNative = b.targetLang === lang ? 0 : 1;
           if (aNative !== bNative) return aNative - bNative;
-          const cmp = a.countryOfDeath.localeCompare(b.countryOfDeath, lang);
+          const cmp = a.countryOfDeath.localeCompare(b.countryOfDeath, sortLocale);
           if (cmp !== 0) return cmp;
           return a.category === "domestic-bereavement" ? -1 : 1;
         }),
-    [filteredItems, lang, normalizedQuery],
+    [filteredItems, lang, normalizedQuery, sortLocale],
   );
 
   const nationalItems = useMemo(
@@ -681,10 +741,10 @@ export default function GuidanceBrowser({
         .sort((a, b) =>
           (a.subdivisionName ?? a.title).localeCompare(
             b.subdivisionName ?? b.title,
-            lang,
+            sortLocale,
           ),
         ),
-    [singleCountryItems, lang],
+    [singleCountryItems, sortLocale],
   );
 
   const crossBorderItems = useMemo(
@@ -713,9 +773,9 @@ export default function GuidanceBrowser({
           const bBereavement = b.category.includes("bereavement") ? 0 : 1;
           if (aBereavement !== bBereavement) return aBereavement - bBereavement;
 
-          return a.countryOfDeath.localeCompare(b.countryOfDeath, lang);
+          return a.countryOfDeath.localeCompare(b.countryOfDeath, sortLocale);
         }),
-    [filteredItems, lang, normalizedQuery, selectedCountryCode],
+    [filteredItems, lang, normalizedQuery, selectedCountryCode, sortLocale],
   );
 
   const hasActiveFilter =
@@ -727,12 +787,14 @@ export default function GuidanceBrowser({
     <div className="space-y-10">
       {/* Unified Country Selector + Search + Situation Filter Panel */}
       <section
-        aria-label={l(
+        aria-label={gl(
           lang,
           "Find checklists by country or situation",
           "Rechercher un guide par pays ou par situation",
           "Checklisten nach Land oder Situation finden",
           "Checklëschten no Land oder Situatioun fannen",
+          "Buscar guías por país o situación",
+          "ابحث عن الأدلة حسب الدولة أو الحالة",
         )}
         className="glass-panel p-6 sm:p-8"
       >
@@ -743,7 +805,15 @@ export default function GuidanceBrowser({
               htmlFor="guidance-country"
               className="block text-sm font-semibold text-calm-blue-800 mb-2"
             >
-              {tr(lang, "Country")}{" "}
+              {gl(
+                lang,
+                tr("en", "Country"),
+                tr("fr", "Country"),
+                tr("de", "Country"),
+                tr("lu", "Country"),
+                "País",
+                "الدولة",
+              )}{" "}
               <span className="font-normal text-calm-blue-500">
                 ({countries.length})
               </span>
@@ -755,12 +825,14 @@ export default function GuidanceBrowser({
               className="w-full px-4 py-3 rounded-xl border border-calm-blue-200 bg-white text-base text-calm-blue-800 focus:outline-none focus:ring-2 focus:ring-calm-blue-400"
             >
               <option value="all">
-                {l(
+                {gl(
                   lang,
                   `All countries (${countries.length})`,
                   `Tous les pays (${countries.length})`,
                   `Alle Länder (${countries.length})`,
                   `All Länner (${countries.length})`,
+                  `Todos los países (${countries.length})`,
+                  `جميع الدول (${countries.length})`,
                 )}
               </option>
               {countries.map((item) => (
@@ -777,12 +849,14 @@ export default function GuidanceBrowser({
               htmlFor="guidance-search"
               className="block text-sm font-semibold text-calm-blue-800 mb-2"
             >
-              {l(
+              {gl(
                 lang,
                 "Search by country or topic",
                 "Rechercher par pays ou par sujet",
                 "Suche nach Land oder Thema",
                 "Sich no Land oder Thema",
+                "Buscar por país o tema",
+                "البحث حسب الدولة أو الموضوع",
               )}
             </label>
             <div className="relative">
@@ -791,12 +865,14 @@ export default function GuidanceBrowser({
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={l(
+                placeholder={gl(
                   lang,
                   "e.g. United States, UK Spain, probate, pension…",
                   "ex. France, Maroc, Royaume-Uni, succession, pension…",
                   "z. B. Deutschland, Österreich, Nachlass, Rente…",
                   "z. B. Lëtzebuerg, Frankräich, Ierfschaft, Pensioun…",
+                  "ej. México, Perú, España, acta de defunción, herencia…",
+                  "مثل: مصر، الجزائر، المغرب، شهادة الوفاة، الميراث…",
                 )}
                 className="w-full px-4 py-3 rounded-xl border border-calm-blue-200 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-blue-400"
               />
@@ -807,12 +883,14 @@ export default function GuidanceBrowser({
         {/* Quick-Jump Country Chips (Major Global Jurisdictions) */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-calm-blue-500 mr-1">
-            {l(
+            {gl(
               lang,
               "Quick select:",
               "Accès rapide :",
               "Schnellauswahl:",
               "Schnellauswiel:",
+              "Acceso rápido:",
+              "اختيار سريع:",
             )}
           </span>
           {quickCountries.map((c) => {
@@ -842,54 +920,64 @@ export default function GuidanceBrowser({
           <div
             className="flex flex-wrap items-center gap-2"
             role="group"
-            aria-label={l(
+            aria-label={gl(
               lang,
               "Filter by situation",
               "Filtrer par situation",
               "Nach Situation filtern",
               "No Situatioun filteren",
+              "Filtrar por situación",
+              "تصفية حسب الحالة",
             )}
           >
             {(
               [
                 {
                   id: "all",
-                  label: l(
+                  label: gl(
                     lang,
                     "All guides",
                     "Tous les guides",
                     "Alle Leitfäden",
                     "All Guiden",
+                    "Todas las guías",
+                    "جميع الأدلة",
                   ),
                 },
                 {
                   id: "bereavement",
-                  label: l(
+                  label: gl(
                     lang,
                     "After a death",
                     "Après un décès",
                     "Nach einem Todesfall",
                     "No engem Doudesfall",
+                    "Tras un fallecimiento",
+                    "بعد الوفاة",
                   ),
                 },
                 {
                   id: "terminal",
-                  label: l(
+                  label: gl(
                     lang,
                     "Serious or terminal illness",
                     "Maladie grave & fin de vie",
                     "Schwere Krankheit & Vorsorge",
                     "Schwéier Krankheet & Virsuerg",
+                    "Enfermedad grave o terminal",
+                    "مرض خطير أو عضال",
                   ),
                 },
                 {
                   id: "cross_border",
-                  label: l(
+                  label: gl(
                     lang,
                     "Cross-border (two countries)",
                     "International (deux pays)",
                     "Grenzüberschreitend (zwei Länder)",
                     "Grenzüberschreidend (zwee Länner)",
+                    "Internacional (dos países)",
+                    "عابر للحدود (دولتان)",
                   ),
                 },
               ] as const
@@ -923,12 +1011,14 @@ export default function GuidanceBrowser({
               }}
               className="text-xs font-semibold text-calm-blue-700 underline hover:text-calm-blue-900"
             >
-              {l(
+              {gl(
                 lang,
                 "Reset filters",
                 "Réinitialiser les filtres",
                 "Filter zurücksetzen",
                 "Filter zrécksetzen",
+                "Restablecer filtros",
+                "إعادة ضبط التصفية",
               )}
             </button>
           ) : null}
@@ -946,12 +1036,14 @@ export default function GuidanceBrowser({
               {selectedCountry.label} ({selectedCountry.code})
             </h2>
             <span className="text-sm text-calm-blue-600">
-              {l(
+              {gl(
                 lang,
                 `${filteredItems.length} published guide${filteredItems.length === 1 ? "" : "s"}`,
                 `${filteredItems.length} guide${filteredItems.length === 1 ? "" : "s"} publié${filteredItems.length === 1 ? "" : "s"}`,
                 `${filteredItems.length} veröffentlichte Leitfäden`,
                 `${filteredItems.length} publizéiert Guiden`,
+                `${filteredItems.length} guía${filteredItems.length === 1 ? "" : "s"} publicada${filteredItems.length === 1 ? "" : "s"}`,
+                `${filteredItems.length} دليل منشور`,
               )}
             </span>
           </div>
@@ -959,12 +1051,14 @@ export default function GuidanceBrowser({
           {nationalItems.length > 0 ? (
             <div>
               <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
-                {l(
+                {gl(
                   lang,
                   `National Checklists for ${selectedCountry.label}`,
                   `Guides nationaux — ${selectedCountry.label}`,
                   `Nationale Checklisten — ${selectedCountry.label}`,
                   `National Checklëschten — ${selectedCountry.label}`,
+                  `Guías nacionales — ${selectedCountry.label}`,
+                  `الأدلة الوطنية — ${selectedCountry.label}`,
                 )}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -978,12 +1072,14 @@ export default function GuidanceBrowser({
           {stateItems.length > 0 ? (
             <div>
               <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
-                {l(
+                {gl(
                   lang,
                   `State Checklists (${stateItems.length})`,
                   `Guides par État (${stateItems.length})`,
                   `Checklisten nach Bundesstaat (${stateItems.length})`,
                   `Checklëschten no Bundesstaat (${stateItems.length})`,
+                  `Guías por estado (${stateItems.length})`,
+                  `أدلة الولايات (${stateItems.length})`,
                 )}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -996,12 +1092,14 @@ export default function GuidanceBrowser({
 
           <div>
             <h3 className="text-lg font-semibold text-calm-blue-800 mb-2">
-              {l(
+              {gl(
                 lang,
                 `Cross-Border Guides Involving ${selectedCountry.label}`,
                 `Guides internationaux impliquant ${selectedCountry.label}`,
                 `Grenzüberschreitende Leitfäden mit Bezug zu ${selectedCountry.label}`,
                 `Grenzüberschreidend Guide mat Bezug op ${selectedCountry.label}`,
+                `Guías internacionales relacionadas con ${selectedCountry.label}`,
+                `الأدلة العابرة للحدود المرتبطة بـ ${selectedCountry.label}`,
               )}
             </h3>
             {crossBorderItems.length > 0 ? (
@@ -1013,19 +1111,21 @@ export default function GuidanceBrowser({
             ) : (
               <div className="glass-panel p-6">
                 <p className="text-sm text-calm-blue-700 leading-relaxed mb-3">
-                  {l(
+                  {gl(
                     lang,
                     `Need cross-border guidance connecting ${selectedCountry.label} with another country (repatriation, foreign death certificate recognition, or international estate settlement)? Start with the ${selectedCountry.label} checklist above or ask Clarvia directly about your two-country situation.`,
                     `Vous avez besoin d'informations internationales reliant ${selectedCountry.label} à un autre pays (rapatriement, reconnaissance d'acte de décès étranger ou succession internationale) ? Consultez le guide national ci-dessus ou posez votre question à Ask Clarvia.`,
                     `Benötigen Sie grenzüberschreitende Orientierung zwischen ${selectedCountry.label} und einem anderen Staat (Überführung, Anerkennung ausländischer Sterbeurkunden oder internationaler Nachlass)? Nutzen Sie die obige nationale Checkliste oder wenden Sie sich direkt an Ask Clarvia.`,
                     `Braucht Dir grenzüberschreidend Orientéierung tëscht ${selectedCountry.label} an engem anere Land? Kuckt d'national Checklëscht hei uewen oder stellt Är Fro direkt un Ask Clarvia.`,
+                    `¿Necesita orientación internacional que conecte ${selectedCountry.label} con otro país (repatriación, apostilla o sucesión internacional)? Empiece por la guía nacional anterior o consulte directamente a Ask Clarvia.`,
+                    `هل تحتاج إلى إرشادات عابرة للحدود تربط ${selectedCountry.label} بدولة أخرى (نقل الجثمان أو تصديق شهادة الوفاة أو الميراث الدولي)؟ ابدأ بالدليل الوطني أعلاه أو اسأل كلارفيا مباشرة.`,
                   )}
                 </p>
                 <Link
-                  href={siteAskHref(lang)}
+                  href={guidanceAskHref(lang)}
                   className="text-sm font-semibold text-calm-blue-700 underline hover:text-calm-blue-900"
                 >
-                  {tr(lang, "Ask Clarvia")} →
+                  {guidanceAskLabel(lang)} →
                 </Link>
               </div>
             )}
@@ -1039,12 +1139,14 @@ export default function GuidanceBrowser({
               className="text-2xl font-semibold text-calm-blue-800"
               style={headlineStyle}
             >
-              {l(
+              {gl(
                 lang,
                 `Matching Guides (${filteredItems.length})`,
                 `Guides correspondants (${filteredItems.length})`,
                 `Passende Leitfäden (${filteredItems.length})`,
                 `Passend Guiden (${filteredItems.length})`,
+                `Guías coincidentes (${filteredItems.length})`,
+                `الأدلة المطابقة (${filteredItems.length})`,
               )}
             </h2>
           </div>
@@ -1052,19 +1154,21 @@ export default function GuidanceBrowser({
           {filteredItems.length === 0 ? (
             <div className="glass-panel p-6 sm:p-8">
               <p className="text-base text-calm-blue-700 leading-relaxed mb-4">
-                {l(
+                {gl(
                   lang,
                   "No pre-published checklist matched that exact filter. You can reset the filter above or ask Clarvia directly about your specific country or cross-border situation.",
                   "Aucun guide pré-publié ne correspond exactement à cette recherche. Vous pouvez réinitialiser les filtres ou poser directement votre question à Ask Clarvia.",
                   "Keine veröffentlichte Checkliste entspricht genau diesem Filter. Setzen Sie den Filter zurück oder schildern Sie Ihre Situation direkt bei Ask Clarvia.",
                   "Keng publizéiert Checklëscht entsprécht genee dësem Filter. Setzt de Filter zréck oder stellt Är Fro direkt bei Ask Clarvia.",
+                  "Ninguna guía publicada coincide exactamente con ese filtro. Puede restablecer los filtros arriba o consultar directamente a Ask Clarvia sobre su país o caso internacional.",
+                  "لا يوجد دليل منشور يطابق هذا البحث تماماً. يمكنك إعادة ضبط التصفية أعلاه أو سؤال كلارفيا مباشرة عن بلدك أو حالتك.",
                 )}
               </p>
               <Link
-                href={siteAskHref(lang)}
+                href={guidanceAskHref(lang)}
                 className="text-calm-blue-700 font-semibold underline"
               >
-                {tr(lang, "Ask Clarvia")} →
+                {guidanceAskLabel(lang)} →
               </Link>
             </div>
           ) : (
@@ -1072,12 +1176,14 @@ export default function GuidanceBrowser({
               {nationalItems.length > 0 ? (
                 <div>
                   <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
-                    {l(
+                    {gl(
                       lang,
                       `National Checklists (${nationalItems.length})`,
                       `Guides nationaux (${nationalItems.length})`,
                       `Nationale Checklisten (${nationalItems.length})`,
                       `National Checklëschten (${nationalItems.length})`,
+                      `Guías nacionales (${nationalItems.length})`,
+                      `الأدلة الوطنية (${nationalItems.length})`,
                     )}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1091,12 +1197,14 @@ export default function GuidanceBrowser({
               {stateItems.length > 0 ? (
                 <div>
                   <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
-                    {l(
+                    {gl(
                       lang,
                       `State Checklists (${stateItems.length})`,
                       `Guides par État (${stateItems.length})`,
                       `Checklisten nach Bundesstaat (${stateItems.length})`,
                       `Checklëschten no Bundesstaat (${stateItems.length})`,
+                      `Guías por estado (${stateItems.length})`,
+                      `أدلة الولايات (${stateItems.length})`,
                     )}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1110,12 +1218,14 @@ export default function GuidanceBrowser({
               {crossBorderItems.length > 0 ? (
                 <div>
                   <h3 className="text-lg font-semibold text-calm-blue-800 mb-3">
-                    {l(
+                    {gl(
                       lang,
                       `Cross-Border Guides (${crossBorderItems.length})`,
                       `Guides internationaux (${crossBorderItems.length})`,
                       `Grenzüberschreitende Leitfäden (${crossBorderItems.length})`,
                       `Grenzüberschreidend Guiden (${crossBorderItems.length})`,
+                      `Guías internacionales (${crossBorderItems.length})`,
+                      `الأدلة العابرة للحدود (${crossBorderItems.length})`,
                     )}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1140,26 +1250,30 @@ export default function GuidanceBrowser({
               className="text-2xl font-semibold text-calm-blue-800 mb-1"
               style={headlineStyle}
             >
-              {l(
+              {gl(
                 lang,
                 "Browse All 196 Countries & Cross-Border Guides by Region",
                 "Parcourir les 196 pays et guides internationaux par région",
                 "Alle 196 Länder & grenzüberschreitenden Leitfäden nach Region",
                 "All 196 Länner & grenzüberschreidend Guiden no Regioun",
+                "Explorar los 196 países y guías internacionales por región",
+                "تصفح جميع الدول الـ 196 والأدلة العابرة للحدود حسب المنطقة",
               )}
             </h2>
             <p className="text-sm text-calm-blue-600 leading-relaxed">
-              {l(
+              {gl(
                 lang,
                 "Select a country above for instant access, or expand a region below to browse national checklists and two-country cross-border guides.",
                 "Sélectionnez un pays ci-dessus pour un accès immédiat, ou ouvrez une région ci-dessous pour parcourir les guides nationaux et internationaux.",
                 "Wählen Sie oben ein Land für den Direktzugriff oder klappen Sie unten eine Region auf, um nationale Checklisten und grenzüberschreitende Leitfäden zu durchsuchen.",
                 "Wielt uewen e Land fir den direkten Zougrëff oder klappt ënnen eng Regioun op.",
+                "Seleccione un país arriba para acceder al instante, o despliegue una región abajo para ver las guías nacionales e internacionales.",
+                "اختر دولة أعلاه للوصول الفوري، أو افتح إحدى المناطق أدناه لتصفح الأدلة الوطنية والعابرة للحدود.",
               )}
             </p>
           </div>
 
-          {MACRO_REGION_ORDER.map((region, idx) => {
+          {macroRegionOrder.map((region, idx) => {
             const regionSingle = nationalItems.filter(
               (i) => i.macroRegion === region,
             );
@@ -1190,30 +1304,34 @@ export default function GuidanceBrowser({
                       {macroRegionLabel(region, lang)}
                     </h3>
                     <p className="text-xs sm:text-sm text-calm-blue-600 mt-0.5">
-                      {l(
+                      {gl(
                         lang,
                         `${regionCountryCount} countries (${regionSingle.length} national checklists + ${regionCorridors.length} cross-border guides)`,
                         `${regionCountryCount} pays (${regionSingle.length} guides nationaux + ${regionCorridors.length} guides internationaux)`,
                         `${regionCountryCount} Länder (${regionSingle.length} nationale Checklisten + ${regionCorridors.length} grenzüberschreitende Leitfäden)`,
                         `${regionCountryCount} Länner (${regionSingle.length} national Checklëschten + ${regionCorridors.length} grenzüberschreidend Guiden)`,
+                        `${regionCountryCount} países (${regionSingle.length} guías nacionales + ${regionCorridors.length} guías internacionales)`,
+                        `${regionCountryCount} دولة (${regionSingle.length} دليل وطني + ${regionCorridors.length} دليل عابر للحدود)`,
                       )}
                     </p>
                   </div>
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-calm-blue-50 text-calm-blue-700 border border-calm-blue-200">
                     {totalRegionGuides}{" "}
-                    {l(lang, "guides", "guides", "Leitfäden", "Guiden")}
+                    {gl(lang, "guides", "guides", "Leitfäden", "Guiden", "guías", "دليل")}
                   </span>
                 </summary>
 
                 <div className="px-6 pb-6 pt-2 border-t border-calm-blue-100 space-y-8">
                   <div>
                     <h4 className="text-base font-semibold text-calm-blue-800 mb-3">
-                      {l(
+                      {gl(
                         lang,
                         `National Checklists (${regionSingle.length})`,
                         `Guides nationaux (${regionSingle.length})`,
                         `Nationale Checklisten (${regionSingle.length})`,
                         `National Checklëschten (${regionSingle.length})`,
+                        `Guías nacionales (${regionSingle.length})`,
+                        `الأدلة الوطنية (${regionSingle.length})`,
                       )}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1226,12 +1344,14 @@ export default function GuidanceBrowser({
                   {regionState.length > 0 ? (
                     <div>
                       <h4 className="text-base font-semibold text-calm-blue-800 mb-3">
-                        {l(
+                        {gl(
                           lang,
                           `U.S. State Checklists (${regionState.length})`,
                           `Guides par État américain (${regionState.length})`,
                           `US-Bundesstaaten (${regionState.length})`,
                           `US-Bundesstaaten (${regionState.length})`,
+                          `Guías por estado de EE. UU. (${regionState.length})`,
+                          `أدلة الولايات الأمريكية (${regionState.length})`,
                         )}
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1245,12 +1365,14 @@ export default function GuidanceBrowser({
                   {regionCorridors.length > 0 ? (
                     <div>
                       <h4 className="text-base font-semibold text-calm-blue-800 mb-3">
-                        {l(
+                        {gl(
                           lang,
                           `Cross-Border Guides (${regionCorridors.length})`,
                           `Guides internationaux (${regionCorridors.length})`,
                           `Grenzüberschreitende Leitfäden (${regionCorridors.length})`,
                           `Grenzüberschreidend Guiden (${regionCorridors.length})`,
+                          `Guías internacionales (${regionCorridors.length})`,
+                          `الأدلة العابرة للحدود (${regionCorridors.length})`,
                         )}
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

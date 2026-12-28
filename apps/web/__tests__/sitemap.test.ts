@@ -20,6 +20,7 @@ import {
   RESEARCH_REDIRECTS,
   RESOURCES_REDIRECTS,
   SERVICES_REDIRECTS,
+  guidanceHubHreflangLanguages,
   hreflangLanguages,
 } from "@/lib/i18n";
 
@@ -27,7 +28,7 @@ describe("sitemap", () => {
   it("includes guidance, how-it-works, checklist, guide, and EN research URLs", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(entries).toHaveLength(1100);
+    expect(entries).toHaveLength(1102);
     expect(urls).toContain("https://clarvia.org/en/care");
     expect(urls).toContain("https://clarvia.org/en/care/terms");
     expect(urls).not.toContain("https://clarvia.org/en/care/withdraw");
@@ -45,6 +46,18 @@ describe("sitemap", () => {
     expect(urls).toContain("https://clarvia.org/de/membership");
     expect(urls).toContain("https://clarvia.org/lu/membership");
     expect(urls).toContain("https://clarvia.org/fr/guidance");
+    expect(urls).toContain("https://clarvia.org/es/guidance");
+    expect(urls).toContain("https://clarvia.org/ar/guidance");
+    for (const hubUrl of [
+      "https://clarvia.org/en/guidance",
+      "https://clarvia.org/es/guidance",
+      "https://clarvia.org/ar/guidance",
+    ]) {
+      const hubEntry = entries.find((entry) => entry.url === hubUrl);
+      expect(hubEntry?.alternates?.languages, hubUrl).toEqual(
+        guidanceHubHreflangLanguages(),
+      );
+    }
     expect(urls).not.toContain("https://clarvia.org/en/checklist");
     expect(urls).not.toContain("https://clarvia.org/fr/checklist");
     expect(urls).not.toContain("https://clarvia.org/de/checklist");
