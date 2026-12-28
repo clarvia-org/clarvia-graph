@@ -493,6 +493,13 @@ export function buildFeedbackEmail(
   return { subject, rawMime };
 }
 
+function encodeBase64MimeBody(body: string): string {
+  return Buffer.from(body, "utf-8")
+    .toString("base64")
+    .replace(/.{1,76}/g, "$&\r\n")
+    .trimEnd();
+}
+
 export function buildPlainTextMime(params: {
   from: string;
   to: string;
@@ -513,11 +520,44 @@ export function buildPlainTextMime(params: {
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
   ];
-  const base64Body = Buffer.from(params.body, "utf-8")
-    .toString("base64")
-    .replace(/.{1,76}/g, "$&\r\n")
-    .trimEnd();
-  return `${headers.join("\r\n")}\r\n\r\n${base64Body}\r\n`;
+  return `${headers.join("\r\n")}\r\n\r\n${encodeBase64MimeBody(params.body)}\r\n`;
+}
+
+export function buildMultipartEmailMime(params: {
+  from: string;
+  to: string;
+  replyTo?: string;
+  subject: string;
+  messageId: string;
+  textBody: string;
+  htmlBody: string;
+}): string {
+  const boundary = `clarvia-alt-${randomBytes(12).toString("hex")}`;
+  const headers = [
+    `From: ${params.from}`,
+    `To: ${params.to}`,
+    ...(params.replyTo ? [`Reply-To: ${params.replyTo}`] : []),
+    `Subject: ${encodeMimeHeaderWord(params.subject)}`,
+    `Message-ID: ${params.messageId}`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0",
+    "Auto-Submitted: auto-generated",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+  ];
+  const parts = [
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeBase64MimeBody(params.textBody),
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeBase64MimeBody(params.htmlBody),
+    `--${boundary}--`,
+  ];
+  return `${headers.join("\r\n")}\r\n\r\n${parts.join("\r\n")}\r\n`;
 }
 
 class GmailHttpError extends Error {
