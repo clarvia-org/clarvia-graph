@@ -9,6 +9,7 @@ import type Stripe from "stripe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CarePage from "@/app/[lang]/care/page";
 import CarePageClient from "@/app/[lang]/care/CarePageClient";
+import { resolveBannerCopy } from "@/app/[lang]/care/CareSuccessBanner";
 import CareTermsPage from "@/app/[lang]/care/terms/page";
 import CareWithdrawPage, {
   generateMetadata as generateWithdrawMetadata,
@@ -200,10 +201,12 @@ describe("Clarvia Care domain rules", () => {
     expect(CARE_PRICING.usd.amountMajor).toBe(159);
     expect(CARE_PRICING.gbp.amountMajor).toBe(129);
     expect(CARE_TERMS_VERSION).toBe("clarvia-care-terms-v2");
+    expect(CARE_INVOICE_FOOTER.length).toBeLessThanOrEqual(500);
     expect(isCareEnrollmentPaused({})).toBe(false);
     expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "false" })).toBe(false);
     expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "true" })).toBe(true);
     expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "1" })).toBe(true);
+    expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "yes" })).toBe(true);
   });
 });
 
@@ -574,9 +577,9 @@ describe("Clarvia Care API routes", () => {
     });
     expect(sentRawMessages.length).toBe(beforeCancelCount + 2);
     expect(sentRawMessages[beforeCancelCount]).toContain("To: member@example.com");
-    expect(decodeMimeTextBody(sentRawMessages[beforeCancelCount])).toContain(
-      "R.C.S. Luxembourg F15680",
-    );
+    const cancelBody = decodeMimeTextBody(sentRawMessages[beforeCancelCount]);
+    expect(cancelBody).toContain("R.C.S. Luxembourg F15680");
+    expect(cancelBody).not.toMatch(/Article 57bis|VAT/i);
 
     // 4. Period-end deletion (subscription.deleted)
     const beforeEndCount = sentRawMessages.length;
@@ -601,9 +604,9 @@ describe("Clarvia Care API routes", () => {
       action: "subscription_ended_sent",
     });
     expect(sentRawMessages.length).toBe(beforeEndCount + 2);
-    expect(decodeMimeTextBody(sentRawMessages[beforeEndCount])).toContain(
-      "R.C.S. Luxembourg F15680",
-    );
+    const endedBody = decodeMimeTextBody(sentRawMessages[beforeEndCount]);
+    expect(endedBody).toContain("R.C.S. Luxembourg F15680");
+    expect(endedBody).not.toMatch(/Article 57bis|VAT/i);
 
     // 5. Non-care subscription ignored
     const ignored = await dispatchCareStripeNotification(
@@ -867,6 +870,23 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
     expect(termsHtml).toContain("Article 57bis");
     expect(termsHtml).toContain("attorney-client, fiduciary, agency");
     expect(withdrawFormHtml).toContain("Review withdrawal");
+
+    // Verify all 4 CareSuccessBanner states contain no unbounded-intake wording
+    for (const banner of [
+      resolveBannerCopy(
+        { payment_status: "paid", status: "complete", amount: 149, currency: "EUR", portal_url: null },
+        true,
+      ),
+      resolveBannerCopy(
+        { payment_status: "unpaid", status: "open", amount: 149, currency: "EUR", portal_url: null },
+        true,
+      ),
+      resolveBannerCopy(null, true),
+      resolveBannerCopy(null, false),
+    ]) {
+      expect(banner.body).not.toMatch(/whatever comes your way/i);
+      expect(banner.body).not.toMatch(/on your behalf/i);
+    }
 
     // Verify paused enrollment UI & JSON-LD OutOfStock state
     vi.stubEnv("CARE_ENROLLMENT_PAUSED", "true");

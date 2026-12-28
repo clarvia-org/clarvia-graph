@@ -271,9 +271,9 @@ export default function CarePageClient({
             </dt>
             <dd className="text-calm-blue-700 leading-relaxed">
               Each subscription covers the administrative affairs of one
-              terminally ill or deceased person. For privacy, we reply strictly
-              to the sender (never Reply All); you are welcome to forward our
-              emails and drafts to any family members you wish.
+              seriously or terminally ill or deceased person. For privacy, we
+              reply strictly to the sender (never Reply All); you are welcome to
+              forward our emails and drafts to any family members you wish.
             </dd>
           </div>
           <div>

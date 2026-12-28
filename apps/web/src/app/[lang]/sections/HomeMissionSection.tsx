@@ -14,9 +14,9 @@ export default function HomeMissionSection({ lang }: { lang: Lang }) {
         {l(
           lang,
           "Why Clarvia exists",
-          "Un service gratuit d’intérêt général proposé par Clarvia ASBL",
-          "Ein kostenloses gemeinnütziges Angebot von Clarvia ASBL",
-          "E gratis Service am Déngscht vun der Allgemengheet vu Clarvia ASBL"
+          "Pourquoi Clarvia existe",
+          "Warum es Clarvia gibt",
+          "Firwat et Clarvia gëtt"
         )}
       </h2>
       <div className="glass-panel p-6 sm:p-8 max-w-3xl mx-auto space-y-4">

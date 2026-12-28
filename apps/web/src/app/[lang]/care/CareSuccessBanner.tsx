@@ -35,7 +35,7 @@ function recordSubscribedOnce(
   }
 }
 
-function resolveBannerCopy(
+export function resolveBannerCopy(
   verifiedSub: VerifiedSubscription | null,
   fetchDone: boolean,
 ): { heading: string; body: string } {
@@ -59,7 +59,7 @@ function resolveBannerCopy(
   }
   return {
     heading: "Confirming your Clarvia Care subscription…",
-    body: "Once Stripe confirms payment, you will receive a welcome email from Clarvia Care. Simply reply to that email to start sending us whatever comes your way.",
+    body: "Once Stripe confirms payment, you will receive a welcome email from Clarvia Care. Simply reply to that email to tell us what administrative paperwork is on your plate or forward any letters you need help unpacking.",
   };
 }
 

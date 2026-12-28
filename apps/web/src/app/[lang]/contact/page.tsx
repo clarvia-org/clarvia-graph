@@ -134,13 +134,13 @@ export default async function ContactPage({
               <span className="font-semibold text-calm-blue-800">
                 {l(lang, "Registration", "Enregistrement", "Registrierung", "Aschreiwung")}:
               </span>{" "}
-              RCS Luxembourg F15680
+              R.C.S. Luxembourg F15680
             </p>
             <p>
               <span className="font-semibold text-calm-blue-800">
                 {l(lang, "Address", "Adresse", "Adresse", "Adress")}:
               </span>{" "}
-              46, Rue de la Lavande · 1923 Luxembourg
+              46, Rue de la Lavande · L-1923 Luxembourg
             </p>
           </div>
         </section>
