@@ -23,7 +23,7 @@ export async function generateMetadata({
   return pageMetadata({
     lang: "en",
     pathAfterLang: "care/terms",
-    title: "Clarvia Care Service Terms — Clarvia ASBL",
+    title: "Clarvia Care Service Terms | Clarvia ASBL",
     description:
       "Service terms for Clarvia Care, Clarvia ASBL's optional hands-on administrative support subscription: scope, best-effort basis, user responsibility, cancellation, withdrawal, and privacy.",
     translated: false,
@@ -91,7 +91,7 @@ export default async function CareTermsPage({
       {
         heading: "7. Privacy and quarterly deletion",
         body: [
-          "Case correspondence is stored in Clarvia Care's dedicated mailbox. Once a subscription ends (or a free evaluation has been inactive for 30 days), the case emails are scheduled for deletion during the following calendar quarter, or sooner upon request under GDPR Article 17. Standard billing and invoice records are retained separately as required under Luxembourg accounting law.",
+          "Case correspondence is stored in Clarvia Care's dedicated mailbox. Case emails from ended subscriptions and evaluations that do not convert are scheduled for deletion during the following calendar quarter, or sooner upon request under GDPR Article 17. Standard billing and invoice records are retained separately as required under Luxembourg accounting law.",
         ],
       },
       {
@@ -105,7 +105,7 @@ export default async function CareTermsPage({
 
   return (
     <>
-      <Header lang="en" />
+      <Header lang="en" hideLocaleSwitcher />
       <main
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-16 relative z-10"

@@ -201,7 +201,7 @@ export default function CareEvaluationForm({
           className="rounded-xl border border-emerald-300 bg-emerald-50 p-5 space-y-2"
         >
           <p className="text-base font-semibold text-emerald-950">
-            Thank you — we have received your evaluation request
+            Thank you. We have received your evaluation request
             {caseRef ? ` (${caseRef})` : ""}.
           </p>
           <p className="text-sm text-emerald-900 leading-relaxed">
@@ -322,7 +322,7 @@ export default function CareEvaluationForm({
               className="text-xs text-calm-blue-600 leading-relaxed mb-2"
             >
               Please do <strong>not</strong> send medical records, clinical
-              diagnoses, passwords, PINs, or payment card numbers — we only need
+              diagnoses, passwords, PINs, or payment card numbers. We only need
               practical administrative context (such as the countries,
               institutions, or paperwork involved).
             </p>

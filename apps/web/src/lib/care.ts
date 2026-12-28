@@ -63,7 +63,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 14_900,
     formattedPrice: "€149",
     formattedMonthly: "€149/month",
-    label: "EUR — €149/month (Eurozone & international)",
+    label: "EUR · €149/month (Eurozone & international)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_EUR",
   },
   usd: {
@@ -73,7 +73,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 15_900,
     formattedPrice: "$159",
     formattedMonthly: "$159/month",
-    label: "USD — $159/month (United States)",
+    label: "USD · $159/month (United States)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_USD",
   },
   gbp: {
@@ -83,7 +83,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 12_900,
     formattedPrice: "£129",
     formattedMonthly: "£129/month",
-    label: "GBP — £129/month (United Kingdom)",
+    label: "GBP · £129/month (United Kingdom)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_GBP",
   },
   cad: {
@@ -93,7 +93,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 21_900,
     formattedPrice: "CA$219",
     formattedMonthly: "CA$219/month",
-    label: "CAD — CA$219/month (Canada)",
+    label: "CAD · CA$219/month (Canada)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_CAD",
   },
   aud: {
@@ -103,7 +103,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 24_900,
     formattedPrice: "A$249",
     formattedMonthly: "A$249/month",
-    label: "AUD — A$249/month (Australia)",
+    label: "AUD · A$249/month (Australia)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_AUD",
   },
   chf: {
@@ -113,7 +113,7 @@ export const CARE_PRICING: Record<CareCurrencyCode, CareCurrencySpec> = {
     unitAmountMinor: 14_900,
     formattedPrice: "CHF 149",
     formattedMonthly: "CHF 149/month",
-    label: "CHF — CHF 149/month (Switzerland)",
+    label: "CHF · CHF 149/month (Switzerland)",
     stripePriceEnvKey: "STRIPE_CARE_PRICE_CHF",
   },
 };
