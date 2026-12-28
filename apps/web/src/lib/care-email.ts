@@ -26,6 +26,23 @@ const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const CARE_SIGNATURE =
   "Clarvia Care\r\nWe have your back. For as long as it takes.";
 
+function buildCareEmailFooter(env?: NodeJS.ProcessEnv): string {
+  const portalUrl = getCarePortalLoginUrl(env);
+  const links = [
+    "Terms: https://clarvia.org/en/care/terms",
+    "Privacy: https://clarvia.org/en/privacy",
+    ...(portalUrl ? [`Billing / cancel: ${portalUrl}`] : []),
+    "EU withdrawal: https://clarvia.org/en/care/withdraw",
+  ].join(" | ");
+  return [
+    "---",
+    "Clarvia Care | Clarvia ASBL | 46, Rue de la Lavande, L-1923 Luxembourg | R.C.S. Luxembourg F15680",
+    "Best-effort administrative research and factual drafting only (not legal, tax, financial, or medical advice). Please verify all details and drafts before sending.",
+    "Privacy: Please do not send medical records, diagnoses, passwords, or payment details. We reply to the sender only (never Reply All); feel free to forward to family. This email and any attachments are confidential and intended solely for the recipient.",
+    links,
+  ].join("\r\n");
+}
+
 function stripControlChars(value: string): string {
   return value.replace(/[\r\n\0-\x1f\x7f]+/g, " ").trim();
 }
@@ -322,6 +339,8 @@ export async function sendCareWithdrawalEmails(params: {
       "If you also want any case emails deleted immediately rather than during our standard next-quarter cleanup, simply reply to this email and let us know.",
       "",
       CARE_SIGNATURE,
+      "",
+      buildCareEmailFooter(params.env),
     ].join("\r\n"),
   });
 
@@ -364,10 +383,10 @@ async function sendCareWelcomeEmails(params: {
     body: [
       greeting,
       "",
-      "Thank you for trusting Clarvia Care. Your monthly subscription is active, and our team is ready to help shoulder the administrative work with you.",
+      "Thank you for trusting Clarvia Care. Your monthly subscription is active, and we are ready to help with your administrative research and factual drafting.",
       "",
       "How to get started right now:",
-      "1. Hit Reply to this email and tell us what is on your plate (or forward any confusing letters, forms, or agency emails you have received).",
+      "1. Hit Reply to this email and tell us what administrative paperwork is on your plate (or forward any confusing letters, routine forms, or agency emails you need help unpacking).",
       "2. Include the countries and institutions involved so we can verify the exact requirements, deadlines, and filing destinations.",
       "",
       "A few helpful reminders:",
@@ -375,13 +394,15 @@ async function sendCareWelcomeEmails(params: {
       "- We work through your situation in order of urgency and importance, agreeing priorities with you when several items need attention.",
       "- We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex items).",
       "- Please do not send medical records, clinical diagnoses, passwords, PINs, or payment card numbers.",
-      "- Clarvia Care provides best-effort administrative research and drafting (not legal, tax, or medical advice); you remain responsible for reviewing, signing, and submitting documents.",
+      "- Clarvia Care provides best-effort administrative research and factual drafting only (not legal, tax, financial, or medical advice); you remain responsible for verifying requirements and deciding whether to sign or send any draft.",
       "",
       ...manageLines,
       "",
       "Service terms: https://clarvia.org/en/care/terms",
       "",
       CARE_SIGNATURE,
+      "",
+      buildCareEmailFooter(params.env),
     ].join("\r\n"),
   });
 
@@ -459,6 +480,8 @@ async function sendCareCancellationScheduledEmails(params: {
       "Remember that Clarvia's free guides and Ask Clarvia remain available whenever you need them.",
       "",
       CARE_SIGNATURE,
+      "",
+      buildCareEmailFooter(params.env),
     ].join("\r\n"),
   });
 
@@ -507,6 +530,8 @@ async function sendCareSubscriptionEndedEmails(params: {
       "If you ever need us again in the future, you can restart anytime at https://clarvia.org/en/care — and our public guides and Ask Clarvia remain free for everyone.",
       "",
       CARE_SIGNATURE,
+      "",
+      buildCareEmailFooter(params.env),
     ].join("\r\n"),
   });
 

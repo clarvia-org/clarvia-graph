@@ -42,7 +42,7 @@ function resolveBannerCopy(
   if (verifiedSub?.payment_status === "paid") {
     return {
       heading: "Welcome to Clarvia Care — your subscription is active",
-      body: `Your ${verifiedSub.currency} ${verifiedSub.amount ?? ""}/month subscription is confirmed. Look out for your welcome email from Clarvia Care — just hit Reply whenever you are ready to tell us what is on your plate or forward anything that has arrived.`,
+      body: `Your ${verifiedSub.currency} ${verifiedSub.amount ?? ""}/month subscription is confirmed. Look out for your welcome email from Clarvia Care — just hit Reply whenever you are ready to tell us what administrative paperwork is on your plate or forward any letters you need help unpacking.`,
     };
   }
   if (fetchDone && verifiedSub !== null) {
@@ -54,7 +54,7 @@ function resolveBannerCopy(
   if (fetchDone) {
     return {
       heading: "Thank you — please check your inbox",
-      body: "Once Stripe confirms payment, you will receive a welcome email from Clarvia Care. Simply reply to that email to start sending us whatever comes your way.",
+      body: "Once Stripe confirms payment, you will receive a welcome email from Clarvia Care. Simply reply to that email to tell us what administrative paperwork is on your plate or forward any letters you need help unpacking.",
     };
   }
   return {

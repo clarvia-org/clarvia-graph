@@ -1,9 +1,21 @@
 export const CARE_PROGRAM_ID = "clarvia_care" as const;
 export const CARE_ACCOUNTING_CODE = "7050" as const;
-export const CARE_TERMS_VERSION = "clarvia-care-terms-v1" as const;
+export const CARE_TERMS_VERSION = "clarvia-care-terms-v2" as const;
 export const CARE_AI_CONSENT_VERSION = "clarvia-care-ai-v1" as const;
 export const CARE_WITHDRAWAL_VERSION = "clarvia-care-withdrawal-v1" as const;
 export const CARE_TRACKED_STORAGE_PREFIX = "clarvia-care-tracked-" as const;
+
+export const CARE_INVOICE_FOOTER =
+  "Clarvia ASBL | 46, Rue de la Lavande, L-1923 Luxembourg | R.C.S. Luxembourg F15680\n" +
+  "VAT not applicable - Article 57bis of the amended Luxembourg VAT Law of 12 February 1979 " +
+  "(TVA non applicable - Article 57bis de la loi modifiée du 12 février 1979)";
+
+export function isCareEnrollmentPaused(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const raw = env.CARE_ENROLLMENT_PAUSED?.trim().toLowerCase();
+  return raw === "true" || raw === "1" || raw === "yes";
+}
 
 export const CARE_MIN_SITUATION_CHARS = 20;
 export const CARE_MAX_SITUATION_CHARS = 10_000;

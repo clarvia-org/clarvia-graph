@@ -20,7 +20,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Statutory imprint, legal identity, hosting details, open licensing, and EU AI Act Article 50 transparency disclosures for Clarvia ASBL (RCS Luxembourg F15680).",
     title: "Legal Notice & AI Transparency",
-    lastUpdated: "Last updated: 25 December 2026",
+    lastUpdated: "Last updated: 28 December 2026",
     sections: [
       {
         heading: "1. Publisher and legal identity",
@@ -71,7 +71,8 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
       {
         heading: "5. Scope and non-advice disclaimer",
         body: [
-          "Clarvia provides free, source-linked practical information and signposting for families facing a terminal diagnosis or bereavement. Clarvia is not an emergency service and does not provide individualized legal, tax, medical, psychological, notarial, banking, financial, or succession advice.",
+          "Clarvia's public guides, interactive checklist, and Ask Clarvia are free for everyone. Clarvia also offers optional paid personal administrative support (Clarvia Care, in English, for a limited number of families at a time) and limited peer-nonprofit support to help cover running costs and sustain its free mission.",
+          "Neither Clarvia's free resources nor its optional paid services constitute an emergency service or individualized legal, tax, medical, psychological, notarial, banking, financial, or succession advice.",
           "Official laws, procedures, fees, and deadlines can change. Always verify critical steps with official public authorities or qualified professionals.",
         ],
       },
@@ -103,7 +104,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Mentions légales, identité de l’association, hébergement, licences ouvertes et informations de transparence au titre de l’article 50 du règlement européen sur l’IA pour Clarvia ASBL (RCS Luxembourg F15680).",
     title: "Mentions légales et transparence IA",
-    lastUpdated: "Dernière mise à jour : 25 décembre 2026",
+    lastUpdated: "Dernière mise à jour : 28 décembre 2026",
     sections: [
       {
         heading: "1. Éditeur et identité légale",
@@ -154,7 +155,8 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
       {
         heading: "5. Champ d’application et absence de conseil professionnel",
         body: [
-          "Clarvia fournit gratuitement des informations pratiques sourcées et une orientation vers les organismes compétents. Clarvia n’est pas un service d’urgence et ne fournit aucun conseil juridique, fiscal, médical, psychologique, notarial, bancaire, financier ou successoral personnalisé.",
+          "Les guides publics, la liste de démarches interactive et Demandez à Clarvia sont gratuits pour tous. Clarvia propose également, à titre facultatif et payant, un accompagnement administratif individuel (Clarvia Care, en anglais, pour un nombre limité de familles à la fois) ainsi qu’un soutien limité aux associations partenaires afin d’aider à couvrir ses frais de fonctionnement et de soutenir sa mission gratuite.",
+          "Ni les ressources gratuites de Clarvia ni ses services payants facultatifs ne constituent un service d’urgence ni un conseil juridique, fiscal, médical, psychologique, notarial, bancaire, financier ou successoral personnalisé.",
           "Les lois, procédures, tarifs et délais officiels peuvent évoluer. Vérifiez toujours les démarches essentielles auprès des autorités officielles ou de professionnels qualifiés.",
         ],
       },
@@ -186,7 +188,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Impressum, rechtliche Angaben, Hosting, offene Lizenzen und Transparenzhinweise gemäß Artikel 50 der EU-KI-Verordnung für Clarvia ASBL (RCS Luxemburg F15680).",
     title: "Impressum & KI-Transparenz",
-    lastUpdated: "Zuletzt aktualisiert: 25. Dezember 2026",
+    lastUpdated: "Zuletzt aktualisiert: 28. Dezember 2026",
     sections: [
       {
         heading: "1. Anbieter und rechtliche Angaben",
@@ -237,7 +239,8 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
       {
         heading: "5. Inhaltliche Abgrenzung und Haftungshinweis",
         body: [
-          "Clarvia bietet kostenlose, quellenbasierte praktische Orientierung und verweist an zuständige Stellen. Clarvia ist kein Notfalldienst und erbringt keine individuelle Rechts-, Steuer-, medizinische, psychologische, notarielle, Bank-, Finanz- oder Erbrechtsberatung.",
+          "Clarvias öffentliche Leitfäden, die interaktive Checkliste und Clarvia fragen sind für alle kostenlos. Clarvia bietet zudem optional kostenpflichtige persönliche administrative Unterstützung (Clarvia Care, auf Englisch, für eine begrenzte Anzahl von Familien gleichzeitig) sowie begrenzte Unterstützung für andere gemeinnützige Organisationen an, um die laufenden Kosten zu decken und die kostenlose Mission zu tragen.",
+          "Weder die kostenlosen Angebote noch die optionalen kostenpflichtigen Leistungen von Clarvia stellen einen Notfalldienst oder eine individuelle Rechts-, Steuer-, medizinische, psychologische, notarielle, Bank-, Finanz- oder Erbrechtsberatung dar.",
           "Gesetze, Verfahren, Gebühren und Fristen können sich ändern. Prüfen Sie verbindliche Schritte stets anhand amtlicher Stellen oder mit qualifizierten Fachleuten.",
         ],
       },
@@ -269,7 +272,7 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
     metaDescription:
       "Rechtlech Identitéit, Hosting, oppe Lizenzen an Transparenz-Informatiounen nom Artikel 50 vum EU AI Act fir Clarvia ASBL (RCS Lëtzebuerg F15680).",
     title: "Rechtlech Hiwäiser & KI-Transparenz",
-    lastUpdated: "Lescht Aktualiséierung: 25. Dezember 2026",
+    lastUpdated: "Lescht Aktualiséierung: 28. Dezember 2026",
     sections: [
       {
         heading: "1. Editeur a juristesch Identitéit",
@@ -320,7 +323,8 @@ export const legalNoticeData: Record<Lang, LegalPageData> = {
       {
         heading: "5. Ofgrenzung a keng professionell Berodung",
         body: [
-          "Clarvia bitt gratis, op offiziellen Quelle baséiert praktesch Orientéierung a weist un zoustänneg Servicer weider. Clarvia ass keen Noutdéngscht a bitt keng juristesch, steierlech, medezinesch, psychologesch, notariell, Bank-, Finanz- oder Ierfschaftsberodung un.",
+          "D’ëffentlech Guiden, déi interaktiv Checklëscht a Frot Clarvia si fir jiddereen gratis. Clarvia bitt zousätzlech op optionaler, bezuelter Basis perséinlech administrativ Ënnerstëtzung (Clarvia Care, op Englesch, fir eng begrenzt Zuel vu Famillje gläichzäiteg) souwéi begrenzt Ënnerstëtzung fir aner Non-Profits un, fir déi lafend Käschten ze decken an déi gratis Missioun ze droen.",
+          "Weder déi gratis Offeren nach déi optional bezuelte Servicer vu Clarvia sinn en Noutdéngscht oder eng individuell juristesch, steierlech, medezinesch, psychologesch, notariell, Bank-, Finanz- oder Ierfschaftsberodung.",
           "Gesetzer, Prozeduren, Fraisen a Friste kënne sech änneren. Kontrolléiert wichteg Schrëtt ëmmer bei offiziellen Autoritéiten oder qualifizéierte Fachleit.",
         ],
       },

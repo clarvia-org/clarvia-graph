@@ -17,6 +17,10 @@ import CareSuccessBanner from "./CareSuccessBanner";
 
 const CARE_FAQS = [
   {
+    q: "Why does Clarvia offer a paid option alongside its free guides?",
+    a: "Our 1,000+ public guides and Ask Clarvia are free for everyone, and always will be. Even with clear guides, not every family has the time, energy, language comfort, or headspace during serious illness or bereavement to track down institutions and prepare every letter and form alone. Clarvia Care lets us help those families personally while covering the real time and research costs involved. Any surplus is reinvested entirely in Clarvia's mission to keep our public tools free and ad-free.",
+  },
+  {
     q: "How does canceling work?",
     a: "You can cancel anytime online using the Stripe billing portal link included in your welcome email — no phone calls or emails required. You remain covered through the end of your current billing month with no further charges. EU consumers can also use our online withdrawal form within the 14-day withdrawal period.",
   },
@@ -56,7 +60,11 @@ function CareQuerySync({
   return null;
 }
 
-export default function CarePageClient() {
+export default function CarePageClient({
+  enrollmentPaused = false,
+}: {
+  enrollmentPaused?: boolean;
+}) {
   const [currency, setCurrency] = useState<CareCurrencyCode>("eur");
   const [sourceSlug, setSourceSlug] = useState("");
   const price = CARE_PRICING[currency];
@@ -76,9 +84,33 @@ export default function CarePageClient() {
         <CareSuccessBanner />
       </Suspense>
 
+      {enrollmentPaused ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-amber-300 bg-amber-50/95 p-5 sm:p-6 text-sm sm:text-base text-amber-950 leading-relaxed"
+        >
+          <p className="font-semibold mb-1">
+            Clarvia Care is currently at capacity for new subscriptions
+          </p>
+          <p>
+            Our{" "}
+            <Link href="/en/guidance" className="underline font-medium">
+              1,000+ free public guides
+            </Link>{" "}
+            and{" "}
+            <Link href="/ask?lang=en" className="underline font-medium">
+              Ask Clarvia
+            </Link>{" "}
+            remain available right now. You can also submit a free evaluation
+            below to be contacted when space opens.
+          </p>
+        </div>
+      ) : null}
+
       <section className="glass-panel p-6 sm:p-8 border border-white/80">
         <div className="inline-flex items-center rounded-full bg-calm-lilac-100 border border-calm-lilac-200 px-3 py-1 text-xs font-semibold text-calm-lilac-700 mb-4">
-          Clarvia Care · Hands-on administrative support (English)
+          Clarvia Care · Serious-illness &amp; bereavement paperwork help (English)
         </div>
 
         <h1
@@ -88,15 +120,13 @@ export default function CarePageClient() {
           Clarvia has your back. For as long as it takes.
         </h1>
 
-        <p className="text-lg sm:text-xl text-calm-blue-700 leading-relaxed mb-3 text-pretty">
-          Send us whatever comes your way. Our team will help you deal with it.
-        </p>
-
-        <p className="text-base text-calm-blue-700 leading-relaxed mb-5">
-          We do the time-consuming heavy lifting on your behalf: figuring out
-          what needs to be done, finding out where, when, and what to submit,
-          and drafting the letters and administrative forms for you to review
-          and send.
+        <p className="text-base sm:text-lg text-calm-blue-700 leading-relaxed mb-5 text-pretty">
+          When someone is seriously ill or has died, the practical paperwork can
+          feel overwhelming. Clarvia Care gives your family personal
+          administrative help: we research what needs to be done across
+          registries, banks, insurers, pensions, and utilities, find the exact
+          offices and deadlines, and prepare factual draft letters and routine
+          forms for you to review, sign, and send.
         </p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:text-base font-semibold text-calm-blue-800 mb-6">
@@ -108,7 +138,11 @@ export default function CarePageClient() {
           <span aria-hidden="true" className="text-calm-blue-300">
             ·
           </span>
-          <span>Free evaluation first</span>
+          <span>
+            {enrollmentPaused
+              ? "Currently at capacity (waitlist open)"
+              : "Free evaluation first"}
+          </span>
         </div>
 
         <div className="flex flex-col items-start gap-3">
@@ -116,30 +150,37 @@ export default function CarePageClient() {
             href="#evaluate"
             className="btn-primary text-base px-6 py-3.5 min-h-12 inline-flex items-center justify-center"
           >
-            Tell us about your situation — Free evaluation
+            {enrollmentPaused
+              ? "Tell us about your situation — Join waitlist"
+              : "Tell us about your situation — Free evaluation"}
           </a>
-          <p className="text-sm text-calm-blue-600">
-            Already know you want our help?{" "}
-            <a
-              href="#subscribe"
-              className="font-semibold text-calm-blue-800 underline hover:text-calm-blue-900"
-            >
-              Subscribe directly ({price.formattedMonthly}) →
-            </a>
-          </p>
+          {enrollmentPaused ? null : (
+            <p className="text-sm text-calm-blue-600">
+              Already know you want our help?{" "}
+              <a
+                href="#subscribe"
+                className="font-semibold text-calm-blue-800 underline hover:text-calm-blue-900"
+              >
+                Subscribe directly ({price.formattedMonthly}) →
+              </a>
+            </p>
+          )}
         </div>
 
         <p className="text-xs sm:text-sm text-calm-blue-600 leading-relaxed mt-6 pt-4 border-t border-calm-blue-100">
-          Clarvia Care is operated by Clarvia ASBL, a Luxembourg nonprofit (RCS
-          F15680). Your subscription helps sustain our work and keep{" "}
+          Clarvia is a small Luxembourg nonprofit (Clarvia ASBL, R.C.S.
+          Luxembourg F15680). Our{" "}
+          <Link href="/en/guidance" className="underline hover:text-calm-blue-800">
+            public guides
+          </Link>{" "}
+          and{" "}
           <Link href="/ask?lang=en" className="underline hover:text-calm-blue-800">
             Ask Clarvia
           </Link>{" "}
-          and our{" "}
-          <Link href="/en/guidance" className="underline hover:text-calm-blue-800">
-            1,000+ public guides
-          </Link>{" "}
-          free for everyone.
+          are free for everyone. For families who would like personal help with
+          their paperwork, we offer Clarvia Care to a limited number of families
+          at a time. Your subscription helps cover our running costs and keeps
+          our free guidance available to everyone.
         </p>
       </section>
 
@@ -172,34 +213,36 @@ export default function CarePageClient() {
                 subscriptions, registries, consulates).
               </li>
               <li>
-                Pre-filling plain administrative forms from facts you provide,
-                marked clearly as drafts for you to check, sign, and send.
+                Pre-filling routine administrative forms from facts you provide,
+                clearly marked as drafts for you to check, sign, and send.
               </li>
               <li>
-                Explaining confusing official letters or notices you forward to
-                us and drafting replies.
+                Explaining confusing administrative letters or notices you
+                forward to us and preparing factual replies.
               </li>
               <li>
-                Preparing a crisp <strong>Professional Handoff Brief</strong>{" "}
-                (organized facts and exact questions) whenever you need a
-                licensed lawyer, notary, or tax advisor, so you keep billable
-                hours to a minimum.
+                Flagging matters that cross into legal, notarial, or tax
+                territory and preparing a structured{" "}
+                <strong>Professional Handoff Brief</strong> (organized facts and
+                exact questions) so you spend less on billable advisor time.
               </li>
             </ul>
           </div>
 
           <div className="rounded-2xl border border-calm-blue-200 bg-calm-blue-50/50 p-5 sm:p-6">
             <h3 className="text-base font-semibold text-calm-blue-800 mb-3">
-              Not included (regulated work)
+              Not included (regulated &amp; legal work)
             </h3>
             <ul className="space-y-2.5 text-sm text-calm-blue-700 leading-relaxed list-disc pl-5">
               <li>
-                Individualized legal advice, interpreting wills or trusts, or
-                handling contested estates or disputes.
+                Individualized legal advice, decisions affecting legal rights or
+                obligations, interpreting wills or trusts, or handling contested
+                estates.
               </li>
               <li>
-                Drafting formal court probate filings (such as Grant of Probate
-                or court petitions) or legal demand letters.
+                Drafting legal instruments, formal court or probate filings
+                (such as Grant of Probate or court petitions), reserved legal
+                work, or legal demand letters.
               </li>
               <li>
                 Formal tax returns, estate tax planning, or regulated financial,
@@ -207,14 +250,14 @@ export default function CarePageClient() {
               </li>
               <li>
                 Signing, filing, or contacting agencies under Power of Attorney
-                or acting as executor/fiduciary.
+                or acting as executor, agent, or fiduciary.
               </li>
               <li>
                 Taking custody of funds or original identity/civil documents.
               </li>
               <li>
                 Guaranteed outcomes or zero-error accuracy — Clarvia Care is
-                best-effort, and you remain responsible for reviewing and
+                best-effort, and you remain responsible for verifying and
                 sending documents.
               </li>
             </ul>
@@ -246,12 +289,12 @@ export default function CarePageClient() {
           </div>
           <div>
             <dt className="font-semibold text-calm-blue-800 mb-1">
-              Global support in English
+              Availability &amp; languages
             </dt>
             <dd className="text-calm-blue-700 leading-relaxed">
-              Open to families in any country whose administrative needs we can
-              work through in English. Billing is available in EUR, USD, GBP,
-              CAD, AUD, or CHF.
+              Available in English to a limited number of families at a time; we
+              may temporarily pause new subscriptions when capacity is full.
+              Billing is available in EUR, USD, GBP, CAD, AUD, or CHF.
             </dd>
           </div>
           <div>
@@ -280,6 +323,7 @@ export default function CarePageClient() {
         currency={currency}
         onCurrencyChange={setCurrency}
         sourceSlug={sourceSlug}
+        enrollmentPaused={enrollmentPaused}
       />
 
       <section aria-labelledby="care-faq-heading" className="space-y-4">

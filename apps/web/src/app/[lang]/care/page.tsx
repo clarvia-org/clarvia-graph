@@ -1,12 +1,14 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import { isCareEnrollmentPaused } from "@/lib/care";
 import { pageMetadata } from "@/lib/page-meta";
 import FooterSection from "../sections/FooterSection";
 import CarePageClient from "./CarePageClient";
 
 const CANONICAL_URL = "https://clarvia.org/en/care";
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 
 export function generateStaticParams(): Array<{ lang: string }> {
@@ -24,9 +26,9 @@ export async function generateMetadata({
   return pageMetadata({
     lang: "en",
     pathAfterLang: "care",
-    title: "Clarvia Care — Hands-On Bereavement & Illness Paperwork Support",
+    title: "Clarvia Care — Personal Bereavement & Illness Paperwork Support",
     description:
-      "Clarvia has your back. For as long as it takes. Optional €149/month hands-on administrative research and document drafting by Clarvia ASBL, with a free evaluation first and cancel anytime online.",
+      "Clarvia has your back. For as long as it takes. Personal serious-illness and bereavement paperwork support from Clarvia ASBL (€149/month, cancel anytime online), with a free evaluation first.",
     translated: false,
   });
 }
@@ -38,6 +40,8 @@ export default async function CarePage({
 }) {
   const { lang } = await params;
   if (lang !== "en") notFound();
+
+  const enrollmentPaused = isCareEnrollmentPaused();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -64,7 +68,7 @@ export default async function CarePage({
         "@id": `${CANONICAL_URL}#service`,
         name: "Clarvia Care",
         description:
-          "Optional monthly hands-on administrative research, deadline mapping, and document drafting for families facing serious illness or bereavement. Operated by Clarvia ASBL.",
+          "Optional monthly hands-on administrative research, deadline mapping, and factual correspondence drafting for families facing serious illness or bereavement. Operated by Clarvia ASBL.",
         url: CANONICAL_URL,
         provider: {
           "@id": "https://clarvia.org/#organization",
@@ -73,7 +77,9 @@ export default async function CarePage({
           "@type": "Offer",
           price: "149",
           priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
+          availability: enrollmentPaused
+            ? "https://schema.org/OutOfStock"
+            : "https://schema.org/LimitedAvailability",
           url: CANONICAL_URL,
         },
       },
@@ -93,7 +99,7 @@ export default async function CarePage({
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 relative z-10"
       >
-        <CarePageClient />
+        <CarePageClient enrollmentPaused={enrollmentPaused} />
       </main>
       <FooterSection lang="en" />
     </>
