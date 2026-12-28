@@ -18,11 +18,12 @@ function RouteTrackerInner() {
     lastPath.current = path;
     const cleanPath = sanitizeAnalyticsPath(path);
     if (typeof window !== "undefined") {
-      if (window.__clarviaInitialPvPath === cleanPath) {
-        window.__clarviaInitialPvPath = undefined;
+      const initialPath = window.__clarviaInitialPvPath;
+      window.__clarviaInitialPvPath = undefined;
+      window.__clarviaInitialPvDone = true;
+      if (initialPath === cleanPath) {
         return;
       }
-      window.__clarviaInitialPvDone = true;
     }
     trackPageView(path);
   }, [pathname, searchParams]);

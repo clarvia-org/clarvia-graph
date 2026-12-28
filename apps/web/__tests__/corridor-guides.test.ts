@@ -7,6 +7,7 @@ import GuidanceHubPage from "@/app/[lang]/guidance/page";
 import CorridorGuidePage from "@/app/[lang]/guide/[slug]/page";
 import {
   countryMatchScore,
+  foldSearchText,
   matchesGuidanceSearch,
   type GuidanceCardItem,
 } from "@/app/[lang]/guidance/GuidanceBrowser";
@@ -1508,6 +1509,52 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     expect(arAlgeriaHtml).toContain('href="/ar/guidance"');
     expect(arAlgeriaHtml).toContain('href="/ask?lang=ar"');
     expect(arAlgeriaHtml).toContain("اسأل كلارفيا");
+
+    // Verify Arabic & Spanish search folding and placeholder topic matching
+    const sampleBereavementCard: GuidanceCardItem = {
+      slug: "oman-bereavement-checklist",
+      href: "/ar/guide/oman-bereavement-checklist",
+      targetLang: "ar",
+      localLabel: "العربية",
+      category: "domestic-bereavement",
+      macroRegion: "mea",
+      countryOfDeath: "عُمان",
+      countryOfDeathEn: "Oman",
+      countryOfDeathCode: "OM",
+      citizenshipCountry: "عُمان",
+      citizenshipCountryEn: "Oman",
+      citizenshipCountryCode: "OM",
+      title: "ماذا تفعل عند وفاة شخص في عُمان",
+      cardSummary: "خطوات عملية بعد الوفاة في عُمان.",
+    };
+    const sampleUaeCard: GuidanceCardItem = {
+      ...sampleBereavementCard,
+      slug: "uae-bereavement-checklist",
+      href: "/ar/guide/uae-bereavement-checklist",
+      countryOfDeath: "الإمارات العربية المتحدة",
+      countryOfDeathEn: "United Arab Emirates",
+      countryOfDeathCode: "AE",
+      citizenshipCountry: "الإمارات العربية المتحدة",
+      citizenshipCountryEn: "United Arab Emirates",
+      citizenshipCountryCode: "AE",
+    };
+    const sampleJordanCard: GuidanceCardItem = {
+      ...sampleBereavementCard,
+      slug: "jordan-bereavement-checklist",
+      href: "/ar/guide/jordan-bereavement-checklist",
+      countryOfDeath: "الأردن",
+      countryOfDeathEn: "Jordan",
+      countryOfDeathCode: "JO",
+      citizenshipCountry: "الأردن",
+      citizenshipCountryEn: "Jordan",
+      citizenshipCountryCode: "JO",
+    };
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("الميراث"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("شهادة الوفاة"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("عمان"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleUaeCard, foldSearchText("الامارات"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleJordanCard, foldSearchText("الاردن"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("acta de defunción"))).toBe(true);
 
     // Verify reverse-corridor callout & directional arrow on cross-border guides
     const inUkGuide = getCorridorGuideBySlug("india-uk-bereavement-checklist", "en")!;

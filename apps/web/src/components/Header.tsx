@@ -120,7 +120,11 @@ export function switchLangPath(
   guideLocales?: readonly string[],
 ): string {
   const parts = pathname.split("/").filter(Boolean);
-  if (parts.length === 0) return `/${nextLang}`;
+  if (parts.length === 0) {
+    return nextLang === "es" || nextLang === "ar"
+      ? `/${nextLang}/guidance`
+      : `/${nextLang}`;
+  }
   const isFirstLocale =
     LANGUAGES.includes(parts[0] as Lang) || /^[a-z]{2}$/.test(parts[0]);
   const currentPrefix = isFirstLocale ? parts[0] : null;
@@ -135,6 +139,9 @@ export function switchLangPath(
     }
     return `/${nextLang}/guidance`;
   }
+  if ((nextLang === "es" || nextLang === "ar") && rest[0] !== "guidance") {
+    return `/${nextLang}/guidance`;
+  }
   if (rest[0] === "research" && nextLang !== "en") {
     return `/${nextLang}/for-institutions`;
   }
@@ -142,9 +149,6 @@ export function switchLangPath(
     return `/${nextLang}/for-institutions`;
   }
   if (rest[0] === "care" && nextLang !== "en") {
-    return `/${nextLang}/guidance`;
-  }
-  if ((nextLang === "es" || nextLang === "ar") && rest[0] !== "guidance") {
     return `/${nextLang}/guidance`;
   }
   const basePath = rest.length ? `/${nextLang}/${rest.join("/")}` : `/${nextLang}`;
@@ -187,7 +191,7 @@ function LocaleLinks({
           href={switchLangPath(pathname, code, searchParams, guideLocales)}
           aria-label={copy.switchTo(code.toUpperCase())}
           aria-current={activeLocale === code ? "page" : undefined}
-          className={`px-2.5 py-1.5 rounded-full text-sm font-medium transition-all min-h-11 inline-flex items-center ${
+          className={`px-2 sm:px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all min-h-11 inline-flex items-center ${
             activeLocale === code
               ? "bg-white text-calm-blue-800 shadow-sm border border-calm-blue-200"
               : "text-calm-blue-500 hover:bg-white/40"
@@ -262,7 +266,7 @@ export default function Header({
   return (
     <header
       aria-label={copy.headerAria}
-      className="py-4 px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-x-4 z-50 relative"
+      className="py-4 px-4 sm:px-8 lg:px-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 z-50 relative"
     >
       <a
         href="#main-content"

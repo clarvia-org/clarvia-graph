@@ -14,6 +14,7 @@ import {
   googleTagBootstrapScript,
   sanitizeAdsConversion,
   sanitizeAdsId,
+  sanitizeAnalyticsPath,
   trackAskSubmitted,
   trackBeginCheckout,
   trackDonationComplete,
@@ -116,7 +117,7 @@ describe("Google Ads / GA4 helpers", () => {
     const win: Record<string, unknown> = {
       dataLayer,
       location: {
-        href: "https://clarvia.org/es/guide/peru-bereavement-checklist?session_id=cs_secret&token=tok_1&email=a@b.com&utm_source=google",
+        href: "https://clarvia.org/es/guide/peru-bereavement-checklist?Session_Id=cs_secret&TOKEN=tok_1&Email=a@b.com&utm_source=google",
         pathname: "/es/guide/peru-bereavement-checklist",
       },
     };
@@ -133,6 +134,11 @@ describe("Google Ads / GA4 helpers", () => {
     listeners.get("DOMContentLoaded")!();
 
     expect(win.__clarviaInitialPvDone).toBe(true);
+    expect(win.__clarviaInitialPvPath).toBe(
+      sanitizeAnalyticsPath(
+        "/es/guide/peru-bereavement-checklist?Session_Id=cs_secret&TOKEN=tok_1&Email=a@b.com&utm_source=google",
+      ),
+    );
     expect(win.__clarviaInitialPvPath).toBe(
       "/es/guide/peru-bereavement-checklist?utm_source=google",
     );

@@ -133,11 +133,18 @@ const BEREAVEMENT_TOPIC_PHRASES: readonly string[] = [
   "acte de deces",
   "certificat de deces",
   "certificado de defuncion",
+  "acta de defuncion",
+  "partida de defuncion",
   "certificato di morte",
   "certidao de obito",
   "akt zgonu",
   "olum belgesi",
   "veraset vergisi",
+  "شهادة الوفاة",
+  "تسجيل الوفاة",
+  "اعلام الوراثة",
+  "حصر الارث",
+  "معاش الوفاة",
 ];
 
 const BEREAVEMENT_TOPIC_TOKENS: readonly string[] = [
@@ -169,6 +176,7 @@ const BEREAVEMENT_TOPIC_TOKENS: readonly string[] = [
   "ierfschaft",
   "herencia",
   "defuncion",
+  "fallecimiento",
   "testamento",
   "successione",
   "overlijdensakte",
@@ -177,6 +185,19 @@ const BEREAVEMENT_TOPIC_TOKENS: readonly string[] = [
   "heranca",
   "veraset",
   "cenaze",
+  "وفاة",
+  "الوفاة",
+  "ميراث",
+  "الميراث",
+  "ارث",
+  "الارث",
+  "تركة",
+  "التركة",
+  "جنازة",
+  "الجنازة",
+  "دفن",
+  "الدفن",
+  "معاش",
 ];
 
 const CROSS_BORDER_BEREAVEMENT_PHRASES: readonly string[] = [
@@ -185,6 +206,9 @@ const CROSS_BORDER_BEREAVEMENT_PHRASES: readonly string[] = [
   "cross-border",
   "formul c",
   "cenaze nakli",
+  "نقل الجثمان",
+  "ترحيل الجثمان",
+  "الوفاة في الخارج",
 ];
 
 const CROSS_BORDER_BEREAVEMENT_TOKENS: readonly string[] = [
@@ -205,6 +229,14 @@ const CROSS_BORDER_BEREAVEMENT_TOKENS: readonly string[] = [
   "uberfuehrung",
   "repatriacion",
   "konsolosluk",
+  "جثمان",
+  "الجثمان",
+  "قنصلية",
+  "القنصلية",
+  "سفارة",
+  "السفارة",
+  "ابوستيل",
+  "الخارج",
 ];
 
 const TERMINAL_TOPIC_PHRASES: readonly string[] = [
@@ -227,6 +259,14 @@ const TERMINAL_TOPIC_PHRASES: readonly string[] = [
   "instrucciones previas",
   "poder notarial",
   "disposizioni anticipate",
+  "مرض خطير",
+  "المرض الخطير",
+  "مرض عضال",
+  "رعاية تلطيفية",
+  "الرعاية التلطيفية",
+  "توجيه مسبق",
+  "التوجيه المسبق",
+  "توكيل رسمي",
 ];
 
 const TERMINAL_TOPIC_TOKENS: readonly string[] = [
@@ -247,6 +287,12 @@ const TERMINAL_TOPIC_TOKENS: readonly string[] = [
   "volmacht",
   "wilsverklaring",
   "virsuerg",
+  "وصية",
+  "الوصية",
+  "توكيل",
+  "التوكيل",
+  "تلطيفية",
+  "عضال",
 ];
 
 const CROSS_BORDER_TERMINAL_PHRASES: readonly string[] = [
@@ -305,14 +351,15 @@ function compileTopicAliases(entry: {
 }): { phraseRes: readonly RegExp[]; tokens: readonly string[] } {
   return {
     phraseRes: entry.phrases.map((phrase) => {
-      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "g");
+      const folded = foldSearchText(phrase);
+      const escaped = folded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "gu");
     }),
-    tokens: entry.tokens,
+    tokens: entry.tokens.map(foldSearchText),
   };
 }
 
-const QUERY_SPLIT_RE = /[\s,;?!:()[\]"]+/;
+const QUERY_SPLIT_RE = /[\s,;?!:()[\]"،؟]+/;
 
 const DISPLAY_NAMES_CACHE: Record<string, string> = {};
 const INTL_LOCALES = ["en", "fr", "de", "es", "ar"] as const;
@@ -327,6 +374,10 @@ export function foldSearchText(value: string): string {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
     .replace(/[’‘`]/g, "'")
     .toLowerCase()
     .trim();
@@ -352,7 +403,7 @@ function getMultilingualCountryAliases(code: string): string {
 function matchesTokenInText(tok: string, text: string): boolean {
   if (tok.length <= 3) {
     const escaped = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(text);
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
   }
   return text.includes(tok);
 }
@@ -596,6 +647,7 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: GuidanceHubLa
     item.category === "terminal-illness-admin" ||
     item.category === "cross-border-terminal-illness";
   const langBadge = languageBadgeInfo(item, lang);
+  const dirArrow = lang === "ar" ? "←" : "→";
 
   return (
     <article className="glass-panel p-5 sm:p-6 hover:shadow-md transition-shadow flex flex-col justify-between">
@@ -604,7 +656,7 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: GuidanceHubLa
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-calm-blue-500">
               {isCrossBorder
-                ? `${item.countryOfDeath} (${item.countryOfDeathCode}) → ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
+                ? `${item.countryOfDeath} (${item.countryOfDeathCode}) ${dirArrow} ${item.citizenshipCountry} (${item.citizenshipCountryCode})`
                 : item.subdivisionName && item.subdivisionCode
                   ? `${item.subdivisionName}, ${item.countryOfDeath} (${item.subdivisionCode})`
                   : `${item.countryOfDeath} (${item.countryOfDeathCode})`}
@@ -650,7 +702,7 @@ function GuideCard({ item, lang }: { item: GuidanceCardItem; lang: GuidanceHubLa
               lang={alt.lang}
               className="text-[11px] font-medium text-calm-blue-700 hover:text-calm-blue-900 bg-calm-blue-50/80 hover:bg-calm-blue-100 border border-calm-blue-200/80 rounded-full px-2.5 py-0.5 transition-colors"
             >
-              {alt.label} →
+              {alt.label} {dirArrow}
             </Link>
           ))}
         </div>
@@ -1125,7 +1177,7 @@ export default function GuidanceBrowser({
                   href={guidanceAskHref(lang)}
                   className="text-sm font-semibold text-calm-blue-700 underline hover:text-calm-blue-900"
                 >
-                  {guidanceAskLabel(lang)} →
+                  {guidanceAskLabel(lang)} {lang === "ar" ? "←" : "→"}
                 </Link>
               </div>
             )}
@@ -1168,7 +1220,7 @@ export default function GuidanceBrowser({
                 href={guidanceAskHref(lang)}
                 className="text-calm-blue-700 font-semibold underline"
               >
-                {guidanceAskLabel(lang)} →
+                {guidanceAskLabel(lang)} {lang === "ar" ? "←" : "→"}
               </Link>
             </div>
           ) : (

@@ -568,6 +568,11 @@ describe("API validation and no-store cache headers", () => {
     ).toBe("/de/guide/germany-bereavement-checklist");
     expect(switchLangPath("/es/guidance", "en")).toBe("/en/guidance");
     expect(switchLangPath("/en/about", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/en/research", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/en/resources/workplace-bereavement-kit", "ar")).toBe(
+      "/ar/guidance",
+    );
     expect(switchLangPath("/en/care", "fr")).toBe("/fr/guidance");
     expect(switchLangPath("/en/care/terms", "de")).toBe("/de/guidance");
 

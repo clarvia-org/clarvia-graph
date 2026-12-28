@@ -463,7 +463,8 @@ if(typeof document!=='undefined'&&window.location&&window.location.pathname){
     try{
       var drop=${JSON.stringify(Array.from(SENSITIVE_ANALYTICS_QUERY_PARAMS))};
       var u=new URL(window.location.href);
-      for(var i=0;i<drop.length;i++){u.searchParams.delete(drop[i]);}
+      var keys=[];u.searchParams.forEach(function(_,k){keys.push(k);});
+      for(var i=0;i<keys.length;i++){if(drop.indexOf(keys[i].toLowerCase())!==-1){u.searchParams.delete(keys[i]);}}
       var qs=u.searchParams.toString();
       var p=qs?(u.pathname+'?'+qs):u.pathname;
       window.__clarviaInitialPvDone=true;
