@@ -380,8 +380,8 @@ export default async function CorridorGuidePage({
           </div>
           {showCareOffer ? (
             <p className="text-xs text-calm-blue-700 pt-2.5 border-t border-calm-blue-100">
-              Prefer our team to handle the paperwork research and drafting with
-              you?{" "}
+              Prefer personal help with the paperwork research and
+              administrative drafts?{" "}
               <CareCtaLink
                 href={careHref}
                 sourceSurface="guide_top_pointer"

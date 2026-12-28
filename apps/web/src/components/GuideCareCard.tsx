@@ -26,7 +26,7 @@ export default function GuideCareCard({ guide }: GuideCareCardProps) {
       className="my-10 rounded-2xl border border-calm-lilac-300 border-l-4 border-l-calm-lilac-600 bg-gradient-to-br from-calm-lilac-50 via-white to-calm-blue-50/75 p-6 sm:p-7 shadow-sm ring-1 ring-calm-lilac-200/60"
     >
       <div className="inline-flex items-center gap-1.5 rounded-full bg-calm-lilac-100 border border-calm-lilac-200 px-3 py-1 text-xs font-semibold tracking-wide text-calm-lilac-700 mb-3">
-        <span>Clarvia Care · Optional hands-on support</span>
+        <span>Clarvia Care · Optional personal paperwork help</span>
       </div>
 
       <h2
@@ -38,10 +38,11 @@ export default function GuideCareCard({ guide }: GuideCareCardProps) {
       </h2>
 
       <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed mb-3">
-        Send us whatever comes your way. Our team figures out what needs to be
-        done, finds where and when to submit it, and drafts the documents for
-        you to review and send — taking the time-consuming paperwork off your
-        shoulders.
+        Need personal help with the paperwork? Clarvia Care researches the
+        official offices and deadlines for your situation and prepares factual
+        administrative letters and routine draft forms for you to review, sign,
+        and send — flagging anything that needs a lawyer, notary, or tax
+        advisor.
       </p>
 
       <p className="text-sm font-semibold text-calm-blue-800 mb-4">
@@ -66,11 +67,11 @@ export default function GuideCareCard({ guide }: GuideCareCardProps) {
       </div>
 
       <p className="text-xs text-calm-blue-600 leading-relaxed pt-3 border-t border-calm-lilac-200/70">
-        Clarvia Care is operated by Clarvia ASBL, a Luxembourg nonprofit. Your
-        subscription helps sustain our work and keep Ask Clarvia and our public
-        guides free for everyone. Best-effort administrative support; you remain
-        responsible for reviewing and sending documents. Not legal, tax, or
-        medical advice.
+        Operated by Clarvia ASBL (Luxembourg nonprofit, R.C.S. Luxembourg
+        F15680). Offered to a limited number of families at a time; your
+        subscription helps cover our running costs and keep Ask Clarvia and our
+        public guides free for everyone. Best-effort administrative support, not
+        legal, tax, or medical advice.
       </p>
     </section>
   );

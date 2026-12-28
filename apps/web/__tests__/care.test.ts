@@ -9,6 +9,7 @@ import type Stripe from "stripe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CarePage from "@/app/[lang]/care/page";
 import CarePageClient from "@/app/[lang]/care/CarePageClient";
+import { resolveBannerCopy } from "@/app/[lang]/care/CareSuccessBanner";
 import CareTermsPage from "@/app/[lang]/care/terms/page";
 import CareWithdrawPage, {
   generateMetadata as generateWithdrawMetadata,
@@ -32,12 +33,15 @@ import {
 } from "@/lib/analytics";
 import {
   CARE_ACCOUNTING_CODE,
+  CARE_INVOICE_FOOTER,
   CARE_PRICING,
   CARE_PROGRAM_ID,
+  CARE_TERMS_VERSION,
   careCurrencyForGuide,
   careHrefForGuide,
   countryLabelFromGuideSlug,
   formatCalendarQuarter,
+  isCareEnrollmentPaused,
   isCarePilotGuide,
   parseCareCurrency,
 } from "@/lib/care";
@@ -59,6 +63,17 @@ const TEST_RSA_PRIVATE_KEY = generateKeyPairSync("rsa", {
 function decodeGmailRawBody(rawB64Url: string): string {
   const padded = rawB64Url.replace(/-/g, "+").replace(/_/g, "/");
   return Buffer.from(padded, "base64").toString("utf-8");
+}
+
+function decodeMimeTextBody(rawMime: string): string {
+  const splitIdx = rawMime.indexOf("\r\n\r\n");
+  if (splitIdx === -1) return rawMime;
+  const headers = rawMime.slice(0, splitIdx);
+  const body = rawMime.slice(splitIdx + 4);
+  if (/Content-Transfer-Encoding:\s*base64/i.test(headers)) {
+    return Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf-8");
+  }
+  return body;
 }
 
 function mockGmailFetch() {
@@ -185,6 +200,13 @@ describe("Clarvia Care domain rules", () => {
     expect(CARE_PRICING.eur.amountMajor).toBe(149);
     expect(CARE_PRICING.usd.amountMajor).toBe(159);
     expect(CARE_PRICING.gbp.amountMajor).toBe(129);
+    expect(CARE_TERMS_VERSION).toBe("clarvia-care-terms-v2");
+    expect(CARE_INVOICE_FOOTER.length).toBeLessThanOrEqual(500);
+    expect(isCareEnrollmentPaused({})).toBe(false);
+    expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "false" })).toBe(false);
+    expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "true" })).toBe(true);
+    expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "1" })).toBe(true);
+    expect(isCareEnrollmentPaused({ CARE_ENROLLMENT_PAUSED: "yes" })).toBe(true);
   });
 });
 
@@ -328,9 +350,37 @@ describe("Clarvia Care API routes", () => {
     expect(createArgs.mode).toBe("subscription");
     expect(createArgs.metadata?.program).toBe(CARE_PROGRAM_ID);
     expect(createArgs.metadata?.accounting_code).toBe(CARE_ACCOUNTING_CODE);
+    expect(createArgs.metadata?.terms_version).toBe("clarvia-care-terms-v2");
     expect(createArgs.automatic_tax).toBeUndefined();
+    expect(createArgs.subscription_data?.invoice_settings?.footer).toBe(
+      CARE_INVOICE_FOOTER,
+    );
+    expect(createArgs.subscription_data?.invoice_settings?.footer).toContain(
+      "R.C.S. Luxembourg F15680",
+    );
+    expect(createArgs.subscription_data?.invoice_settings?.footer).toContain(
+      "Article 57bis",
+    );
     expect(createArgs.line_items?.[0]?.price_data?.unit_amount).toBe(15900);
     expect(createArgs.line_items?.[0]?.price_data?.currency).toBe("usd");
+
+    // Operational capacity pause switch blocks POST checkout (503) while keeping GET confirmation open
+    vi.stubEnv("CARE_ENROLLMENT_PAUSED", "true");
+    const pausedPost = await careCheckoutPost(
+      new NextRequest("http://localhost:3000/api/care/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.48" },
+        body: JSON.stringify({
+          currency: "usd",
+          entryPath: "direct",
+          termsAndWithdrawalAccepted: true,
+          aiDraftingApproved: true,
+        }),
+      }),
+    );
+    expect(pausedPost.status).toBe(503);
+    expect(pausedPost.headers.get("cache-control")).toBe("private, no-store");
+    expect(createMock).toHaveBeenCalledTimes(1);
 
     const verifyRes = await careCheckoutGet(
       new NextRequest(
@@ -339,6 +389,7 @@ describe("Clarvia Care API routes", () => {
       ),
     );
     expect(verifyRes.status).toBe(200);
+    vi.stubEnv("CARE_ENROLLMENT_PAUSED", "");
     const verifyJson = (await verifyRes.json()) as Record<string, unknown>;
     expect(verifyJson).toMatchObject({
       payment_status: "paid",
@@ -393,6 +444,10 @@ describe("Clarvia Care API routes", () => {
     expect(sentRawMessages[0]).toContain("Reply-To: subscriber@example.com");
     expect(sentRawMessages[1]).toContain("To: subscriber@example.com");
     expect(sentRawMessages[1]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
+    const withdrawBody = decodeMimeTextBody(sentRawMessages[1]);
+    expect(withdrawBody).toContain("46, Rue de la Lavande, L-1923 Luxembourg");
+    expect(withdrawBody).toContain("R.C.S. Luxembourg F15680");
+    expect(withdrawBody).not.toMatch(/Article 57bis|VAT/i);
   });
 
   it("blocks user withdrawal receipt if ops delivery to care@ fails (no split-brain)", async () => {
@@ -491,6 +546,10 @@ describe("Clarvia Care API routes", () => {
     expect(paidRes).toEqual({ handled: true, action: "welcome_sent" });
     expect(sentRawMessages[0]).toContain("To: member@example.com");
     expect(sentRawMessages[0]).toContain("From: \"Clarvia Care\" <care@clarvia.org>");
+    const welcomeBody = decodeMimeTextBody(sentRawMessages[0]);
+    expect(welcomeBody).toContain("46, Rue de la Lavande, L-1923 Luxembourg");
+    expect(welcomeBody).toContain("R.C.S. Luxembourg F15680");
+    expect(welcomeBody).not.toMatch(/Article 57bis|VAT/i);
 
     // 3. Scheduled cancellation (subscription.updated cancel_at_period_end false -> true)
     const beforeCancelCount = sentRawMessages.length;
@@ -518,6 +577,9 @@ describe("Clarvia Care API routes", () => {
     });
     expect(sentRawMessages.length).toBe(beforeCancelCount + 2);
     expect(sentRawMessages[beforeCancelCount]).toContain("To: member@example.com");
+    const cancelBody = decodeMimeTextBody(sentRawMessages[beforeCancelCount]);
+    expect(cancelBody).toContain("R.C.S. Luxembourg F15680");
+    expect(cancelBody).not.toMatch(/Article 57bis|VAT/i);
 
     // 4. Period-end deletion (subscription.deleted)
     const beforeEndCount = sentRawMessages.length;
@@ -542,6 +604,9 @@ describe("Clarvia Care API routes", () => {
       action: "subscription_ended_sent",
     });
     expect(sentRawMessages.length).toBe(beforeEndCount + 2);
+    const endedBody = decodeMimeTextBody(sentRawMessages[beforeEndCount]);
+    expect(endedBody).toContain("R.C.S. Luxembourg F15680");
+    expect(endedBody).not.toMatch(/Article 57bis|VAT/i);
 
     // 5. Non-care subscription ignored
     const ignored = await dispatchCareStripeNotification(
@@ -777,21 +842,63 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       expect(html, `${label} must not claim 100% of fees`).not.toMatch(/100% of fees/i);
       expect(html, `${label} must not claim 1-click cancel`).not.toMatch(/1-click/i);
       expect(html, `${label} must not mention internal tooling`).not.toMatch(/antigravity/i);
+      expect(html, `${label} must not invite unlimited requests`).not.toMatch(/whatever comes your way/i);
+      expect(html, `${label} must not say nothing distributed to founders`).not.toMatch(/nothing is distributed to founders/i);
     }
 
+    expect(careHtml).not.toMatch(/on your behalf/i);
+    expect(cardHtml).not.toMatch(/on your behalf/i);
     expect(careHtml).toContain("<h1");
     expect(careHtml).toContain("Clarvia has your back. For as long as it takes.");
+    expect(careHtml).toContain("LimitedAvailability");
     expect(careHtml).toContain("€149/month");
+    expect(careHtml).toContain("seriously ill or has died");
     expect(clientHtml).toContain("Clarvia has your back. For as long as it takes.");
-    expect(clientHtml).toContain("Clarvia Care is operated by Clarvia ASBL");
+    expect(clientHtml).toContain("Clarvia is a small Luxembourg nonprofit");
+    expect(clientHtml).toContain("R.C.S. Luxembourg F15680");
+    expect(clientHtml).toContain("Any surplus is reinvested entirely");
     expect(clientHtml).toContain("€149/month");
     expect(clientHtml).toContain('aria-invalid="false"');
     expect(clientHtml).not.toContain('aria-invalid="true"');
     expect(clientHtml).toContain('href="/en/care/withdraw"');
     expect(cardHtml).toContain("$159/month");
     expect(cardHtml).toContain("Clarvia has your back. For as long as it takes.");
+    expect(cardHtml).toContain("R.C.S. Luxembourg F15680");
     expect(termsHtml).toContain("Clarvia Care Service Terms");
-    expect(termsHtml).toContain("F15680");
+    expect(termsHtml).toContain("clarvia-care-terms-v2");
+    expect(termsHtml).toContain("R.C.S. Luxembourg F15680");
+    expect(termsHtml).toContain("Article 57bis");
+    expect(termsHtml).toContain("attorney-client, fiduciary, agency");
     expect(withdrawFormHtml).toContain("Review withdrawal");
+
+    // Verify all 4 CareSuccessBanner states contain no unbounded-intake wording
+    for (const banner of [
+      resolveBannerCopy(
+        { payment_status: "paid", status: "complete", amount: 149, currency: "EUR", portal_url: null },
+        true,
+      ),
+      resolveBannerCopy(
+        { payment_status: "unpaid", status: "open", amount: 149, currency: "EUR", portal_url: null },
+        true,
+      ),
+      resolveBannerCopy(null, true),
+      resolveBannerCopy(null, false),
+    ]) {
+      expect(banner.body).not.toMatch(/whatever comes your way/i);
+      expect(banner.body).not.toMatch(/on your behalf/i);
+    }
+
+    // Verify paused enrollment UI & JSON-LD OutOfStock state
+    vi.stubEnv("CARE_ENROLLMENT_PAUSED", "true");
+    try {
+      const pausedCareHtml = renderToStaticMarkup(
+        await CarePage({ params: Promise.resolve({ lang: "en" }) }),
+      );
+      expect(pausedCareHtml).toContain("https://schema.org/OutOfStock");
+      expect(pausedCareHtml).toContain("Direct subscriptions are temporarily paused");
+      expect(pausedCareHtml).not.toContain("Subscribe —");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

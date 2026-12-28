@@ -5,10 +5,12 @@ import {
   CARE_ACCOUNTING_CODE,
   CARE_AI_CONSENT_VERSION,
   CARE_CURRENCY_CODES,
+  CARE_INVOICE_FOOTER,
   CARE_PRICING,
   CARE_PROGRAM_ID,
   CARE_TERMS_VERSION,
   CARE_WITHDRAWAL_VERSION,
+  isCareEnrollmentPaused,
   sanitizeCareSlugParam,
 } from "@/lib/care";
 import {
@@ -51,7 +53,7 @@ function buildLineItem(
       recurring: { interval: "month" },
       product_data: {
         name: "Clarvia Care",
-        description: `${spec.formattedMonthly} · Hands-on administrative support (Clarvia ASBL, cancel anytime online)`,
+        description: `${spec.formattedMonthly} · Personal administrative paperwork support (Clarvia ASBL, cancel anytime online)`,
       },
       unit_amount: spec.unitAmountMinor,
     },
@@ -70,6 +72,16 @@ export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = checkoutLimiter(ip);
   if (!allowed) {
     return rateLimitExceededResponse(retryAfterMs);
+  }
+
+  if (isCareEnrollmentPaused()) {
+    return NextResponse.json(
+      {
+        error:
+          "Clarvia Care is currently at capacity for new subscriptions. Our free public guides and Ask Clarvia remain available, and you can still submit a free evaluation to be contacted when space opens.",
+      },
+      { status: 503, headers: withNoStoreHeaders() },
+    );
   }
 
   const stripe = getStripe();
@@ -133,6 +145,9 @@ export async function POST(req: NextRequest) {
       metadata,
       subscription_data: {
         metadata,
+        invoice_settings: {
+          footer: CARE_INVOICE_FOOTER,
+        },
       },
       line_items: [buildLineItem(currency)],
       success_url: `${baseUrl}/en/care?subscribed=true&session_id={CHECKOUT_SESSION_ID}`,

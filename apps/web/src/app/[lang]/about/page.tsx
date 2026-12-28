@@ -92,10 +92,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <p className="text-lg text-calm-blue-700 leading-relaxed text-center max-w-2xl mx-auto mb-16">
           {l(
             lang,
-            "Clarvia ASBL is a registered non-profit association in Luxembourg (RCS F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. All of our family guidance is free, multilingual, and open to the public.",
-            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (RCS F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Tous nos guides pour les familles sont gratuits, multilingues et accessibles au public.",
-            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (RCS F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Alle unsere Angebote für Familien sind kostenlos, mehrsprachig und öffentlich zugänglich.",
-            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (RCS F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. All eis Famillje-Guiden si gratis, méisproocheg an ëffentlech zougänglech.",
+            "Clarvia ASBL is a registered non-profit association in Luxembourg (R.C.S. Luxembourg F15680), dedicated to helping families navigate the administrative burden of a terminal illness diagnosis or the death of a loved one. Our public guides, checklist, and Ask Clarvia are free, multilingual, and open to everyone.",
+            "Clarvia ASBL est une association sans but lucratif enregistrée au Luxembourg (R.C.S. Luxembourg F15680). Elle aide les familles à faire face aux démarches administratives liées au diagnostic d'une maladie grave ou au décès d'un proche. Nos guides publics, notre liste de démarches et Demandez à Clarvia sont gratuits, multilingues et ouverts à tous.",
+            "Clarvia ASBL ist ein in Luxemburg eingetragener gemeinnütziger Verein (R.C.S. Luxembourg F15680). Wir unterstützen Familien dabei, die administrativen Aufgaben bei einer schweren Krankheitsdiagnose oder nach dem Tod eines nahestehenden Menschen zu bewältigen. Unsere öffentlichen Leitfäden, unsere Checkliste und Clarvia fragen sind kostenlos, mehrsprachig und für alle offen.",
+            "Clarvia ASBL ass eng zu Lëtzebuerg registréiert Associatioun ouni Gewënnzweck (R.C.S. Luxembourg F15680). Si hëlleft Familljen, sech an den administrativen Demarchen bei enger schwéierer Krankheetsdiagnos oder nom Doud vun engem nooste Mënsch zurechtzefannen. Eis ëffentlech Guiden, eis Checklëscht a Frot Clarvia si gratis, méisproocheg a fir jiddereen oppen.",
           )}
         </p>
 
@@ -271,10 +271,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p>
               {l(
                 lang,
-                "Clarvia is a non-profit association. We do not charge families fees, display advertisements, or monetise personal data. There are no premium tiers or paid features. All family guidance is free for every family.",
-                "Clarvia est une association sans but lucratif. Nous ne facturons aucun frais aux familles, n'affichons pas de publicité et ne monétisons pas les données personnelles. Il n'existe ni offre premium ni fonctionnalité payante : tous nos guides sont gratuits pour toutes les familles.",
-                "Clarvia ist ein gemeinnütziger Verein. Wir erheben keine Gebühren von Familien, schalten keine Werbung und monetarisieren keine personenbezogenen Daten. Es gibt keine Premium-Stufen und keine kostenpflichtigen Funktionen. Alle Angebote für Familien sind kostenlos.",
-                "Clarvia ass eng Associatioun ouni Gewënnzweck. Mir froe keng Fraise vu Familljen, weisen keng Reklammen a verdéngen net un perséinlechen Donnéeën. Et gëtt keng Premium-Offeren a keng bezuelte Funktiounen. All Famillje-Servicer si fir all Famill gratis.",
+                "Clarvia is a small Luxembourg nonprofit. Our 1,000+ public guides, interactive checklist, and Ask Clarvia are free for everyone, with no paywalls, advertisements, or sale of personal data. For families who would like personal help with their paperwork, we offer Clarvia Care (in English) to a limited number of families at a time, alongside limited peer-nonprofit support; proceeds help cover our running costs and keep our free guidance available to everyone.",
+                "Clarvia est une petite association luxembourgeoise sans but lucratif. Nos plus de 1 000 guides publics, notre liste de démarches interactive et Demandez à Clarvia sont gratuits pour toutes les familles, sans paywall, sans publicité et sans vente de données personnelles. Pour les familles qui souhaitent une aide administrative personnelle (en anglais), nous proposons Clarvia Care à un nombre limité de familles à la fois, parallèlement à un soutien limité aux associations partenaires ; les recettes aident à couvrir nos frais de fonctionnement et à maintenir nos ressources publiques gratuites pour tous.",
+                "Clarvia ist ein kleiner gemeinnütziger Verein in Luxemburg. Unsere über 1.000 öffentlichen Leitfäden, die interaktive Checkliste und Clarvia fragen sind für alle Familien kostenlos, ohne Paywalls, Werbung oder den Verkauf personenbezogener Daten. Für Familien, die sich persönliche Unterstützung bei den Formalitäten wünschen (auf Englisch), bieten wir Clarvia Care für eine begrenzte Anzahl von Familien gleichzeitig an, ergänzt um begrenzte Unterstützung für andere gemeinnützige Organisationen; die Einnahmen helfen, unsere laufenden Kosten zu decken und unsere kostenlosen Angebote für alle offen zu halten.",
+                "Clarvia ass eng kleng lëtzebuergesch Associatioun ouni Gewënnzweck. Eis iwwer 1.000 ëffentlech Guiden, déi interaktiv Checklëscht a Frot Clarvia si fir all Famill gratis, ouni Paywall, ouni Reklamm an ouni Verkaf vu perséinlechen Donnéeën. Fir Familljen, déi sech perséinlech Hëllef bei de Formalitéite wënschen (op Englesch), bidde mir Clarvia Care fir eng begrenzt Zuel vu Famillje gläichzäiteg un, nieft begrenzter Ënnerstëtzung fir aner Non-Profits; d'Recetten hëllefen, eis lafend Käschten ze decken an eis gratis Ressourcë fir jiddereen oppen ze halen.",
               )}
             </p>
             <p>
@@ -299,6 +299,27 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                   "Grënnungsmäzen →",
                 )}
               </PatronCtaLink>
+            </p>
+            <p>
+              {l(
+                lang,
+                "For families who want personal help researching offices and preparing factual administrative correspondence, we offer Clarvia Care (in English) to a limited number of families at a time, with any surplus reinvested entirely in Clarvia's free mission.",
+                "Pour les familles qui souhaitent une aide personnelle pour rechercher les organismes compétents et préparer leurs courriers administratifs factuels, nous proposons Clarvia Care (en anglais) à un nombre limité de familles à la fois, tout excédent étant entièrement réinvesti dans la mission gratuite de Clarvia.",
+                "Für Familien, die sich persönliche Unterstützung bei der Behördenrecherche und dem Entwurf sachlicher Verwaltungsbriefe wünschen, bieten wir Clarvia Care (auf Englisch) für eine begrenzte Anzahl von Familien gleichzeitig an; jeder Überschuss wird vollständig in Clarvias kostenlose Mission reinvestiert.",
+                "Fir Familljen, déi perséinlech Hëllef bei der Recherche vun den zoustännege Stellen a beim Virbereede vu sachlechen administrativen Bréiwer wënschen, bidde mir Clarvia Care (op Englesch) fir eng begrenzt Zuel vu Famillje gläichzäiteg un; all Iwwerschoss gëtt voll an d'gratis Missioun vu Clarvia reinvestéiert.",
+              )}{" "}
+              <Link
+                href="/en/care"
+                className="text-calm-blue-700 font-medium hover:text-calm-blue-900 underline underline-offset-2"
+              >
+                {l(
+                  lang,
+                  "Clarvia Care →",
+                  "Clarvia Care (EN) →",
+                  "Clarvia Care (EN) →",
+                  "Clarvia Care (EN) →",
+                )}
+              </Link>
             </p>
             <p>
               {l(
@@ -397,13 +418,13 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               <span className="font-semibold text-calm-blue-800">
                 {l(lang, "Registration", "Enregistrement", "Registrierung", "Aschreiwung")}:
               </span>{" "}
-              RCS Luxembourg F15680
+              R.C.S. Luxembourg F15680
             </p>
             <p>
               <span className="font-semibold text-calm-blue-800">
                 {l(lang, "Address", "Adresse", "Adresse", "Adress")}:
               </span>{" "}
-              46, Rue de la Lavande · 1923 Luxembourg
+              46, Rue de la Lavande · L-1923 Luxembourg
             </p>
             <p>
               <span className="font-semibold text-calm-blue-800">

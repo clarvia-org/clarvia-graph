@@ -555,7 +555,7 @@ describe("API validation and no-store cache headers", () => {
     );
   });
 
-  it("keeps AboutPage and HomeMissionSection free-access copy scoped to family guidance across all locales", async () => {
+  it("keeps AboutPage and HomeMissionSection free-access copy accurately distinguished from optional paid services across all locales", async () => {
     for (const lang of LANGUAGES) {
       const aboutHtml = renderToStaticMarkup(
         await AboutPage({ params: Promise.resolve({ lang }) }),
@@ -567,14 +567,20 @@ describe("API validation and no-store cache headers", () => {
         [`HomeMissionSection (${lang})`, missionHtml],
       ] as const) {
         expect(html, label).not.toContain("We do not charge fees");
+        expect(html, label).not.toContain("We do not charge families fees");
+        expect(html, label).not.toContain("no premium tiers or paid features");
         expect(html, label).not.toContain("All of our services are free");
         expect(html, label).not.toContain("All services are free for every family");
-        expect(html, label).not.toContain("Nous ne facturons aucun frais,");
+        expect(html, label).not.toContain("Nous ne facturons aucun frais");
+        expect(html, label).not.toContain("ni offre premium ni fonctionnalité payante");
         expect(html, label).not.toContain("Tous nos services sont gratuits");
-        expect(html, label).not.toContain("Wir erheben keine Gebühren,");
+        expect(html, label).not.toContain("Wir erheben keine Gebühren");
+        expect(html, label).not.toContain("keine Premium-Stufen und keine kostenpflichtigen Funktionen");
         expect(html, label).not.toContain("Alle unsere Angebote sind kostenlos");
-        expect(html, label).not.toContain("Mir froe keng Fraisen,");
+        expect(html, label).not.toContain("Mir froe keng Fraise");
+        expect(html, label).not.toContain("keng bezuelte Funktiounen");
         expect(html, label).not.toContain("All eis Servicer si gratis");
+        expect(html, label).toContain("Clarvia Care");
       }
     }
   });

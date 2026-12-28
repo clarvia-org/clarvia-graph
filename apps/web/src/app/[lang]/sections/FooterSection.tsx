@@ -246,8 +246,8 @@ export default function FooterSection({ lang }: { lang: Lang }) {
 
         <div className="text-center text-xs text-calm-blue-500 pt-6 mt-6 border-t border-calm-blue-200/50 space-y-1">
           <p className="font-medium text-sm">Clarvia ASBL</p>
-          <p>RCS Luxembourg F15680</p>
-          <p>46, Rue de la Lavande · 1923 Luxembourg</p>
+          <p>R.C.S. Luxembourg F15680</p>
+          <p>46, Rue de la Lavande · L-1923 Luxembourg</p>
           <p>
             <a href={`/${lang}/contact`} className="hover:text-calm-blue-800 transition-colors">
               {l(

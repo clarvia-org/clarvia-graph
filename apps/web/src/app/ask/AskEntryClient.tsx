@@ -209,10 +209,10 @@ export default function AskEntryClient({
             <p className="text-xs sm:text-sm text-calm-blue-600">
               {l(
                 siteLang,
-                "Practical administrative checklists after a death or during terminal illness, including civil registration, funeral rules, survivor benefits, estate steps, and cross-border repatriation linked to official authorities. Clarvia is a free, independent nonprofit and does not provide legal, tax, medical, or emergency advice.",
-                "Listes pratiques après un décès ou en situation de maladie grave : état civil, obsèques, prestations de survivants, démarches successorales et rapatriement transfrontalier avec sources officielles. Clarvia est une ASBL gratuite et indépendante et ne fournit pas de conseil juridique, fiscal, médical ou d'urgence.",
-                "Praktische Behörden- und Ablauf-Checklisten nach einem Todesfall oder bei schwerer Krankheit: Standesamt, Bestattungsfristen, Hinterbliebenenleistungen, Nachlassschritte und grenzüberschreitende Überführung mit offiziellen Quellen. Clarvia ist eine kostenlose, unabhängige gemeinnützige Organisation und bietet keine Rechts-, Steuer-, Medizin- oder Notfallberatung.",
-                "Praktesch administrativ Checklëschten no engem Doudesfall oder bei schwéierer Krankheet: Gemeng, Begriefnis, Hannerbliwweneleeschtungen, Ierfschaftsschrëtt a grenziwwerschreidend Réckféierung mat offizielle Quellen. Clarvia ass eng gratis, onofhängeg ASBL a bitt keng juristesch, steierlech, medizinesch oder Noutfallberodung un.",
+                "Practical administrative checklists after a death or during terminal illness, including civil registration, funeral rules, survivor benefits, estate steps, and cross-border repatriation linked to official authorities. Ask Clarvia is a free service operated by Clarvia ASBL, an independent Luxembourg nonprofit, and does not provide legal, tax, medical, or emergency advice.",
+                "Listes pratiques après un décès ou en situation de maladie grave : état civil, obsèques, prestations de survivants, démarches successorales et rapatriement transfrontalier avec sources officielles. Demandez à Clarvia est un service gratuit opéré par Clarvia ASBL, association luxembourgeoise indépendante, et ne fournit pas de conseil juridique, fiscal, médical ou d'urgence.",
+                "Praktische Behörden- und Ablauf-Checklisten nach einem Todesfall oder bei schwerer Krankheit: Standesamt, Bestattungsfristen, Hinterbliebenenleistungen, Nachlassschritte und grenzüberschreitende Überführung mit offiziellen Quellen. Clarvia fragen ist ein kostenloser Dienst von Clarvia ASBL, einem unabhängigen gemeinnützigen Verein in Luxemburg, und bietet keine Rechts-, Steuer-, Medizin- oder Notfallberatung.",
+                "Praktesch administrativ Checklëschten no engem Doudesfall oder bei schwéierer Krankheet: Gemeng, Begriefnis, Hannerbliwweneleeschtungen, Ierfschaftsschrëtt a grenziwwerschreidend Réckféierung mat offizielle Quellen. Frot Clarvia ass e gratis Service vu Clarvia ASBL, enger onofhängeger lëtzebuergescher ASBL, a bitt keng juristesch, steierlech, medizinesch oder Noutfallberodung un.",
               )}
             </p>
             <p className="text-xs sm:text-sm">
@@ -238,7 +238,7 @@ export default function AskEntryClient({
         dir="ltr"
         lang={siteLang === "lu" ? "lb" : siteLang}
       >
-        <p>Clarvia ASBL · RCS Luxembourg F15680 · 46, Rue de la Lavande · 1923 Luxembourg</p>
+        <p>Clarvia ASBL · R.C.S. Luxembourg F15680 · 46, Rue de la Lavande · L-1923 Luxembourg</p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <Link href={`/${siteLang}/partners`} lang={locale} className="underline hover:text-calm-blue-800">
             {askCopy(locale, "partners_link")}

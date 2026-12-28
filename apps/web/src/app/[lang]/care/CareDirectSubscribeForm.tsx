@@ -15,12 +15,14 @@ interface CareDirectSubscribeFormProps {
   currency: CareCurrencyCode;
   onCurrencyChange: (next: CareCurrencyCode) => void;
   sourceSlug: string;
+  enrollmentPaused?: boolean;
 }
 
 export default function CareDirectSubscribeForm({
   currency,
   onCurrencyChange,
   sourceSlug,
+  enrollmentPaused = false,
 }: CareDirectSubscribeFormProps) {
   const baseId = useId();
   const price = CARE_PRICING[currency];
@@ -102,6 +104,53 @@ export default function CareDirectSubscribeForm({
     aiErr: `${baseId}-ai-err`,
   };
 
+  if (enrollmentPaused) {
+    return (
+      <section
+        id="subscribe"
+        aria-labelledby="subscribe-heading"
+        className="scroll-mt-24 glass-panel p-6 sm:p-8 border border-calm-blue-200/80 space-y-3"
+      >
+        <h2
+          id="subscribe-heading"
+          className="text-xl sm:text-2xl font-semibold text-calm-blue-800"
+          style={headlineStyle}
+        >
+          Direct subscriptions are temporarily paused
+        </h2>
+        <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed">
+          We only take on a limited number of families at a time so each case
+          receives personal attention. New subscriptions are currently paused
+          while our capacity is full.
+        </p>
+        <p className="text-sm text-calm-blue-700 leading-relaxed">
+          You can still{" "}
+          <a
+            href="#evaluate"
+            className="font-semibold underline text-calm-blue-800"
+          >
+            submit a free evaluation above
+          </a>{" "}
+          to be notified when space opens, or use our free{" "}
+          <Link
+            href="/en/guidance"
+            className="font-semibold underline text-calm-blue-800"
+          >
+            public guides
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/ask?lang=en"
+            className="font-semibold underline text-calm-blue-800"
+          >
+            Ask Clarvia
+          </Link>{" "}
+          right away.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
       id="subscribe"
@@ -117,8 +166,9 @@ export default function CareDirectSubscribeForm({
       </h2>
       <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed mb-5">
         Subscribe via Stripe and we will immediately send a welcome email from
-        Clarvia Care — simply hit Reply with your situation or forward whatever
-        has arrived. Cancel anytime online with no minimum commitment.
+        Clarvia Care — simply hit Reply with the administrative paperwork on
+        your plate or forward any letters you need help unpacking. Cancel
+        anytime online with no minimum commitment.
       </p>
 
       <form
@@ -269,8 +319,8 @@ export default function CareDirectSubscribeForm({
               : `Subscribe — ${price.formattedMonthly}`}
           </button>
           <span className="text-xs text-calm-blue-600">
-            Secure checkout via Stripe · Cancel anytime online · Prices shown
-            are final (Clarvia ASBL is currently not VAT-registered)
+            Secure checkout via Stripe · Cancel anytime online · Final amount
+            billed (no VAT charged)
           </span>
         </div>
       </form>

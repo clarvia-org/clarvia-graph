@@ -41,18 +41,20 @@ export default async function CareTermsPage({
   const sections: ReadonlyArray<{ heading: string; body: readonly string[] }> =
     [
       {
-        heading: "1. Operator and nonprofit purpose",
+        heading: "1. Operator, nonprofit purpose, and tax treatment",
         body: [
-          "Clarvia Care is operated by CLARVIA ASBL, an independent non-profit association (Association sans but lucratif) registered in Luxembourg under RCS F15680, with registered office at 46, Rue de la Lavande, L-1923 Luxembourg.",
-          "Your subscription helps sustain our work and keep Ask Clarvia and our public guides free for everyone. Clarvia ASBL is currently not registered for VAT, and displayed monthly prices are the full amount billed unless applicable tax rules change in the future.",
+          "Clarvia Care is operated by CLARVIA ASBL, an independent non-profit association (Association sans but lucratif) registered in Luxembourg under R.C.S. Luxembourg F15680, with registered office at 46, Rue de la Lavande, L-1923 Luxembourg.",
+          "Clarvia ASBL's published guidance library and Ask Clarvia are free for everyone. Clarvia Care is an optional paid hands-on support service offered to a limited number of families at a time to help cover running costs, with any surplus reinvested entirely in Clarvia's nonprofit mission. Clarvia Care supports families preparing practical administrative affairs ahead during serious or terminal illness, as well as managing practical administrative tasks after a death.",
+          "Clarvia Care is personally researched and prepared by Clarvia staff, using artificial intelligence tools solely as internal research and drafting aids under human review.",
+          "Clarvia ASBL operates under Luxembourg's small-enterprise VAT exemption (Article 57bis of the amended Luxembourg VAT Law of 12 February 1979) and does not charge VAT; displayed monthly prices are the full amount billed unless applicable tax rules change. Subscription payments are service fees, not tax-deductible charitable donations.",
         ],
       },
       {
         heading: "2. What Clarvia Care provides (and does not provide)",
         body: [
-          "Clarvia Care provides practical, hands-on administrative research and document drafting in English for the affairs of one terminally ill or deceased person per subscription. This includes identifying applicable administrative steps, locating official offices, portals, addresses, and deadlines, unpacking administrative correspondence you forward to us, and drafting factual administrative letters or pre-filled draft forms from information you supply.",
-          "Clarvia Care is NOT a law firm, notary, tax advisor, fiduciary, financial advisor, healthcare provider, counselling service, or emergency service. We do not provide individualized legal, tax, notarial, financial, banking, succession, medical, or psychological advice; we do not prepare formal court probate pleadings or legal demand letters; we do not sign or submit filings on your behalf under Power of Attorney; and we do not hold funds or original documents.",
-          "Where a matter falls outside practical administration and requires a licensed professional, we will tell you clearly and can prepare a structured handoff brief summarizing your facts and questions for your chosen advisor.",
+          "Clarvia Care provides practical administrative research, factual administrative correspondence, and routine pre-filled administrative draft forms in English for the affairs of one seriously ill or deceased person per subscription, compiled strictly from information you supply and publicly available official instructions. This includes identifying applicable administrative steps, locating official offices, portals, addresses, and deadlines, unpacking administrative correspondence you forward to us, and preparing factual draft letters or routine forms for you to review, sign, and send.",
+          "Clarvia Care is NOT a law firm, notary, tax advisor, fiduciary, financial advisor, healthcare provider, counselling service, or emergency service. Using Clarvia Care does not create an attorney-client, fiduciary, agency, mandate, or clinical relationship. We do not provide individualized legal, tax, notarial, financial, banking, succession, medical, or psychological advice; we do not make decisions affecting legal rights or obligations; we do not perform reserved legal activities or draft legal instruments (such as wills, deeds, contracts, formal legal notices, demand letters, or court/probate filings); we do not prepare formal tax returns; we do not sign or submit filings on your behalf under Power of Attorney; and we do not hold funds or original documents.",
+          "Any practical care or hospital communication notes prepared at your request are strictly administrative preference summaries for your review, never clinical instructions or medical advice. Whenever a matter crosses beyond practical administration and involves legal rights, legal obligations, reserved professional work, or formal tax filings, we will flag the boundary clearly, refer you to a qualified licensed professional, and can prepare a structured Professional Handoff Brief summarizing your facts and questions for your chosen advisor.",
         ],
       },
       {
@@ -63,9 +65,10 @@ export default async function CareTermsPage({
         ],
       },
       {
-        heading: "4. Communication, family sharing, and turnaround",
+        heading: "4. Communication, capacity, family sharing, and turnaround",
         body: [
           "Once you request a free evaluation or subscribe, correspondence takes place by email in English. To protect privacy and prevent unintended disclosure to third parties on forwarded threads, Clarvia Care replies strictly to the sender (never Reply All). You are welcome to forward our emails and drafts to any family members you wish at no additional cost.",
+          "Because Clarvia Care is offered to a limited number of families at a time so our free public resources remain our primary focus, Clarvia ASBL may temporarily pause new subscriptions when capacity is full and reserves the right to decline or refund any request that falls outside scope or practical capacity.",
           "We work through your situation in order of urgency and importance, progressing the most pressing matters first and agreeing priorities with you when several items need attention.",
           "We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex matters). Where research or drafting takes longer, we will explain the next steps and expected timing. Response aims are not legally binding turnaround guarantees.",
         ],
@@ -120,7 +123,7 @@ export default async function CareTermsPage({
           Clarvia Care Service Terms
         </h1>
         <p className="text-sm font-medium text-calm-blue-500 mb-10">
-          Version: clarvia-care-terms-v1 · Last updated: 25 December 2026
+          Version: clarvia-care-terms-v2 · Last updated: 28 December 2026
         </p>
 
         <div className="space-y-8 text-base leading-relaxed text-calm-blue-700">
