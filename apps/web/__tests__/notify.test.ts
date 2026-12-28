@@ -9,8 +9,10 @@ import { POST as feedbackPost } from "@/app/api/feedback/route";
 import {
   buildContactEmail,
   buildFeedbackEmail,
+  buildMultipartEmailMime,
   createInitialNotificationState,
   drainPendingNotifications,
+  formatAddressHeader,
   getGmailNotifyConfig,
   isSafeMimeHeaderEmail,
   resetNotifyInternalStateForTests,
@@ -183,6 +185,54 @@ describe("MIME email builders and strict RFC 5322 header safety", () => {
       config,
     );
     expect(withEmail.rawMime.split("\r\n\r\n")[0]).toContain("Reply-To: family@example.org");
+  });
+
+  it("builds RFC 2045/5322 multipart/alternative MIME with Base64 UTF-8 parts and CRLF header-injection guards", () => {
+    const longNonAsciiFrom = formatAddressHeader(
+      "Élodie Müller-Štěpánek Clarvia Care Team Luxembourg",
+      "care@clarvia.org",
+    );
+    const rawMime = buildMultipartEmailMime({
+      from: longNonAsciiFrom,
+      to: "family@example.org\r\nBcc: attacker@evil.example",
+      replyTo: "care@clarvia.org\r\nX-Injected: bad",
+      subject: "Clarvia Care — Résumé\r\nX-Subject-Inject: bad",
+      messageId: "<msg-1@clarvia.org>\r\nX-Id-Inject: bad",
+      textBody: "Plain text body with UTF-8 €149.\r\nSecond line.",
+      htmlBody: "<p>HTML body with UTF-8 €149.</p>",
+    });
+
+    const splitIdx = rawMime.indexOf("\r\n\r\n");
+    expect(splitIdx).toBeGreaterThan(0);
+    const headerBlock = rawMime.slice(0, splitIdx);
+    const bodyBlock = rawMime.slice(splitIdx + 4);
+    expect(headerBlock).toContain("MIME-Version: 1.0");
+    expect(headerBlock).toContain("Auto-Submitted: auto-generated");
+    expect(headerBlock).toContain("=?UTF-8?B?");
+    expect(headerBlock).toContain("\r\n =?UTF-8?B?");
+    expect(headerBlock).not.toMatch(/^Bcc:/im);
+    expect(headerBlock).not.toMatch(/^X-Injected:/im);
+    expect(headerBlock).not.toMatch(/^X-Subject-Inject:/im);
+    expect(headerBlock).not.toMatch(/^X-Id-Inject:/im);
+
+    const boundaryMatch = headerBlock.match(
+      /Content-Type: multipart\/alternative; boundary="([^"]+)"/,
+    );
+    expect(boundaryMatch).not.toBeNull();
+    const boundary = boundaryMatch![1];
+    expect(bodyBlock).toContain(`--${boundary}\r\nContent-Type: text/plain; charset="UTF-8"`);
+    expect(bodyBlock).toContain(`--${boundary}\r\nContent-Type: text/html; charset="UTF-8"`);
+    expect(bodyBlock.trimEnd().endsWith(`--${boundary}--`)).toBe(true);
+
+    const segments = bodyBlock.split(`--${boundary}`);
+    const textB64 = segments[1].split("\r\n\r\n")[1].replace(/\r\n/g, "");
+    const htmlB64 = segments[2].split("\r\n\r\n")[1].replace(/\r\n/g, "");
+    expect(Buffer.from(textB64, "base64").toString("utf-8")).toBe(
+      "Plain text body with UTF-8 €149.\r\nSecond line.",
+    );
+    expect(Buffer.from(htmlB64, "base64").toString("utf-8")).toBe(
+      "<p>HTML body with UTF-8 €149.</p>",
+    );
   });
 });
 

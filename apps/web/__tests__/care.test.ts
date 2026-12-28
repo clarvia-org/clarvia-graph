@@ -445,7 +445,8 @@ describe("Clarvia Care API routes", () => {
         headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.46" },
         body: JSON.stringify({
           email: "subscriber@example.com",
-          customerReference: "Invoice 1042",
+          customerReference:
+            '<img src=x onerror=alert(1)> https://evil.example/pay?x=1&y=2 "https://evil2.example" https://. javascript:alert(1)',
           confirmed: true,
         }),
       }),
@@ -476,6 +477,11 @@ describe("Clarvia Care API routes", () => {
     expect(withdrawParts.html).toContain("<b>Clarvia Care</b>");
     expect(withdrawParts.html).toContain("R.C.S. Luxembourg F15680");
     expect(withdrawParts.html).toContain('href="https://clarvia.org/en/care/terms"');
+    expect(withdrawParts.html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(withdrawParts.html).toContain("https://evil.example/pay?x=1&amp;y=2");
+    expect(withdrawParts.html).not.toContain('href="https://evil');
+    expect(withdrawParts.html).not.toContain('href="https://"');
+    expect(withdrawParts.html).not.toContain("<img ");
     expect(withdrawParts.html).not.toMatch(/Article 57bis|VAT/i);
   });
 
@@ -565,12 +571,22 @@ describe("Clarvia Care API routes", () => {
             amount_total: 14900,
             subscription: "sub_care_1",
             metadata: { program: CARE_PROGRAM_ID },
-            customer_details: { email: "member@example.com", name: "Alex <Test>" },
+            customer_details: {
+              email: "member@example.com",
+              name: "Alex <Test> https://evil.example/phish",
+            },
           },
         },
       } as unknown as Stripe.Event,
       fakeStripe,
-      { dataDir: tmpDir },
+      {
+        dataDir: tmpDir,
+        env: {
+          ...process.env,
+          STRIPE_CARE_PORTAL_URL:
+            "https://billing.stripe.com/p/login/test_123?prefilled=1&lang=en",
+        },
+      },
     );
     expect(paidRes).toEqual({ handled: true, action: "welcome_sent" });
     expect(sentRawMessages[0]).toContain("To: member@example.com");
@@ -579,13 +595,47 @@ describe("Clarvia Care API routes", () => {
     expect(welcomeParts.text).toContain("46, Rue de la Lavande, L-1923 Luxembourg\r\nR.C.S. Luxembourg F15680");
     expect(welcomeParts.text).toContain("Terms: https://clarvia.org/en/care/terms\r\nPrivacy: https://clarvia.org/en/privacy");
     expect(welcomeParts.text).not.toMatch(/Article 57bis|VAT/i);
-    expect(welcomeParts.html).toContain("Hello Alex &lt;Test&gt;,");
+    expect(welcomeParts.html).toContain("Hello Alex &lt;Test&gt; https://evil.example/phish,");
     expect(welcomeParts.html).not.toContain("<Test>");
+    expect(welcomeParts.html).not.toContain('href="https://evil.example');
     expect(welcomeParts.html).toContain("<ul ");
     expect(welcomeParts.html).toContain("max-width:560px");
+    expect(welcomeParts.html).toContain("overflow-wrap:anywhere;word-break:break-word");
     expect(welcomeParts.html).toContain("R.C.S. Luxembourg F15680");
-    expect(welcomeParts.html).toContain('href="https://billing.stripe.com/p/login/test_123"');
+    expect(welcomeParts.html).toContain(
+      'href="https://billing.stripe.com/p/login/test_123?prefilled=1&amp;lang=en"',
+    );
+    expect(welcomeParts.html).toContain('href="https://clarvia.org/en/care/terms"');
     expect(welcomeParts.html).not.toMatch(/Article 57bis|VAT/i);
+
+    // 2b. Paid welcome with STRIPE_CARE_PORTAL_URL unset omits Billing / cancel footer link and links withdraw URL
+    const beforeNoPortalCount = sentRawMessages.length;
+    const noPortalEnv = { ...process.env };
+    delete noPortalEnv.STRIPE_CARE_PORTAL_URL;
+    const noPortalRes = await dispatchCareStripeNotification(
+      {
+        id: "evt_2b",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_paid_noportal",
+            payment_status: "paid",
+            currency: "eur",
+            amount_total: 14900,
+            subscription: "sub_care_2",
+            metadata: { program: CARE_PROGRAM_ID },
+            customer_details: { email: "member@example.com", name: "Alex" },
+          },
+        },
+      } as unknown as Stripe.Event,
+      fakeStripe,
+      { dataDir: tmpDir, env: noPortalEnv },
+    );
+    expect(noPortalRes).toEqual({ handled: true, action: "welcome_sent" });
+    const noPortalParts = decodeMimeParts(sentRawMessages[beforeNoPortalCount]);
+    expect(noPortalParts.text).not.toContain("Billing / cancel:");
+    expect(noPortalParts.html).not.toContain("Billing / cancel");
+    expect(noPortalParts.html).toContain('href="https://clarvia.org/en/care/withdraw"');
 
     // 3. Scheduled cancellation (subscription.updated cancel_at_period_end false -> true)
     const beforeCancelCount = sentRawMessages.length;

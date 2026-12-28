@@ -26,7 +26,9 @@ const CARE_SEND_TIMEOUT_MS = 8_000;
 const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const CARE_SIGNATURE =
   "Clarvia Care\r\nWe have your back. For as long as it takes.";
-const URL_LINKIFY_RE = /(https:\/\/[^\s<>()]+)/g;
+const URL_LINKIFY_RE = /(https:\/\/[^\s<>()"'\[\]]+)/g;
+const BODY_LINK_STYLE =
+  "color:#1155cc;overflow-wrap:anywhere;word-break:break-word";
 
 function escapeHtml(value: string): string {
   return value
@@ -37,7 +39,25 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function renderInlineHtml(rawLine: string): string {
+function isTrustedClarviaUrl(candidate: string): boolean {
+  try {
+    const parsed = new URL(candidate);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "clarvia.org" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.port
+    );
+  } catch {
+    return false;
+  }
+}
+
+function renderInlineHtml(
+  rawLine: string,
+  allowedPortalUrl: string | null,
+): string {
   let out = "";
   let pos = 0;
   for (const match of rawLine.matchAll(URL_LINKIFY_RE)) {
@@ -45,15 +65,38 @@ function renderInlineHtml(rawLine: string): string {
     if (start > pos) {
       out += escapeHtml(rawLine.slice(pos, start));
     }
-    let url = match[0];
+    const rawToken = match[0];
+    let url = rawToken;
     let trailing = "";
+
+    // Match the exact configured Stripe billing portal URL verbatim before
+    // stripping trailing punctuation so body and footer hrefs stay identical.
+    if (allowedPortalUrl && rawToken === allowedPortalUrl) {
+      const safeUrl = escapeHtml(url);
+      out += `<a href="${safeUrl}" style="${BODY_LINK_STYLE}">${safeUrl}</a>`;
+      pos = start + rawToken.length;
+      continue;
+    }
+
     while (url.length > 0 && ".,;:!?)".includes(url[url.length - 1])) {
       trailing = url[url.length - 1] + trailing;
       url = url.slice(0, -1);
+      if (allowedPortalUrl && url === allowedPortalUrl) {
+        break;
+      }
     }
-    const safeUrl = escapeHtml(url);
-    out += `<a href="${safeUrl}" style="color:#1155cc">${safeUrl}</a>${escapeHtml(trailing)}`;
-    pos = start + match[0].length;
+
+    const isAllowed =
+      (allowedPortalUrl !== null && url === allowedPortalUrl) ||
+      isTrustedClarviaUrl(url);
+
+    if (isAllowed) {
+      const safeUrl = escapeHtml(url);
+      out += `<a href="${safeUrl}" style="${BODY_LINK_STYLE}">${safeUrl}</a>${escapeHtml(trailing)}`;
+    } else {
+      out += escapeHtml(rawToken);
+    }
+    pos = start + rawToken.length;
   }
   if (pos < rawLine.length) {
     out += escapeHtml(rawLine.slice(pos));
@@ -118,6 +161,7 @@ function renderCareBodyHtml(
   bodyLines: readonly string[],
   env?: NodeJS.ProcessEnv,
 ): string {
+  const allowedPortalUrl = getCarePortalLoginUrl(env);
   const normalized = bodyLines
     .join("\n")
     .replace(/\r\n/g, "\n")
@@ -130,12 +174,14 @@ function renderCareBodyHtml(
       const items = lines
         .map(
           (line) =>
-            `<li style="margin:0 0 6px 0">${renderInlineHtml(line.slice(2))}</li>`,
+            `<li style="margin:0 0 6px 0">${renderInlineHtml(line.slice(2), allowedPortalUrl)}</li>`,
         )
         .join("");
       return `<ul style="margin:0 0 14px 0;padding-left:20px">${items}</ul>`;
     }
-    const inner = lines.map((line) => renderInlineHtml(line)).join("<br>");
+    const inner = lines
+      .map((line) => renderInlineHtml(line, allowedPortalUrl))
+      .join("<br>");
     return `<p style="margin:0 0 14px 0">${inner}</p>`;
   });
 
@@ -424,13 +470,16 @@ export async function sendCareWithdrawalEmails(params: {
 }): Promise<void> {
   const config = requireCareGmailConfig(params.env);
   const recipient = requireRecipientEmail(params.email);
+  const safeWithdrawalRefId = stripControlChars(params.withdrawalRef)
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "");
 
   const internalMime = buildPlainTextMime({
     from: formatAddressHeader("Clarvia Care System", config.senderEmail),
     to: config.senderEmail,
     replyTo: recipient,
     subject: `[Care Withdrawal | ${params.withdrawalRef}] Immediate cancellation requested`,
-    messageId: `<clarvia-care-withdraw-ops-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
+    messageId: `<clarvia-care-withdraw-ops-${safeWithdrawalRefId}@clarvia.org>`,
     body: [
       "Clarvia Care online withdrawal form submitted on clarvia.org.",
       "",
@@ -455,7 +504,7 @@ export async function sendCareWithdrawalEmails(params: {
     to: recipient,
     replyTo: config.senderEmail,
     subject: `Clarvia Care — Withdrawal request received (${params.withdrawalRef})`,
-    messageId: `<clarvia-care-withdraw-user-${params.withdrawalRef.toLowerCase()}@clarvia.org>`,
+    messageId: `<clarvia-care-withdraw-user-${safeWithdrawalRefId}@clarvia.org>`,
     bodyLines: [
       "We have received your request to withdraw from your Clarvia Care contract.",
       "",

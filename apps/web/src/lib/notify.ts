@@ -500,6 +500,19 @@ function encodeBase64MimeBody(body: string): string {
     .trimEnd();
 }
 
+function sanitizeFoldableHeader(value: string): string {
+  // Preserve valid RFC 5322 CRLF+WSP folding (e.g. from encodeMimeHeaderWord)
+  // while neutralizing any unfolded CR/LF header injection or control chars.
+  return value
+    .split(/\r\n(?=[ \t])/)
+    .map((segment, index) => {
+      const cleaned = segment.replace(/[\r\n\0-\x1f\x7f]+/g, " ");
+      return index === 0 ? cleaned.trimStart() : cleaned;
+    })
+    .join("\r\n")
+    .trimEnd();
+}
+
 export function buildPlainTextMime(params: {
   from: string;
   to: string;
@@ -508,12 +521,15 @@ export function buildPlainTextMime(params: {
   messageId: string;
   body: string;
 }): string {
+  const safeReplyTo = params.replyTo
+    ? sanitizeFoldableHeader(params.replyTo)
+    : "";
   const headers = [
-    `From: ${params.from}`,
-    `To: ${params.to}`,
-    ...(params.replyTo ? [`Reply-To: ${params.replyTo}`] : []),
+    `From: ${sanitizeFoldableHeader(params.from)}`,
+    `To: ${stripHeaderControlChars(params.to)}`,
+    ...(safeReplyTo ? [`Reply-To: ${safeReplyTo}`] : []),
     `Subject: ${encodeMimeHeaderWord(params.subject)}`,
-    `Message-ID: ${params.messageId}`,
+    `Message-ID: ${stripHeaderControlChars(params.messageId)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     "Auto-Submitted: auto-generated",
@@ -533,12 +549,15 @@ export function buildMultipartEmailMime(params: {
   htmlBody: string;
 }): string {
   const boundary = `clarvia-alt-${randomBytes(12).toString("hex")}`;
+  const safeReplyTo = params.replyTo
+    ? sanitizeFoldableHeader(params.replyTo)
+    : "";
   const headers = [
-    `From: ${params.from}`,
-    `To: ${params.to}`,
-    ...(params.replyTo ? [`Reply-To: ${params.replyTo}`] : []),
+    `From: ${sanitizeFoldableHeader(params.from)}`,
+    `To: ${stripHeaderControlChars(params.to)}`,
+    ...(safeReplyTo ? [`Reply-To: ${safeReplyTo}`] : []),
     `Subject: ${encodeMimeHeaderWord(params.subject)}`,
-    `Message-ID: ${params.messageId}`,
+    `Message-ID: ${stripHeaderControlChars(params.messageId)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     "Auto-Submitted: auto-generated",
