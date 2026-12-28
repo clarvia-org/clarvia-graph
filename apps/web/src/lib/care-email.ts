@@ -503,7 +503,7 @@ export async function sendCareWithdrawalEmails(params: {
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
-    subject: `Clarvia Care — Withdrawal request received (${params.withdrawalRef})`,
+    subject: `Clarvia Care: Withdrawal request received (${params.withdrawalRef})`,
     messageId: `<clarvia-care-withdraw-user-${safeWithdrawalRefId}@clarvia.org>`,
     bodyLines: [
       "We have received your request to withdraw from your Clarvia Care contract.",
@@ -557,7 +557,7 @@ async function sendCareWelcomeEmails(params: {
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
-    subject: "Welcome to Clarvia Care — reply here whenever you're ready",
+    subject: "Welcome to Clarvia Care: reply here whenever you're ready",
     messageId: `<clarvia-care-welcome-${stripControlChars(params.sessionId).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
     bodyLines: [
       greeting,
@@ -570,7 +570,7 @@ async function sendCareWelcomeEmails(params: {
       "",
       "A few helpful reminders:",
       "",
-      "- One subscription covers one person's affairs. For your privacy, we reply strictly to you (never Reply All) — you are welcome to forward our emails and drafts to any family members you wish.",
+      "- One subscription covers one person's affairs. For your privacy, we reply strictly to you (never Reply All); you are welcome to forward our emails and drafts to any family members you wish.",
       "- We work through your situation in order of urgency and importance, agreeing priorities with you when several items need attention.",
       "- We aim to respond within 2 business days (and within 5 business days during busy periods or for more complex items).",
       "- Please do not send medical records, clinical diagnoses, passwords, PINs, or payment card numbers.",
@@ -645,7 +645,7 @@ async function sendCareCancellationScheduledEmails(params: {
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
-    subject: "Clarvia Care — Cancellation confirmed",
+    subject: "Clarvia Care: Cancellation confirmed",
     messageId: `<clarvia-care-cancel-sched-${stripControlChars(params.subscriptionId).replace(/[^a-zA-Z0-9._-]/g, "")}-${Date.now()}@clarvia.org>`,
     bodyLines: [
       "Hello,",
@@ -696,7 +696,7 @@ async function sendCareSubscriptionEndedEmails(params: {
     from: formatAddressHeader("Clarvia Care", config.senderEmail),
     to: recipient,
     replyTo: config.senderEmail,
-    subject: "Clarvia Care — Your subscription has ended",
+    subject: "Clarvia Care: Your subscription has ended",
     messageId: `<clarvia-care-ended-${stripControlChars(params.subscriptionId).replace(/[^a-zA-Z0-9._-]/g, "")}@clarvia.org>`,
     bodyLines: [
       "Hello,",
@@ -705,7 +705,7 @@ async function sendCareSubscriptionEndedEmails(params: {
       "",
       "Per our privacy policy, we will delete your case emails during the following calendar quarter. If you would like any files deleted sooner, simply reply to let us know.",
       "",
-      "If you ever need us again in the future, you can restart anytime at https://clarvia.org/en/care — and our public guides and Ask Clarvia remain free for everyone.",
+      "If you ever need us again in the future, you can restart anytime at https://clarvia.org/en/care, and our public guides and Ask Clarvia remain free for everyone.",
       "",
       CARE_SIGNATURE,
     ],
@@ -920,7 +920,7 @@ export async function dispatchCareStripeNotification(
     );
     if (summary.isCare) {
       await enqueueCareOpsAlert({
-        subject: `Action Needed — Stripe ${event.type} (${summary.objectId})`,
+        subject: `Action Needed: Stripe ${event.type} (${summary.objectId})`,
         lines: [
           "Clarvia Care automated email delivery failed for a verified Stripe event.",
           `Stripe Event Type: ${event.type}`,

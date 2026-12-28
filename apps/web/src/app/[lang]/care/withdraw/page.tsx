@@ -24,7 +24,7 @@ export async function generateMetadata({
   const base = pageMetadata({
     lang: "en",
     pathAfterLang: "care/withdraw",
-    title: "Withdraw from Clarvia Care Contract — Clarvia ASBL",
+    title: "Withdraw from Clarvia Care Contract | Clarvia ASBL",
     description:
       "Exercise your statutory right of withdrawal or cancel your Clarvia Care subscription online with immediate timestamped email confirmation.",
     translated: false,
@@ -46,7 +46,7 @@ export default async function CareWithdrawPage({
 
   return (
     <>
-      <Header lang="en" />
+      <Header lang="en" hideLocaleSwitcher />
       <main
         id="main-content"
         className="flex-grow w-full max-w-2xl mx-auto px-4 sm:px-6 py-14 sm:py-16 relative z-10"

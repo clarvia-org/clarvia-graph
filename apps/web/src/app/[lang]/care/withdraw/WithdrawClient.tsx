@@ -343,7 +343,7 @@ export default function WithdrawClient() {
           maxLength={120}
           value={customerReference}
           onChange={(e) => setCustomerReference(e.target.value)}
-          placeholder="Optional — helps us match your subscription quickly"
+          placeholder="Optional: helps us match your subscription quickly"
           className="w-full min-h-12 px-3.5 py-2.5 rounded-xl border border-calm-blue-300 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400"
         />
       </div>
@@ -365,7 +365,7 @@ export default function WithdrawClient() {
           maxLength={2000}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Optional — e.g., let us know if you also want your case emails deleted immediately"
+          placeholder="Optional: e.g., let us know if you also want your case emails deleted immediately"
           className="w-full px-3.5 py-2.5 rounded-xl border border-calm-blue-300 bg-white text-base text-calm-blue-800 placeholder:text-calm-blue-400 focus:outline-none focus:ring-2 focus:ring-calm-lilac-400"
         />
       </div>

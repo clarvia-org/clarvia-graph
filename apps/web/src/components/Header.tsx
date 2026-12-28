@@ -235,11 +235,13 @@ export default function Header({
   displayLang,
   askLocale,
   guideLocales,
+  hideLocaleSwitcher = false,
 }: {
   lang: Lang;
   displayLang?: GuidanceHubLang;
   askLocale?: string;
   guideLocales?: readonly string[];
+  hideLocaleSwitcher?: boolean;
 }) {
   const resolvedDisplayLang: GuidanceHubLang = displayLang ?? lang;
   const activeLocale =
@@ -298,25 +300,27 @@ export default function Header({
           {copy.askLabel}
         </Link>
 
-        <Suspense
-          fallback={
-            <LocaleLinks
+        {hideLocaleSwitcher ? null : (
+          <Suspense
+            fallback={
+              <LocaleLinks
+                activeLang={resolvedDisplayLang}
+                activeLocale={activeLocale}
+                copy={copy}
+                pathname={pathname}
+                guideLocales={guideLocales}
+              />
+            }
+          >
+            <LocaleLinksWithParams
               activeLang={resolvedDisplayLang}
               activeLocale={activeLocale}
               copy={copy}
               pathname={pathname}
               guideLocales={guideLocales}
             />
-          }
-        >
-          <LocaleLinksWithParams
-            activeLang={resolvedDisplayLang}
-            activeLocale={activeLocale}
-            copy={copy}
-            pathname={pathname}
-            guideLocales={guideLocales}
-          />
-        </Suspense>
+          </Suspense>
+        )}
 
         <button
           type="button"

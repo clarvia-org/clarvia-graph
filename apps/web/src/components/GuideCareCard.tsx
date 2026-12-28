@@ -41,7 +41,7 @@ export default function GuideCareCard({ guide }: GuideCareCardProps) {
         Need personal help with the paperwork? Clarvia Care researches the
         official offices and deadlines for your situation and prepares factual
         administrative letters and routine draft forms for you to review, sign,
-        and send — flagging anything that needs a lawyer, notary, or tax
+        and send, flagging anything that needs a lawyer, notary, or tax
         advisor.
       </p>
 

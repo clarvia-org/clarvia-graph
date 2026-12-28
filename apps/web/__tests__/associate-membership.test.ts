@@ -4,6 +4,8 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CLARVIA_LINKEDIN_URL } from "@/components/LinkedInLink";
 import { CLARVIA_BANK_ACCOUNT } from "@/features/donations/BankTransferDetails";
+import { getMembershipFaqs } from "@/features/membership/membership-copy";
+import { LANGUAGES } from "@/lib/i18n";
 import {
   classifyMembershipSessionResponse,
   COHORT_ARCHETYPE_SLOTS,
@@ -247,10 +249,8 @@ describe("associate-members helpers", () => {
       "Gründungsförderer",
       "Grënnungsmäzen",
       "Clarvia ASBL",
-      "RCS F15680",
+      "R.C.S. Luxembourg F15680",
       "Articles 7 and 8",
-      "CERN Zenodo",
-      "EU OSOR",
       "Stripe",
     ]) {
       expect(copySource, `membership-copy.ts must include "${phrase}"`).toContain(
@@ -742,6 +742,24 @@ describe("/api/donate associate_membership branch", () => {
     );
     expect(bankDetailsSource).not.toContain("\u2014");
     expect(bankDetailsSource).not.toContain("\u2013");
+  });
+
+  it("answers how Founding Patron contributions are used directly across all 4 locales", () => {
+    for (const lang of LANGUAGES) {
+      const faq = getMembershipFaqs(lang)[0];
+      expect(faq.answer, `${lang} FAQ must include canonical RCS`).toContain(
+        "R.C.S. Luxembourg F15680",
+      );
+      expect(faq.answer, `${lang} FAQ must answer running costs`).toMatch(
+        /running costs|frais de fonctionnement|Betriebskosten|Betribskäschte/i,
+      );
+      expect(faq.answer, `${lang} FAQ must not mention unpaid board`).not.toMatch(
+        /unpaid|bénévole|ehrenamtlich|benevole/i,
+      );
+      expect(faq.answer, `${lang} FAQ must not mention Zenodo or OSOR`).not.toMatch(
+        /Zenodo|OSOR/i,
+      );
+    }
   });
 
   it.each([

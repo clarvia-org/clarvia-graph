@@ -22,7 +22,7 @@ const CARE_FAQS = [
   },
   {
     q: "How does canceling work?",
-    a: "You can cancel anytime online using the Stripe billing portal link included in your welcome email — no phone calls or emails required. You remain covered through the end of your current billing month with no further charges. EU consumers can also use our online withdrawal form within the 14-day withdrawal period.",
+    a: "You can cancel anytime online using the Stripe billing portal link included in your welcome email, with no phone calls or emails required. You remain covered through the end of your current billing month with no further charges. EU consumers can also use our online withdrawal form within the 14-day withdrawal period.",
   },
   {
     q: "Can other family members use the service too?",
@@ -34,7 +34,7 @@ const CARE_FAQS = [
   },
   {
     q: "What happens to my emails and documents after I cancel?",
-    a: "We keep case correspondence in Clarvia Care's dedicated mailbox so cleanup stays simple. Case emails from subscriptions that end in a given calendar quarter (and free evaluations inactive for 30 days) are deleted during the following calendar quarter, or sooner if you ask us to delete them immediately. Standard billing invoices remain retained under Luxembourg accounting law.",
+    a: "We keep case correspondence in Clarvia Care's dedicated mailbox so cleanup stays simple. Case emails from ended subscriptions and evaluations that do not convert are deleted during the following calendar quarter, or sooner if you ask us to delete them immediately. Standard billing invoices remain retained under Luxembourg accounting law.",
   },
   {
     q: "What if my case needs a licensed lawyer, notary, or tax advisor?",
@@ -151,8 +151,8 @@ export default function CarePageClient({
             className="btn-primary text-base px-6 py-3.5 min-h-12 inline-flex items-center justify-center"
           >
             {enrollmentPaused
-              ? "Tell us about your situation — Join waitlist"
-              : "Tell us about your situation — Free evaluation"}
+              ? "Tell us about your situation (Join waitlist)"
+              : "Tell us about your situation (Free evaluation)"}
           </a>
           {enrollmentPaused ? null : (
             <p className="text-sm text-calm-blue-600">
@@ -273,7 +273,7 @@ export default function CarePageClient({
           </h3>
           <p className="text-sm text-calm-blue-700 leading-relaxed">
             Clarvia Care covers practical administrative research and factual
-            correspondence only — not legal, tax, notarial, financial, medical,
+            correspondence only, not legal, tax, notarial, financial, medical,
             or psychological advice, court filings, or acting under Power of
             Attorney. Whenever a step requires a licensed professional, we flag
             it clearly and prepare a structured handoff brief for your advisor.
@@ -305,7 +305,7 @@ export default function CarePageClient({
                 Taking custody of funds or original identity/civil documents.
               </li>
               <li>
-                Guaranteed outcomes or zero-error accuracy — Clarvia Care is
+                Guaranteed outcomes or zero-error accuracy: Clarvia Care is
                 best-effort, and you remain responsible for verifying and
                 sending documents.
               </li>

@@ -166,7 +166,7 @@ export default function CareDirectSubscribeForm({
       </h2>
       <p className="text-sm sm:text-base text-calm-blue-700 leading-relaxed mb-5">
         Subscribe via Stripe and we will immediately send a welcome email from
-        Clarvia Care — simply hit Reply with the administrative paperwork on
+        Clarvia Care. Simply hit Reply with the administrative paperwork on
         your plate or forward any letters you need help unpacking. Cancel
         anytime online with no minimum commitment.
       </p>
@@ -323,7 +323,7 @@ export default function CareDirectSubscribeForm({
           >
             {status === "redirecting"
               ? "Opening Stripe Checkout…"
-              : `Subscribe — ${price.formattedMonthly}`}
+              : `Subscribe (${price.formattedMonthly})`}
           </button>
           <span className="text-xs text-calm-blue-600">
             Secure checkout via Stripe · Cancel anytime online · Final amount

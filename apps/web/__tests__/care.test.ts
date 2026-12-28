@@ -12,11 +12,14 @@ import CarePage, {
 } from "@/app/[lang]/care/page";
 import CarePageClient from "@/app/[lang]/care/CarePageClient";
 import { resolveBannerCopy } from "@/app/[lang]/care/CareSuccessBanner";
-import CareTermsPage from "@/app/[lang]/care/terms/page";
+import CareTermsPage, {
+  generateMetadata as generateCareTermsMetadata,
+} from "@/app/[lang]/care/terms/page";
 import CareWithdrawPage, {
   generateMetadata as generateWithdrawMetadata,
 } from "@/app/[lang]/care/withdraw/page";
 import WithdrawClient from "@/app/[lang]/care/withdraw/WithdrawClient";
+import { privacyCookiePolicy } from "@/app/[lang]/privacy/privacy-data";
 import {
   GET as careCheckoutGet,
   POST as careCheckoutPost,
@@ -24,6 +27,7 @@ import {
 import { POST as careEvaluatePost } from "@/app/api/care/evaluate/route";
 import { POST as careWithdrawPost } from "@/app/api/care/withdraw/route";
 import GuideCareCard from "@/components/GuideCareCard";
+import Header from "@/components/Header";
 import {
   sanitizeAnalyticsLocation,
   sanitizeAnalyticsPath,
@@ -483,6 +487,9 @@ describe("Clarvia Care API routes", () => {
     expect(withdrawParts.html).not.toContain('href="https://"');
     expect(withdrawParts.html).not.toContain("<img ");
     expect(withdrawParts.html).not.toMatch(/Article 57bis|VAT/i);
+    expect(withdrawParts.text).not.toContain("—");
+    expect(withdrawParts.html).not.toContain("—");
+    expect(sentRawMessages[1]).not.toContain("=?UTF-8?B?");
   });
 
   it("blocks user withdrawal receipt if ops delivery to care@ fails (no split-brain)", async () => {
@@ -607,6 +614,9 @@ describe("Clarvia Care API routes", () => {
     );
     expect(welcomeParts.html).toContain('href="https://clarvia.org/en/care/terms"');
     expect(welcomeParts.html).not.toMatch(/Article 57bis|VAT/i);
+    expect(welcomeParts.text).not.toContain("—");
+    expect(welcomeParts.html).not.toContain("—");
+    expect(sentRawMessages[0]).not.toContain("=?UTF-8?B?");
 
     // 2b. Paid welcome with STRIPE_CARE_PORTAL_URL unset omits Billing / cancel footer link and links withdraw URL
     const beforeNoPortalCount = sentRawMessages.length;
@@ -669,6 +679,9 @@ describe("Clarvia Care API routes", () => {
     expect(cancelParts.html).toContain("max-width:560px");
     expect(cancelParts.html).toContain("R.C.S. Luxembourg F15680");
     expect(cancelParts.html).not.toMatch(/Article 57bis|VAT/i);
+    expect(cancelParts.text).not.toContain("—");
+    expect(cancelParts.html).not.toContain("—");
+    expect(sentRawMessages[beforeCancelCount]).not.toContain("=?UTF-8?B?");
 
     // 4. Period-end deletion (subscription.deleted)
     const beforeEndCount = sentRawMessages.length;
@@ -699,6 +712,9 @@ describe("Clarvia Care API routes", () => {
     expect(endedParts.html).toContain("max-width:560px");
     expect(endedParts.html).toContain("R.C.S. Luxembourg F15680");
     expect(endedParts.html).not.toMatch(/Article 57bis|VAT/i);
+    expect(endedParts.text).not.toContain("—");
+    expect(endedParts.html).not.toContain("—");
+    expect(sentRawMessages[beforeEndCount]).not.toContain("=?UTF-8?B?");
 
     // 5. Non-care subscription ignored
     const ignored = await dispatchCareStripeNotification(
@@ -920,11 +936,41 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
     });
     expect(typeof careMeta.description).toBe("string");
     expect(String(careMeta.description).length).toBeLessThanOrEqual(158);
+    expect(String(careMeta.title)).not.toContain("—");
+
+    const termsMeta = await generateCareTermsMetadata({
+      params: Promise.resolve({ lang: "en" }),
+    });
+    expect(String(termsMeta.title)).not.toContain("—");
 
     const withdrawMeta = await generateWithdrawMetadata({
       params: Promise.resolve({ lang: "en" }),
     });
     expect(withdrawMeta.robots).toEqual({ index: false, follow: true });
+    expect(String(withdrawMeta.title)).not.toContain("—");
+
+    for (const spec of Object.values(CARE_PRICING)) {
+      expect(spec.label).not.toContain("—");
+    }
+
+    // Default Header renders locale pills; English-only Care pages omit them
+    const defaultHeaderHtml = renderToStaticMarkup(createElement(Header, { lang: "en" }));
+    expect(defaultHeaderHtml).toContain('aria-label="Switch to FR"');
+    expect(defaultHeaderHtml).toContain('aria-label="Switch to DE"');
+    expect(defaultHeaderHtml).toContain('aria-label="Switch to LU"');
+
+    for (const [label, html] of [
+      ["/en/care", careHtml],
+      ["/en/care/terms", termsHtml],
+      ["/en/care/withdraw", withdrawHtml],
+    ] as const) {
+      expect(html, `${label} hides locale switcher`).not.toContain("Switch to FR");
+      expect(html, `${label} hides locale switcher`).not.toContain("Switch to DE");
+      expect(html, `${label} hides locale switcher`).not.toContain("Switch to LU");
+      expect(html, `${label} hides locale switcher`).not.toContain("Switch to EN");
+      expect(html, `${label} keeps home link`).toContain('aria-label="Clarvia home"');
+      expect(html, `${label} keeps Ask Clarvia`).toContain("Ask Clarvia");
+    }
 
     for (const [label, html] of [
       ["/en/care", careHtml],
@@ -942,7 +988,22 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       expect(html, `${label} must not mention internal tooling`).not.toMatch(/antigravity/i);
       expect(html, `${label} must not invite unlimited requests`).not.toMatch(/whatever comes your way/i);
       expect(html, `${label} must not say nothing distributed to founders`).not.toMatch(/nothing is distributed to founders/i);
+      expect(html, `${label} must not contain em-dashes`).not.toContain("—");
+      expect(html, `${label} must not contain 30-day inactivity retention`).not.toMatch(/inactive for 30 days/i);
     }
+
+    // Verify EN/FR/DE privacy policies match the unified quarterly deletion wording with no 30-day eval threshold
+    for (const lang of ["en", "fr", "de"] as const) {
+      const careParagraphs = privacyCookiePolicy[lang].sections[4].body
+        .filter((p) => p.includes("Clarvia Care"))
+        .join("\n");
+      expect(careParagraphs, `${lang} privacy Care paragraphs`).not.toContain("—");
+      expect(careParagraphs, `${lang} privacy Care 30-day`).not.toMatch(
+        /30 days|30 jours|30 Tagen/i,
+      );
+    }
+    expect(careHtml).toContain("evaluations that do not convert");
+    expect(termsHtml).toContain("evaluations that do not convert");
 
     expect(careHtml).not.toMatch(/on your behalf/i);
     expect(careHtml).not.toMatch(/spend less on billable/i);
@@ -991,6 +1052,8 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       resolveBannerCopy(null, true),
       resolveBannerCopy(null, false),
     ]) {
+      expect(banner.heading).not.toContain("—");
+      expect(banner.body).not.toContain("—");
       expect(banner.body).not.toMatch(/whatever comes your way/i);
       expect(banner.body).not.toMatch(/on your behalf/i);
     }
@@ -1003,7 +1066,8 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       );
       expect(pausedCareHtml).toContain("https://schema.org/OutOfStock");
       expect(pausedCareHtml).toContain("Direct subscriptions are temporarily paused");
-      expect(pausedCareHtml).not.toContain("Subscribe —");
+      expect(pausedCareHtml).not.toContain("Subscribe (");
+      expect(pausedCareHtml).not.toContain("—");
     } finally {
       vi.unstubAllEnvs();
     }

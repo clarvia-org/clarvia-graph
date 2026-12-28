@@ -26,7 +26,7 @@ export async function generateMetadata({
   return pageMetadata({
     lang: "en",
     pathAfterLang: "care",
-    title: "Clarvia Care — Personal Bereavement & Illness Paperwork Support",
+    title: "Clarvia Care | Personal Bereavement & Illness Paperwork Support",
     description:
       "Personal serious-illness and bereavement paperwork support from Clarvia ASBL (€149/month, cancel anytime online). Free evaluation first.",
     translated: false,
@@ -94,7 +94,7 @@ export default async function CarePage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <Header lang="en" />
+      <Header lang="en" hideLocaleSwitcher />
       <main
         id="main-content"
         className="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 relative z-10"
