@@ -493,12 +493,24 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     }
   });
 
-  it("resolves relatedSlugs to valid published guides (no broken internal links)", () => {
-    for (const guide of publishedCorridorGuides("en")) {
-      expect(guide.relatedSlugs.length).toBeGreaterThan(0);
+  it("resolves relatedSlugs to valid published guides with balanced contextual inbound links (no broken or isolated links)", () => {
+    const guides = publishedCorridorGuides("en");
+    const inbound = new Map<string, number>();
+    for (const guide of guides) {
+      inbound.set(guide.slug, 0);
+    }
+    for (const guide of guides) {
+      expect(guide.relatedSlugs.length, guide.slug).toBe(3);
+      expect(new Set(guide.relatedSlugs).size, `${guide.slug} unique relatedSlugs`).toBe(3);
+      expect(guide.relatedSlugs, `${guide.slug} no self-link`).not.toContain(guide.slug);
       for (const relSlug of guide.relatedSlugs) {
-        expect(getCorridorGuideBySlug(relSlug, "en")).toBeDefined();
+        expect(getCorridorGuideBySlug(relSlug, "en"), `${guide.slug} -> ${relSlug}`).toBeDefined();
+        inbound.set(relSlug, (inbound.get(relSlug) ?? 0) + 1);
       }
+    }
+    for (const [slug, count] of inbound.entries()) {
+      expect(count, `${slug} relatedSlugs inbound >= 2`).toBeGreaterThanOrEqual(2);
+      expect(count, `${slug} relatedSlugs inbound <= 10`).toBeLessThanOrEqual(10);
     }
   });
 
@@ -1283,7 +1295,12 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const guidesDir = path.join(process.cwd(), "src", "content", "guides");
     const index = JSON.parse(
       fs.readFileSync(path.join(guidesDir, "index.json"), "utf8"),
-    ) as Array<{ slug: string; lastReviewed: string; sourcesVerifiedAt?: string }>;
+    ) as Array<{
+      slug: string;
+      lastReviewed: string;
+      sourcesVerifiedAt?: string;
+      relatedSlugs: string[];
+    }>;
     const diskFiles = fs
       .readdirSync(guidesDir)
       .filter((f) => f.endsWith(".json") && f !== "index.json")
@@ -1302,6 +1319,9 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
       );
       expect(entry.sourcesVerifiedAt, `${entry.slug} index.sourcesVerifiedAt sync`).toBe(
         shard.sourcesVerifiedAt,
+      );
+      expect(entry.relatedSlugs, `${entry.slug} index.relatedSlugs sync`).toEqual(
+        shard.relatedSlugs,
       );
     }
 
