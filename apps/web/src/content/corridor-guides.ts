@@ -71,6 +71,7 @@ export type CorridorGuide = {
   subdivisionName?: string;
   parentSlug?: string;
   cardSummary: string;
+  publishedAt?: string;
   lastReviewed: string;
   sourcesVerifiedAt?: string;
   introHtml: string;
@@ -102,10 +103,29 @@ export type CorridorGuideIndexEntry = Pick<
   | "subdivisionCode"
   | "subdivisionName"
   | "parentSlug"
+  | "publishedAt"
   | "lastReviewed"
   | "sourcesVerifiedAt"
   | "relatedSlugs"
 >;
+
+export const CORPUS_INITIAL_PUBLISHED_DATE = "2026-10-31";
+export const US_SUBDIVISION_INITIAL_PUBLISHED_DATE = "2026-12-08";
+
+/**
+ * Returns the stable original publication date for Article JSON-LD `datePublished`
+ * so re-verifying official sources only advances `dateModified`.
+ */
+export function getGuidePublishedDate(
+  guide: Pick<CorridorGuide, "publishedAt" | "lastReviewed" | "subdivisionCode">,
+): string {
+  const candidate =
+    guide.publishedAt ??
+    (guide.subdivisionCode
+      ? US_SUBDIVISION_INITIAL_PUBLISHED_DATE
+      : CORPUS_INITIAL_PUBLISHED_DATE);
+  return candidate <= guide.lastReviewed ? candidate : guide.lastReviewed;
+}
 
 export function getGuideSourcesVerifiedDate(
   guide: Pick<CorridorGuide, "lastReviewed" | "sourcesVerifiedAt">,

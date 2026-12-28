@@ -7,6 +7,7 @@ import GuidanceHubPage from "@/app/[lang]/guidance/page";
 import CorridorGuidePage from "@/app/[lang]/guide/[slug]/page";
 import {
   countryMatchScore,
+  foldSearchText,
   matchesGuidanceSearch,
   type GuidanceCardItem,
 } from "@/app/[lang]/guidance/GuidanceBrowser";
@@ -31,6 +32,7 @@ import {
   getAnyCorridorGuideBySlug,
   getCorridorGuideBySlug,
   getCrossBorderSpokesForCountry,
+  getGuidePublishedDate,
   getGuideSourcesVerifiedDate,
   getParentCountryHubForSubdivision,
   getParentSingleCountryHubsForCorridor,
@@ -1462,6 +1464,97 @@ describe("corridor-guides (full 597-guide global dataset + SEO Hub-and-Spoke arc
     const parsed = JSON.parse(match![1]) as { "@graph": Array<Record<string, unknown>> };
     const article = parsed["@graph"].find((node) => node["@type"] === "Article");
     expect(article?.image).toBe("https://clarvia.org/og-image.png");
+    expect(article?.datePublished).toBe("2026-10-31");
+    expect(article?.dateModified).not.toBe("2026-10-31");
+    expect(
+      getGuidePublishedDate({ lastReviewed: "2026-12-15", subdivisionCode: "TX" }),
+    ).toBe("2026-12-08");
+    expect(
+      getGuidePublishedDate({ lastReviewed: "2026-10-15" }),
+    ).toBe("2026-10-15");
+
+    // Verify /es/guidance and /ar/guidance hubs render localized UI, RTL, and native links
+    const esHubHtml = renderToStaticMarkup(
+      await GuidanceHubPage({ params: Promise.resolve({ lang: "es" }) }),
+    );
+    expect(esHubHtml).toContain('lang="es"');
+    expect(esHubHtml).toContain("Guías ante un fallecimiento");
+    expect(esHubHtml).toContain('href="/ask?lang=es"');
+    expect(esHubHtml).toContain('href="/es/guide/peru-bereavement-checklist"');
+
+    const arHubHtml = renderToStaticMarkup(
+      await GuidanceHubPage({ params: Promise.resolve({ lang: "ar" }) }),
+    );
+    expect(arHubHtml).toContain('lang="ar"');
+    expect(arHubHtml).toContain('dir="rtl"');
+    expect(arHubHtml).toContain("أدلة إجراءات الوفاة والمرض الخطير");
+    expect(arHubHtml).toContain('href="/ask?lang=ar"');
+    expect(arHubHtml).toContain('href="/ar/guide/algeria-bereavement-checklist"');
+
+    // Verify ES/AR guide chrome routes breadcrumbs to native guidance hub and Ask CTA to guide locale
+    const esPeruHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "es", slug: "peru-bereavement-checklist" }),
+      }),
+    );
+    expect(esPeruHtml).toContain('href="/es/guidance"');
+    expect(esPeruHtml).toContain('href="/ask?lang=es"');
+    expect(esPeruHtml).toContain("Preguntar a Clarvia");
+
+    const arAlgeriaHtml = renderToStaticMarkup(
+      await CorridorGuidePage({
+        params: Promise.resolve({ lang: "ar", slug: "algeria-bereavement-checklist" }),
+      }),
+    );
+    expect(arAlgeriaHtml).toContain('href="/ar/guidance"');
+    expect(arAlgeriaHtml).toContain('href="/ask?lang=ar"');
+    expect(arAlgeriaHtml).toContain("اسأل كلارفيا");
+
+    // Verify Arabic & Spanish search folding and placeholder topic matching
+    const sampleBereavementCard: GuidanceCardItem = {
+      slug: "oman-bereavement-checklist",
+      href: "/ar/guide/oman-bereavement-checklist",
+      targetLang: "ar",
+      localLabel: "العربية",
+      category: "domestic-bereavement",
+      macroRegion: "mea",
+      countryOfDeath: "عُمان",
+      countryOfDeathEn: "Oman",
+      countryOfDeathCode: "OM",
+      citizenshipCountry: "عُمان",
+      citizenshipCountryEn: "Oman",
+      citizenshipCountryCode: "OM",
+      title: "ماذا تفعل عند وفاة شخص في عُمان",
+      cardSummary: "خطوات عملية بعد الوفاة في عُمان.",
+    };
+    const sampleUaeCard: GuidanceCardItem = {
+      ...sampleBereavementCard,
+      slug: "uae-bereavement-checklist",
+      href: "/ar/guide/uae-bereavement-checklist",
+      countryOfDeath: "الإمارات العربية المتحدة",
+      countryOfDeathEn: "United Arab Emirates",
+      countryOfDeathCode: "AE",
+      citizenshipCountry: "الإمارات العربية المتحدة",
+      citizenshipCountryEn: "United Arab Emirates",
+      citizenshipCountryCode: "AE",
+    };
+    const sampleJordanCard: GuidanceCardItem = {
+      ...sampleBereavementCard,
+      slug: "jordan-bereavement-checklist",
+      href: "/ar/guide/jordan-bereavement-checklist",
+      countryOfDeath: "الأردن",
+      countryOfDeathEn: "Jordan",
+      countryOfDeathCode: "JO",
+      citizenshipCountry: "الأردن",
+      citizenshipCountryEn: "Jordan",
+      citizenshipCountryCode: "JO",
+    };
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("الميراث"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("شهادة الوفاة"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("عمان"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleUaeCard, foldSearchText("الامارات"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleJordanCard, foldSearchText("الاردن"))).toBe(true);
+    expect(matchesGuidanceSearch(sampleBereavementCard, foldSearchText("acta de defunción"))).toBe(true);
 
     // Verify reverse-corridor callout & directional arrow on cross-border guides
     const inUkGuide = getCorridorGuideBySlug("india-uk-bereavement-checklist", "en")!;

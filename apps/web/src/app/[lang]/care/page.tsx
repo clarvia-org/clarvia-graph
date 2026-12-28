@@ -28,7 +28,7 @@ export async function generateMetadata({
     pathAfterLang: "care",
     title: "Clarvia Care — Personal Bereavement & Illness Paperwork Support",
     description:
-      "Clarvia has your back. For as long as it takes. Personal serious-illness and bereavement paperwork support from Clarvia ASBL (€149/month, cancel anytime online), with a free evaluation first.",
+      "Personal serious-illness and bereavement paperwork support from Clarvia ASBL (€149/month, cancel anytime online). Free evaluation first.",
     translated: false,
   });
 }

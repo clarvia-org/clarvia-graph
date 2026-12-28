@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { trackPageView } from "@/lib/analytics";
+import { sanitizeAnalyticsPath, trackPageView } from "@/lib/analytics";
 import { captureAskSource } from "@/lib/ask-source";
 
 function RouteTrackerInner() {
@@ -16,6 +16,15 @@ function RouteTrackerInner() {
     const path = search ? `${pathname}?${search}` : pathname;
     if (lastPath.current === path) return;
     lastPath.current = path;
+    const cleanPath = sanitizeAnalyticsPath(path);
+    if (typeof window !== "undefined") {
+      const initialPath = window.__clarviaInitialPvPath;
+      window.__clarviaInitialPvPath = undefined;
+      window.__clarviaInitialPvDone = true;
+      if (initialPath === cleanPath) {
+        return;
+      }
+    }
     trackPageView(path);
   }, [pathname, searchParams]);
 

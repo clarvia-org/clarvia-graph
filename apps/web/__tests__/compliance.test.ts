@@ -188,6 +188,8 @@ describe("Security headers, CSP, and CDN cache exclusions", () => {
       "/en",
       "/fr",
       "/de/guidance",
+      "/es/guidance",
+      "/ar/guidance",
       "/en/guide/us-bereavement-checklist",
       "/en/guide/luxembourg-bereavement-checklist",
       "/ar/guide/egypt-bereavement-checklist",
@@ -537,6 +539,40 @@ describe("API validation and no-store cache headers", () => {
     expect(
       switchLangPath("/en/guide/us-bereavement-checklist", "fr", new URLSearchParams("topic=services")),
     ).toBe("/fr/guidance");
+    expect(
+      switchLangPath(
+        "/ar/guide/algeria-bereavement-checklist",
+        "fr",
+        null,
+        ["en", "fr", "ar"],
+      ),
+    ).toBe("/fr/guide/algeria-bereavement-checklist");
+    expect(
+      switchLangPath(
+        "/ar/guide/algeria-bereavement-checklist",
+        "de",
+        null,
+        ["en", "fr", "ar"],
+      ),
+    ).toBe("/de/guidance");
+    expect(
+      switchLangPath(
+        "/es/guide/peru-bereavement-checklist",
+        "es",
+        null,
+        ["en", "es"],
+      ),
+    ).toBe("/es/guide/peru-bereavement-checklist");
+    expect(
+      switchLangPath("/de/guide/germany-bereavement-checklist", "de"),
+    ).toBe("/de/guide/germany-bereavement-checklist");
+    expect(switchLangPath("/es/guidance", "en")).toBe("/en/guidance");
+    expect(switchLangPath("/en/about", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/en/research", "es")).toBe("/es/guidance");
+    expect(switchLangPath("/en/resources/workplace-bereavement-kit", "ar")).toBe(
+      "/ar/guidance",
+    );
     expect(switchLangPath("/en/care", "fr")).toBe("/fr/guidance");
     expect(switchLangPath("/en/care/terms", "de")).toBe("/de/guidance");
 

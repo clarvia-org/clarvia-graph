@@ -3,6 +3,21 @@ import { NEW_COPY_TRANSLATIONS } from "../content/new-copy-translations";
 export const LANGUAGES = ["en", "fr", "de", "lu"] as const;
 export type Lang = (typeof LANGUAGES)[number];
 
+/** Locales with dedicated /[lang]/guidance directory hubs (4 core UI locales + ES & AR). */
+export const GUIDANCE_HUB_LANGUAGES = ["en", "fr", "de", "lu", "es", "ar"] as const;
+export type GuidanceHubLang = (typeof GUIDANCE_HUB_LANGUAGES)[number];
+
+export function isGuidanceHubLang(value: string): value is GuidanceHubLang {
+  return (GUIDANCE_HUB_LANGUAGES as readonly string[]).includes(value);
+}
+
+/** Resolves the best matching guidance hub / chrome locale for any guide route locale. */
+export function guidanceHubLang(rawLang: string): GuidanceHubLang {
+  if (rawLang === "lb") return "lu";
+  if (isGuidanceHubLang(rawLang)) return rawLang;
+  return "en";
+}
+
 /** Language codes Google Ads / hreflang use. Luxembourgish is `lb`; the site path is `/lu`. */
 export const ADS_LANGUAGES = ["en", "fr", "de", "lb"] as const;
 export type AdsLanguage = (typeof ADS_LANGUAGES)[number];
@@ -190,5 +205,15 @@ export function hreflangLanguages(pathAfterLang = ""): Record<string, string> {
     languages[code === "lu" ? "lb" : code] = `${SITE_URL}/${code}${suffix}`;
   }
   languages["x-default"] = `${SITE_URL}/en${suffix}`;
+  return languages;
+}
+
+/** Reciprocal 6-locale hreflang map for the /[lang]/guidance hub pages. */
+export function guidanceHubHreflangLanguages(): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const code of GUIDANCE_HUB_LANGUAGES) {
+    languages[code === "lu" ? "lb" : code] = `${SITE_URL}/${code}/guidance`;
+  }
+  languages["x-default"] = `${SITE_URL}/en/guidance`;
   return languages;
 }

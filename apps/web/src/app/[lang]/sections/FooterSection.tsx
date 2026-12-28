@@ -1,5 +1,5 @@
-import { siteAskHref } from "@/lib/ask-entry";
-import { type Lang, l, tr } from "@/lib/i18n";
+import { parseAskLocale, siteAskHref } from "@/lib/ask-entry";
+import { type GuidanceHubLang, type Lang, l, tr } from "@/lib/i18n";
 import CareCtaLink from "@/components/CareCtaLink";
 import CookieSettingsTrigger from "@/components/CookieSettingsTrigger";
 import { LinkedInLogoLink } from "@/components/LinkedInLink";
@@ -16,148 +16,333 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-export default function FooterSection({ lang }: { lang: Lang }) {
+function f(
+  displayLang: GuidanceHubLang,
+  lang: Lang,
+  en: string,
+  fr: string,
+  de: string,
+  lu: string,
+  es: string,
+  ar: string,
+): string {
+  if (displayLang === "es") return es;
+  if (displayLang === "ar") return ar;
+  return l(lang, en, fr, de, lu);
+}
+
+export default function FooterSection({
+  lang,
+  displayLang,
+  askLocale,
+}: {
+  lang: Lang;
+  displayLang?: GuidanceHubLang;
+  askLocale?: string;
+}) {
+  const effective: GuidanceHubLang = displayLang ?? lang;
+  const parsedAskLocale = askLocale ? parseAskLocale(askLocale) : null;
+  const askHref = parsedAskLocale
+    ? `/ask?lang=${parsedAskLocale}`
+    : effective === "es" || effective === "ar"
+      ? `/ask?lang=${effective}`
+      : siteAskHref(lang);
+  const guidanceHref = `/${effective}/guidance`;
+
   const groups = [
     {
-      title: tr(lang, "Get help"),
+      title: f(
+        effective,
+        lang,
+        tr("en", "Get help"),
+        tr("fr", "Get help"),
+        tr("de", "Get help"),
+        tr("lu", "Get help"),
+        "Obtener ayuda",
+        "الحصول على المساعدة",
+      ),
       links: [
-        { href: siteAskHref(lang), label: tr(lang, "Ask Clarvia") },
-        { href: `/${lang}/guidance`, label: tr(lang, "Guidance") },
-        ...(lang === "en"
+        {
+          href: askHref,
+          label: f(
+            effective,
+            lang,
+            tr("en", "Ask Clarvia"),
+            tr("fr", "Ask Clarvia"),
+            tr("de", "Ask Clarvia"),
+            tr("lu", "Ask Clarvia"),
+            "Preguntar a Clarvia",
+            "اسأل كلارفيا",
+          ),
+        },
+        {
+          href: guidanceHref,
+          label: f(
+            effective,
+            lang,
+            tr("en", "Guidance"),
+            tr("fr", "Guidance"),
+            tr("de", "Guidance"),
+            tr("lu", "Guidance"),
+            "Guías prácticas",
+            "الأدلة الإرشادية",
+          ),
+        },
+        ...(lang === "en" && effective === "en"
           ? [{ href: "/en/care", label: "Clarvia Care" }]
           : []),
       ],
     },
     {
-      title: tr(lang, "About Clarvia"),
+      title: f(
+        effective,
+        lang,
+        tr("en", "About Clarvia"),
+        tr("fr", "About Clarvia"),
+        tr("de", "About Clarvia"),
+        tr("lu", "About Clarvia"),
+        "Sobre Clarvia",
+        "عن كلارفيا",
+      ),
       links: [
-        { href: `/${lang}/about`, label: l(lang, "About", "À propos", "Über uns", "Iwwer eis") },
-        { href: `/${lang}/how-it-works`, label: tr(lang, "How it works") },
+        {
+          href: `/${lang}/about`,
+          label: f(effective, lang, "About", "À propos", "Über uns", "Iwwer eis", "Acerca de (EN)", "عن كلارفيا (EN)"),
+        },
+        {
+          href: `/${lang}/how-it-works`,
+          label: f(
+            effective,
+            lang,
+            tr("en", "How it works"),
+            tr("fr", "How it works"),
+            tr("de", "How it works"),
+            tr("lu", "How it works"),
+            "Cómo funciona (EN)",
+            "كيف يعمل (EN)",
+          ),
+        },
         {
           href: { en: "/brochure.html", fr: "/brochure-fr.html", de: "/brochure-de.html", lu: "/brochure-lb.html" }[lang],
-          label: l(lang, "Brochure", "Brochure", "Broschüre", "Broschür"),
+          label: f(effective, lang, "Brochure", "Brochure", "Broschüre", "Broschür", "Folleto (EN)", "الكتيّب (EN)"),
         },
         {
           href: `/${lang}/updates`,
-          label: l(lang, "Latest", "Actualités", "Aktuelles", "Neiegkeeten"),
+          label: f(effective, lang, "Latest", "Actualités", "Aktuelles", "Neiegkeeten", "Actualidad (EN)", "المستجدات (EN)"),
         },
-        { href: `/${lang}/contact`, label: l(lang, "Contact", "Contact", "Kontakt", "Kontakt") },
+        {
+          href: `/${lang}/contact`,
+          label: f(effective, lang, "Contact", "Contact", "Kontakt", "Kontakt", "Contacto", "اتصل بنا"),
+        },
       ],
     },
     {
-      title: tr(lang, "Participate"),
+      title: f(
+        effective,
+        lang,
+        tr("en", "Participate"),
+        tr("fr", "Participate"),
+        tr("de", "Participate"),
+        tr("lu", "Participate"),
+        "Participar",
+        "المشاركة",
+      ),
       links: [
         {
           href: `/${lang}/support`,
-          label: l(lang, "Donate", "Faire un don", "Spenden", "Spenden"),
+          label: f(effective, lang, "Donate", "Faire un don", "Spenden", "Spenden", "Donar", "تبرع"),
         },
         {
           href: `/${lang}/membership`,
-          label: l(
+          label: f(
+            effective,
             lang,
             "Founding Patrons",
             "Mécènes fondateurs",
             "Gründungsförderer",
             "Grënnungsmäzen",
+            "Mecenas fundadores (EN)",
+            "الداعمون المؤسسون (EN)",
           ),
         },
         {
           href: `/${lang}/contribute`,
-          label: l(lang, "Contribute", "Contribuer", "Mitwirken", "Matmaachen"),
+          label: f(effective, lang, "Contribute", "Contribuer", "Mitwirken", "Matmaachen", "Contribuir (EN)", "المساهمة (EN)"),
         },
-        { href: `/${lang}/for-institutions`, label: tr(lang, "For institutions") },
-        { href: `/${lang}/partners`, label: tr(lang, "For organisations") },
+        {
+          href: `/${lang}/for-institutions`,
+          label: f(
+            effective,
+            lang,
+            tr("en", "For institutions"),
+            tr("fr", "For institutions"),
+            tr("de", "For institutions"),
+            tr("lu", "For institutions"),
+            "Para instituciones (EN)",
+            "للمؤسسات (EN)",
+          ),
+        },
+        {
+          href: `/${lang}/partners`,
+          label: f(
+            effective,
+            lang,
+            tr("en", "For organisations"),
+            tr("fr", "For organisations"),
+            tr("de", "For organisations"),
+            tr("lu", "For organisations"),
+            "Para organizaciones (EN)",
+            "للمنظمات (EN)",
+          ),
+        },
         {
           href: `/${lang}/services`,
-          label: l(
+          label: f(
+            effective,
             lang,
             "Nonprofit services",
             "Services aux associations",
             "Angebote für Non-Profits",
             "Servicer fir Non-Profits",
+            "Servicios para ONG (EN)",
+            "خدمات للجمعيات (EN)",
           ),
         },
         {
           href: "/en/resources/global-employer-bereavement-caregiver-leave",
-          label: l(
+          label: f(
+            effective,
             lang,
             "Employer Leave Guide",
             "Congés proches aidants (EN)",
             "Pflegezeit-Übersicht (EN)",
             "Fleegzäit-Iwwersiicht (EN)",
+            "Permisos laborales por duelo (EN)",
+            "دليل إجازات العمل للوفاة (EN)",
           ),
         },
         {
           href: "/en/resources/cross-border-estate-apostille-reference",
-          label: l(
+          label: f(
+            effective,
             lang,
             "Estate & Apostille Desk",
             "Successions & Apostille (EN)",
             "Nachlass & Apostille (EN)",
             "Successioun & Apostille (EN)",
+            "Sucesiones y Apostilla (EN)",
+            "التركات والأبوستيل (EN)",
           ),
         },
         {
           href: "/en/resources/workplace-bereavement-kit",
-          label: l(
+          label: f(
+            effective,
             lang,
             "Workplace Bereavement Kit",
             "Kit employeurs deuil (EN)",
             "Arbeitgeber-Leitfaden (EN)",
             "Arbechtsplaz-Kit (EN)",
+            "Kit laboral ante el duelo (EN)",
+            "دليل جهات العمل للوفاة (EN)",
           ),
         },
       ],
     },
     {
-      title: tr(lang, "Trust and openness"),
+      title: f(
+        effective,
+        lang,
+        tr("en", "Trust and openness"),
+        tr("fr", "Trust and openness"),
+        tr("de", "Trust and openness"),
+        tr("lu", "Trust and openness"),
+        "Transparencia y confianza",
+        "الثقة والشفافية",
+      ),
       links: [
         {
           href: `/${lang}/legal`,
-          label: l(
+          label: f(
+            effective,
             lang,
             "Legal Notice",
             "Mentions légales",
             "Impressum",
             "Rechtlech Hiwäiser",
+            "Aviso legal (EN)",
+            "إشعار قانوني (EN)",
           ),
         },
         {
           href: `/${lang}/privacy`,
-          label: l(
+          label: f(
+            effective,
             lang,
             "Privacy Policy",
             "Politique de confidentialité",
             "Datenschutzerklärung",
             "Dateschutzerklärung",
+            "Política de privacidad (EN)",
+            "سياسة الخصوصية (EN)",
           ),
         },
         {
           href: `/${lang}/accessibility`,
-          label: l(
+          label: f(
+            effective,
             lang,
             "Accessibility",
             "Accessibilité",
             "Barrierefreiheit",
             "Zougänglechkeet",
+            "Accesibilidad (EN)",
+            "إمكانية الوصول (EN)",
           ),
         },
-        ...(lang === "en"
+        ...(lang === "en" && effective === "en"
           ? [{ href: "/en/care/withdraw", label: "Withdraw from contract" }]
           : []),
         {
           href: "/en/research",
-          label: l(lang, "Research", "Recherche (EN)", "Forschung (EN)", "Fuerschung (EN)"),
+          label: f(
+            effective,
+            lang,
+            "Research",
+            "Recherche (EN)",
+            "Forschung (EN)",
+            "Fuerschung (EN)",
+            "Investigación (EN)",
+            "الأبحاث (EN)",
+          ),
         },
         {
           href: "https://data.public.lu/en/organizations/clarvia-asbl/",
-          label: tr(lang, "Open data"),
+          label: f(
+            effective,
+            lang,
+            tr("en", "Open data"),
+            tr("fr", "Open data"),
+            tr("de", "Open data"),
+            tr("lu", "Open data"),
+            "Datos abiertos",
+            "البيانات المفتوحة",
+          ),
           external: true,
         },
         { href: "https://github.com/clarvia-org/clarvia-graph", label: "GitHub", external: true },
         {
           href: "https://github.com/clarvia-org/clarvia-graph/blob/main/docs/REVIEW_POLICY.md",
-          label: tr(lang, "Governance / review policy"),
+          label: f(
+            effective,
+            lang,
+            tr("en", "Governance / review policy"),
+            tr("fr", "Governance / review policy"),
+            tr("de", "Governance / review policy"),
+            tr("lu", "Governance / review policy"),
+            "Política de revisión (EN)",
+            "سياسة المراجعة (EN)",
+          ),
           external: true,
         },
       ],
@@ -177,12 +362,15 @@ export default function FooterSection({ lang }: { lang: Lang }) {
               className="h-12 w-auto mb-4"
             />
             <p className="text-sm text-calm-blue-600 leading-relaxed">
-              {l(
+              {f(
+                effective,
                 lang,
                 "Free terminal-illness and bereavement guidance for families.",
                 "Un accompagnement administratif gratuit pour les familles face à la maladie grave ou au décès d'un proche.",
                 "Kostenlose Orientierung bei schwerer Krankheit und im Trauerfall für Familien.",
                 "Gratis Orientéierung bei schwéierer Krankheet an am Trauerfall fir Familljen.",
+                "Orientación administrativa gratuita para familias ante una enfermedad grave o el fallecimiento de un ser querido.",
+                "إرشاد إداري مجاني للعائلات في حالات المرض الخطير أو بعد الوفاة.",
               )}
             </p>
           </div>
@@ -223,21 +411,27 @@ export default function FooterSection({ lang }: { lang: Lang }) {
 
         <div className="text-xs text-calm-blue-500 leading-relaxed space-y-3 pt-6 border-t border-calm-blue-200/50">
           <p>
-            {l(
+            {f(
+              effective,
               lang,
               "Clarvia ASBL is an independent non-profit association. Clarvia provides practical guidance and signposting. We do not provide emergency, legal, tax, medical, psychological, notarial, banking, financial, or succession advice. Families should consult official sources and qualified professionals for advice about their specific situation.",
               "Clarvia ASBL est une association indépendante à but non lucratif. Clarvia propose des informations pratiques et oriente les familles vers les services compétents. Nous n’assurons pas de service d’urgence et ne fournissons aucun conseil juridique, fiscal, médical, psychologique, notarial, bancaire, financier ou successoral. Pour toute question liée à leur situation personnelle, les familles sont invitées à consulter les sources officielles et à s’adresser à des professionnels qualifiés.",
               "Clarvia ASBL ist ein unabhängiger, gemeinnütziger Verein. Clarvia bietet praktische Orientierung und verweist an die zuständigen Anlaufstellen. Wir leisten keine Notfallhilfe und bieten keine Rechts-, Steuer-, medizinische, psychologische, notarielle, Bank-, Finanz- oder Erbrechtsberatung an. Familien sollten sich bei Fragen zu ihrer persönlichen Situation an offizielle Stellen und entsprechend qualifizierte Fachleute wenden.",
               "Clarvia ASBL ass en onofhängegen, net gewënnorientéierte Veräin. Clarvia bitt praktesch Orientéierung a weist Familljen un déi zoustänneg Servicer an Ulafstellen weider. Mir sinn keen Noutdéngscht a bidden och keng juristesch, steierlech, medezinesch, psychologesch, notariell, Bank-, Finanz- oder Ierfschaftsberodung un. Bei Froen zu hirer perséinlecher Situatioun solle Familljen offiziell Informatiounsquellen consultéieren a sech u qualifizéiert Fachleit wenden.",
+              "Clarvia ASBL es una asociación independiente sin ánimo de lucro. Clarvia ofrece orientación práctica y remite a fuentes oficiales. No prestamos servicios de emergencia ni asesoramiento jurídico, fiscal, médico, psicológico, notarial, bancario, financiero o sucesorio. Las familias deben consultar las fuentes oficiales y a profesionales cualificados para su situación concreta.",
+              "كلارفيا (Clarvia ASBL) جمعية مستقلة غير ربحية تقدم إرشاداً عملياً وإحالة إلى المصادر الرسمية. نحن لا نقدم خدمات طوارئ ولا نقدم استشارات قانونية أو ضريبية أو طبية أو نفسية أو توثيقية أو مصرفية أو مالية أو متعلقة بالميراث. يُنصح بالرجوع إلى الجهات الرسمية والمختصين المؤهلين لكل حالة.",
             )}
           </p>
           <p className="font-medium">
-            {l(
+            {f(
+              effective,
               lang,
               "Clarvia is not an emergency service. If there is an immediate risk to life or safety, please contact your local emergency services immediately.",
               "Clarvia n’est pas un service d’urgence. En cas de danger immédiat pour la vie ou la sécurité d’une personne, veuillez contacter sans délai les services d’urgence locaux.",
               "Clarvia ist kein Notfalldienst. Besteht eine unmittelbare Gefahr für Leben oder Sicherheit, wenden Sie sich bitte sofort an die örtlichen Rettungsdienste.",
               "Clarvia ass keen Noutdéngscht. Wann eng Persoun direkt a Liewensgefor ass oder hir Sécherheet akut menacéiert ass, kontaktéiert wgl. direkt déi lokal Noutdéngschter.",
+              "Clarvia no es un servicio de emergencias. Si existe un riesgo inmediato para la vida o la seguridad, contacte de inmediato con los servicios de emergencia locales.",
+              "كلارفيا ليست خدمة طوارئ. في حال وجود خطر فوري على الحياة أو السلامة، يُرجى الاتصال بخدمات الطوارئ المحلية فوراً.",
             )}
           </p>
         </div>
@@ -250,12 +444,15 @@ export default function FooterSection({ lang }: { lang: Lang }) {
           <p>46, Rue de la Lavande · L-1923 Luxembourg</p>
           <p>
             <a href={`/${lang}/contact`} className="hover:text-calm-blue-800 transition-colors">
-              {l(
+              {f(
+                effective,
                 lang,
                 "Contact form",
                 "Formulaire de contact",
                 "Kontaktformular",
                 "Kontaktformulaire",
+                "Formulario de contacto",
+                "نموذج التواصل",
               )}
             </a>
           </p>
@@ -268,7 +465,7 @@ export default function FooterSection({ lang }: { lang: Lang }) {
               "clarvia.org · clarvia.eu",
             )}
             {" · "}
-            <CookieSettingsTrigger lang={lang} />
+            <CookieSettingsTrigger lang={lang} displayLang={effective} />
           </p>
           <p className="pt-2">
             <LinkedInLogoLink />
