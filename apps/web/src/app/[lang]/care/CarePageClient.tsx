@@ -22,7 +22,7 @@ const CARE_FAQS = [
   },
   {
     q: "How does canceling work?",
-    a: "You can cancel anytime online using the Stripe billing portal link included in your welcome email, with no phone calls or emails required. You remain covered through the end of your current billing month with no further charges. EU consumers can also use our online withdrawal form within the 14-day withdrawal period.",
+    a: "You can cancel anytime online using the Stripe billing portal link included in your welcome email, with no phone calls or emails required. You remain covered through the end of your current billing month with no further charges. EU consumers can also use our online withdrawal form within 14 days for a full refund.",
   },
   {
     q: "Can other family members use the service too?",

@@ -30,8 +30,7 @@ const checkoutSchema = z.object({
   entryPath: z.enum(["direct", "evaluation"]).optional().default("direct"),
   sourceSlug: z.string().trim().max(100).optional().default(""),
   termsAndWithdrawalAccepted: z.literal(true, {
-    error:
-      "Please accept the Clarvia Care Terms, Privacy Policy, and immediate-start withdrawal acknowledgement.",
+    error: "Please accept the Clarvia Care Terms and Privacy Policy.",
   }),
   aiDraftingApproved: z.literal(true, {
     error:
@@ -130,7 +129,6 @@ export async function POST(req: NextRequest) {
     ai_consent_version: CARE_AI_CONSENT_VERSION,
     withdrawal_version: CARE_WITHDRAWAL_VERSION,
     consent_text_version: `${CARE_TERMS_VERSION}+${CARE_AI_CONSENT_VERSION}`,
-    immediate_start_requested: "true",
     consent_accepted_at: acceptedAtIso,
     landing_variant: "care",
   };
