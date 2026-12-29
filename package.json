@@ -31,6 +31,7 @@
     "web:build": "pnpm --filter @clarvia/workflow-web build",
     "web:lint": "pnpm --filter @clarvia/workflow-web lint",
     "web:test": "pnpm --filter @clarvia/workflow-web test",
+    "web:e2e": "pnpm --filter @clarvia/workflow-web test:e2e",
     "capture": "pnpm --filter @clarvia/cli run capture",
     "extract": "pnpm --filter @clarvia/cli run extract",
     "validate:funding": "tsx scripts/validate-funding.ts"

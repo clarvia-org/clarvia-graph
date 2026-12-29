@@ -49,3 +49,9 @@ jobs:
 
       - name: Build
         run: pnpm web:build
+
+      - name: Install Chromium
+        run: pnpm --filter @clarvia/workflow-web exec playwright install --with-deps chromium
+
+      - name: Browser accessibility tests
+        run: pnpm web:e2e
