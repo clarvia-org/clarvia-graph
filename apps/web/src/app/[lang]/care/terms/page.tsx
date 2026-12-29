@@ -84,7 +84,7 @@ export default async function CareTermsPage({
         heading: "6. Subscription billing, cancellation, and statutory withdrawal",
         body: [
           "Clarvia Care is billed monthly in advance via Stripe in the currency you select at checkout (€149, $159, £129, CA$219, A$249, or CHF 149 per month) with no minimum term. You can cancel anytime online using the Stripe billing portal link sent in your welcome email; no further renewals will be charged, and access continues through the end of your current paid billing month.",
-          "If you are a consumer in the European Union, you have a 14-day statutory right of withdrawal from the date of subscription. You can exercise this right easily via our online withdrawal form (Withdraw from contract). Because you request Clarvia Care to begin work immediately when subscribing, if you withdraw within 14 days after work has begun, Clarvia ASBL may retain an amount proportionate to the work already performed before your withdrawal notice.",
+          "If you are a consumer in the European Union, you have a 14-day statutory right of withdrawal from the date of subscription. You can exercise this right easily via our online withdrawal form (Withdraw from contract) and receive a full refund of your first month's subscription fee, even if we have already started helping you.",
           "Clarvia ASBL reserves the right to end a subscription and issue an appropriate refund if a case falls outside our scope, cannot be supported effectively, or involves misuse.",
         ],
       },
@@ -123,7 +123,7 @@ export default async function CareTermsPage({
           Clarvia Care Service Terms
         </h1>
         <p className="text-sm font-medium text-calm-blue-500 mb-10">
-          Version: clarvia-care-terms-v2 · Last updated: 28 December 2026
+          Version: clarvia-care-terms-v2 · Last updated: 29 December 2026
         </p>
 
         <div className="space-y-8 text-base leading-relaxed text-calm-blue-700">

@@ -241,9 +241,7 @@ export default function CareDirectSubscribeForm({
                 >
                   Privacy Policy
                 </Link>
-                , ask Clarvia Care to begin service immediately, and acknowledge
-                that if I exercise an applicable 14-day EU withdrawal right, a
-                proportional amount may be retained for work already performed.
+                .
               </label>
             </div>
             {termsInvalid ? (
@@ -251,8 +249,7 @@ export default function CareDirectSubscribeForm({
                 id={ids.termsErr}
                 className="text-xs text-[#c8102e] font-medium mt-1 pl-8"
               >
-                Please accept the Clarvia Care Terms, Privacy Policy, and
-                immediate-start acknowledgement.
+                Please accept the Clarvia Care Terms and Privacy Policy.
               </p>
             ) : null}
           </div>
@@ -280,19 +277,8 @@ export default function CareDirectSubscribeForm({
                 htmlFor={ids.ai}
                 className="text-xs sm:text-sm text-calm-blue-700 leading-relaxed cursor-pointer"
               >
-                I agree that Clarvia Care may use third-party AI tools to assist
-                with research and drafting (a person reviews every substantive
-                reply before it is sent; processing may take place outside the
-                EEA under the AI provider&apos;s standard terms, as described in
-                our{" "}
-                <Link
-                  href="/en/privacy"
-                  className="underline font-medium text-calm-blue-800"
-                >
-                  Privacy Policy
-                </Link>
-                ), and I will avoid sending medical records, clinical diagnoses,
-                passwords, PINs, or payment card numbers.
+                I agree that Clarvia Care may use third-party AI tools under
+                their standard terms to assist our team.
               </label>
             </div>
             {aiInvalid ? (

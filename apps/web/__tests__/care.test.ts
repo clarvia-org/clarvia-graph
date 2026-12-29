@@ -379,6 +379,7 @@ describe("Clarvia Care API routes", () => {
     expect(createArgs.metadata?.program).toBe(CARE_PROGRAM_ID);
     expect(createArgs.metadata?.accounting_code).toBe(CARE_ACCOUNTING_CODE);
     expect(createArgs.metadata?.terms_version).toBe("clarvia-care-terms-v2");
+    expect(createArgs.metadata?.immediate_start_requested).toBeUndefined();
     expect(createArgs.automatic_tax).toBeUndefined();
     expect(createArgs.subscription_data?.invoice_settings?.footer).toBe(
       CARE_INVOICE_FOOTER,
@@ -1009,6 +1010,8 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
     expect(careHtml).not.toMatch(/spend less on billable/i);
     expect(careHtml).not.toMatch(/is out of reach/i);
     expect(careHtml).not.toMatch(/frontier artificial/i);
+    expect(careHtml).not.toMatch(/proportional amount|immediate-start/i);
+    expect(termsHtml).not.toMatch(/proportionate to the work already performed/i);
     expect(cardHtml).not.toMatch(/on your behalf/i);
     expect(careHtml).toContain("<h1");
     expect(careHtml).toContain("Clarvia has your back. For as long as it takes.");
@@ -1020,7 +1023,10 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
     expect(careHtml).toContain("<details");
     expect(careHtml).toContain("make the most of your time with a professional");
     expect(careHtml).toContain("Prefer to handle things yourself?");
-    expect(careHtml).toContain("a person reviews every substantive reply");
+    expect(careHtml).toContain("I agree that Clarvia Care may use third-party AI tools under their standard terms to assist our team.");
+    expect(careHtml).toContain("within 14 days for a full refund");
+    expect(termsHtml).toContain("receive a full refund");
+    expect(termsHtml).toContain("Every substantive outgoing reply is reviewed by our team before sending.");
     expect(clientHtml).toContain("Clarvia has your back. For as long as it takes.");
     expect(clientHtml).toContain("Clarvia is a small Luxembourg nonprofit");
     expect(clientHtml).toContain("R.C.S. Luxembourg F15680");

@@ -405,9 +405,7 @@ export default function CareEvaluationForm({
                   >
                     Privacy Policy
                   </Link>
-                  , and understand Clarvia Care is best-effort administrative
-                  support (not legal, tax, or medical advice) where I remain
-                  responsible for reviewing and sending documents.
+                  .
                 </label>
               </div>
               {termsInvalid ? (
@@ -443,18 +441,8 @@ export default function CareEvaluationForm({
                   htmlFor={ids.ai}
                   className="text-xs sm:text-sm text-calm-blue-700 leading-relaxed cursor-pointer"
                 >
-                  I agree that Clarvia Care may use third-party AI tools to
-                  assist with research and drafting (a person reviews every
-                  substantive reply before it is sent; processing may take place
-                  outside the EEA under the AI provider&apos;s standard terms,
-                  as described in our{" "}
-                  <Link
-                    href="/en/privacy"
-                    className="underline font-medium text-calm-blue-800"
-                  >
-                    Privacy Policy
-                  </Link>
-                  ).
+                  I agree that Clarvia Care may use third-party AI tools under
+                  their standard terms to assist our team.
                 </label>
               </div>
               {aiInvalid ? (
