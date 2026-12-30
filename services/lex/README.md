@@ -94,3 +94,5 @@ Keep Google Ads auto-tagging enabled. As an optional account-wide fallback, set
 Final URL suffix to `utm_source=google&utm_medium=cpc` once in Google Ads account
 tracking settings (preserve any existing suffix). No campaign-specific tags are
 needed. New labels appear automatically after the first submission on this revision.
+
+<!-- temporary CI verification probe -->
