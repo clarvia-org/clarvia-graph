@@ -4,7 +4,7 @@ Clarvia is a Luxembourg nonprofit providing free, source-backed practical guidan
 
 ## Active surfaces vs. R&D tracks
 
-- `apps/web/`: Live Next.js website (`clarvia.org`), including the global guidance library (`apps/web/src/content/guides/`), the Ask Clarvia intake form (`apps/web/src/app/api/ask/route.ts`), and Clarvia Care (`/en/care`). Deployed via Coolify from `main`.
+- `apps/web/`: Live Next.js website (`clarvia.org`), including the global guidance library (`apps/web/src/content/guides/`), the Ask Clarvia intake (`/ask` and `apps/web/src/app/api/ask/route.ts`), and Clarvia Care (`/en/care`). Deployed via Coolify from `main`.
 - `services/lex/`: Live Ask Clarvia automated email service (`POST /v1/ask` and `lex@clarvia.org`), traced from `apps/web/src/app/api/ask/route.ts`. Deployed separately to Cloud Run (`europe-west1`).
 - `graph/`, `packages/`, `lex/`, and `/checklist`: Open R&D tracks (consequence graph and legislation tooling; `lex/` is not the email service). Leave these alone unless explicitly requested or needed to fix an active service.
 
