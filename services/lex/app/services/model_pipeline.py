@@ -35,11 +35,72 @@ _CITATION_RE = re.compile(r"\[(\d+)\]")
 _SIGN_OFF_RE = re.compile(r"(?:\n|^)Lex\.\s*$")
 _PAREN_SPAN_RE = re.compile(r"([ \t]+)\(([^()\n]{2,120})\)")
 _WORD_TOKEN_RE = re.compile(r"\S+")
-_SENTENCE_RE = re.compile(
-    r".+?(?:[.!?]+[\"')\u201d\u2019\u00bb]*(?:\s*\[\d+\])*(?=\s|$)|$)"
+_SENTENCE_END_RE = re.compile(
+    r"([.!?]+)(?:[\"'`)\u201d\u2019\u00bb*_])*(?:\s*\[\d+\])*(?=\s|$)"
 )
 _BULLET_PREFIX_RE = re.compile(r"^([ \t]*(?:[-*]|\d+[.)])[ \t]+)(.*)$")
-_HEADING_LINE_RE = re.compile(r"^[ \t]*#{1,6}[ \t]+\S")
+_HEADING_LINE_RE = re.compile(r"^[ \t]*(#{1,6})[ \t]+\S")
+_DOTTED_ABBREV_RE = re.compile(r"^(?:[A-Za-zÀ-ÖØ-öø-ÿ]{1,2}\.)+[A-Za-zÀ-ÖØ-öø-ÿ]{1,3}$")
+_NON_BREAKING_ABBREVS = frozenset(
+    {
+        "abs",
+        "al",
+        "approx",
+        "art",
+        "asbl",
+        "av",
+        "bd",
+        "bzw",
+        "ca",
+        "ch",
+        "co",
+        "corp",
+        "dept",
+        "dr",
+        "e.g",
+        "e.u",
+        "est",
+        "etc",
+        "ext",
+        "fig",
+        "gmbh",
+        "gov",
+        "i.e",
+        "inc",
+        "jr",
+        "llc",
+        "ltd",
+        "me",
+        "mlle",
+        "mme",
+        "mr",
+        "mrs",
+        "ms",
+        "no",
+        "nr",
+        "p.ex",
+        "p.m",
+        "p.o",
+        "par",
+        "prof",
+        "r.l",
+        "ref",
+        "s.a",
+        "s.a.r.l",
+        "s.r.l",
+        "sec",
+        "sr",
+        "st",
+        "str",
+        "tel",
+        "u.a",
+        "u.k",
+        "u.s",
+        "vol",
+        "vs",
+        "z.b",
+    }
+)
 _DASH_CHARS = (
     "\u2010",  # hyphen
     "\u2011",  # non-breaking hyphen
@@ -274,11 +335,7 @@ def run_model_pipeline(
         return candidate
     except LexValidationError as error:
         _LOG.info("lex_response_coerced code=%s", error.code)
-        return _coerce_sendable(
-            candidate,
-            reason=error.code,
-            expected_language=expected_language,
-        )
+        return _coerce_sendable(candidate, reason=error.code)
 
 
 def _normalize_newlines(text: str) -> str:
@@ -439,13 +496,51 @@ def _strip_lex_signoff(body: str) -> str:
     return stripped[: match.start()].rstrip()
 
 
-def _filter_disallowed_line(line: str) -> str | None:
+def _is_non_sentence_period(text: str, punct_start: int, match_end: int) -> bool:
+    """True when a period is an abbreviation, initial, ordinal, or ellipsis."""
+    before = text[:punct_start]
+    token_match = re.search(r"([^\s(\[\"'`«„*_]+)$", before)
+    token = token_match.group(1) if token_match is not None else ""
+    folded = token.casefold()
+    if (
+        folded in _NON_BREAKING_ABBREVS
+        or folded.isdigit()
+        or (len(folded) == 1 and folded.isalpha())
+        or _DOTTED_ABBREV_RE.match(token) is not None
+    ):
+        return True
+    after = text[match_end:].lstrip()
+    return bool(after and (after[0].islower() or after[0].isdigit()))
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split a single line into sentences without breaking on abbreviations."""
+    sentences: list[str] = []
+    start = 0
+    for match in _SENTENCE_END_RE.finditer(text):
+        punct = match.group(1)
+        if punct == "." and _is_non_sentence_period(text, match.start(), match.end()):
+            continue
+        if len(punct) >= 2 and set(punct) == {"."}:
+            continue
+        segment = text[start : match.end()].strip()
+        if segment:
+            sentences.append(segment)
+        start = match.end()
+    tail = text[start:].strip()
+    if tail:
+        sentences.append(tail)
+    return sentences
+
+
+def _filter_disallowed_line(line: str) -> tuple[str | None, bool]:
+    """Return ``(filtered_line_or_none, dropped_colon_lead_in)``."""
     if not line.strip():
-        return ""
+        return "", False
     if is_body_fragment_clean(line):
-        return line
+        return line, False
     if _HEADING_LINE_RE.match(line):
-        return None
+        return None, False
 
     prefix = ""
     content = line
@@ -454,56 +549,72 @@ def _filter_disallowed_line(line: str) -> str | None:
         prefix = bullet_match.group(1)
         content = bullet_match.group(2)
 
-    kept_sentences = [
-        segment.strip()
-        for match in _SENTENCE_RE.finditer(content)
-        if (segment := match.group(0).strip()) and is_body_fragment_clean(segment)
-    ]
+    sentences = _split_sentences(content)
+    kept_sentences = [s for s in sentences if is_body_fragment_clean(s)]
     if not kept_sentences:
-        return None
+        return None, content.rstrip().endswith(":")
     rebuilt = f"{prefix}{' '.join(kept_sentences)}"
-    return rebuilt if is_body_fragment_clean(rebuilt) else None
+    if not is_body_fragment_clean(rebuilt):
+        return None, content.rstrip().endswith(":")
+    return rebuilt, False
+
+
+def _prune_orphaned_headings(lines: list[str]) -> list[str]:
+    """Drop headings left without content below them (preserving parent headings)."""
+    result = list(lines)
+    for idx in range(len(result) - 1, -1, -1):
+        match = _HEADING_LINE_RE.match(result[idx])
+        if match is None:
+            continue
+        level = len(match.group(1))
+        next_non_empty = next(
+            (nxt for nxt in result[idx + 1 :] if nxt.strip()),
+            None,
+        )
+        if next_non_empty is None:
+            result[idx] = ""
+            continue
+        next_heading = _HEADING_LINE_RE.match(next_non_empty)
+        if next_heading is not None and len(next_heading.group(1)) <= level:
+            result[idx] = ""
+    return result
 
 
 def _strip_disallowed_prose(body: str) -> str:
     """Remove markup artifacts and sentences violating neutrality/body rules."""
     cleaned = strip_markup_artifacts(body)
     kept_lines: list[str] = []
-    removed_any = False
+    removed_any = cleaned != body
+    drop_following_bullets = False
 
     for line in cleaned.split("\n"):
-        filtered = _filter_disallowed_line(line)
+        if drop_following_bullets:
+            if not line.strip():
+                continue
+            if _BULLET_PREFIX_RE.match(line) is not None:
+                removed_any = True
+                continue
+            drop_following_bullets = False
+
+        filtered, dropped_lead_in = _filter_disallowed_line(line)
         if filtered is None:
             removed_any = True
+            drop_following_bullets = dropped_lead_in
             continue
         kept_lines.append(filtered)
 
     if removed_any:
-        # Drop any Markdown heading left without following content.
-        pruned_headings: list[str] = []
-        for idx, line in enumerate(kept_lines):
-            if _HEADING_LINE_RE.match(line):
-                next_non_empty = next(
-                    (nxt for nxt in kept_lines[idx + 1 :] if nxt.strip()),
-                    None,
-                )
-                if next_non_empty is None or _HEADING_LINE_RE.match(next_non_empty):
-                    continue
-            pruned_headings.append(line)
-        kept_lines = pruned_headings
+        kept_lines = _prune_orphaned_headings(kept_lines)
 
     rebuilt = "\n".join(kept_lines)
     rebuilt = re.sub(r"[ \t]+\n", "\n", rebuilt)
     rebuilt = re.sub(r"\n{3,}", "\n\n", rebuilt).strip()
 
     if rebuilt and not is_body_fragment_clean(rebuilt):
-        # Defense-in-depth fallback for multi-line violations.
-        safe_lines = [
-            line
-            for line in rebuilt.split("\n")
-            if not line.strip() or is_body_fragment_clean(line)
-        ]
-        rebuilt = re.sub(r"\n{3,}", "\n\n", "\n".join(safe_lines)).strip()
+        # Re-run markup stripping in case line removal joined split tag tokens.
+        rebuilt = strip_markup_artifacts(rebuilt)
+        rebuilt = re.sub(r"[ \t]+\n", "\n", rebuilt)
+        rebuilt = re.sub(r"\n{3,}", "\n\n", rebuilt).strip()
     return rebuilt
 
 
@@ -578,12 +689,11 @@ def _coerce_sendable(
     result: LlmGenerationResult,
     *,
     reason: str,
-    expected_language: str | None = None,
 ) -> LlmGenerationResult:
     """Repair and revalidate a failed response without mailing unsupported claims."""
     response = result.response
     body = _normalize_dashes(_normalize_newlines(response.body_markdown))
-    body = _strip_disallowed_prose(_strip_lex_signoff(body))
+    body = _strip_lex_signoff(_strip_disallowed_prose(_strip_lex_signoff(body)))
     sources = list(response.sources)
     contacts = list(response.contacts)
     action = response.action
@@ -630,7 +740,7 @@ def _coerce_sendable(
         research_status = "not_needed"
         body = _strip_answer_grounding(body)
 
-    if not body.strip():
+    if not _strip_lex_signoff(body).strip():
         raise ModelPipelineFailure("empty_body", attempt_count=2)
 
     body = _ensure_lex_signoff(body)
@@ -644,15 +754,15 @@ def _coerce_sendable(
         }
     )
 
-    revalidate_language = (
-        None if reason == "response_language_mismatch" else expected_language
-    )
+    # Language correction already ran on retry; deterministic repair cannot
+    # translate prose, so post-retry revalidation enforces all non-language
+    # safety, neutrality, schema, and grounding invariants consistently.
     try:
         validate_lex_response(
             repaired,
             web_search_source_urls=result.web_search_source_urls,
             web_search_calls=result.web_search_calls,
-            expected_language=revalidate_language,
+            expected_language=None,
             allow_insufficient_answer=True,
         )
     except LexValidationError as reval_error:

@@ -1379,3 +1379,180 @@ def test_processor_unrecoverable_recommendation_fails_closed_to_safe_template(
     assert "We recommend" not in html_part
     assert "Commune office" not in plain
     assert "Commune office" not in html_part
+
+
+def test_pipeline_abbreviations_and_list_leadin_strip_recommendations() -> None:
+    base = make_answer_response()
+    src_gov = base.sources[0]
+    src_commercial = base.sources[0].model_copy(
+        update={
+            "id": 2,
+            "title": "Acme Funeral Services",
+            "publisher": "Acme",
+            "url": "https://acme-funerals.example/services",
+        }
+    )
+    contact_gov = base.contacts[0]
+    contact_commercial = base.contacts[0].model_copy(
+        update={
+            "id": 2,
+            "name": "Acme Funeral Home",
+            "kind": "funeral_provider",
+            "website": "https://acme-funerals.example/services",
+            "commercial": True,
+            "source_id": 2,
+        }
+    )
+    allowed = frozenset(
+        {
+            "https://guichet.public.lu",
+            "https://acme-funerals.example/services",
+        }
+    )
+
+    mixed_cases = [
+        (
+            "Register at the Commune office [1]. "
+            "We recommend e.g. Acme Funeral Home for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend St. Joseph Funeral Home for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend Pompes Funebres S.A. for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend these providers: 1. Acme Funeral Home [2].\n\nLex."
+        ),
+        (
+            "Register at **Commune office [1].** "
+            "We recommend Acme Funeral Home Inc. for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1].\n\n"
+            "We recommend the following providers:\n"
+            "- Acme Funeral Home [2]\n\n"
+            "Lex."
+        ),
+    ]
+    for body in mixed_cases:
+        mixed = base.model_copy(
+            update={
+                "body_markdown": body,
+                "sources": [src_gov, src_commercial],
+                "contacts": [contact_gov, contact_commercial],
+            }
+        )
+        gen = generation_result_from_response(mixed, source_urls=allowed)
+        result = run_model_pipeline(
+            FakeLlmAdapter(responses=[gen, gen]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+        assert result.response.action == "answer"
+        assert "recommend" not in result.response.body_markdown.casefold()
+        assert "acme" not in result.response.body_markdown.casefold()
+        assert "joseph" not in result.response.body_markdown.casefold()
+        assert "for repatriation" not in result.response.body_markdown.casefold()
+        assert [s.url for s in result.response.sources] == ["https://guichet.public.lu"]
+        assert [c.name for c in result.response.contacts] == ["Commune office"]
+
+    # Legal disclaimer with abbreviation Art. 77 drops cleanly without mangled tail.
+    art_case = make_answer_response(
+        body_markdown=(
+            "Register at the Commune office [1]. "
+            "This is not legal advice under Art. 77 of the Civil Code.\n\nLex."
+        )
+    )
+    art_gen = generation_result_from_response(art_case)
+    art_res = run_model_pipeline(
+        FakeLlmAdapter(responses=[art_gen, art_gen]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+    assert "77 of the Civil Code" not in art_res.response.body_markdown
+    assert "Commune office" in art_res.response.body_markdown
+
+    # Recommendation-only with abbreviation Inc. fails closed.
+    rec_only = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "We recommend Acme Funeral Home Inc. for repatriation [1].\n\nLex."
+            )
+        )
+    )
+    with pytest.raises(ModelPipelineFailure) as exc:
+        run_model_pipeline(
+            FakeLlmAdapter(responses=[rec_only, rec_only]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+    assert exc.value.code == "empty_body"
+
+
+def test_pipeline_trailing_disclaimer_after_lex_fails_closed_not_blank_email() -> None:
+    trailing = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "We recommend Acme Funeral Home [1].\n\n"
+                "Lex.\n\n"
+                "This is not legal advice."
+            )
+        )
+    )
+    with pytest.raises(ModelPipelineFailure) as exc:
+        run_model_pipeline(
+            FakeLlmAdapter(responses=[trailing, trailing]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+    assert exc.value.code == "empty_body"
+
+
+def test_pipeline_strips_unclosed_fences_and_preserves_parent_heading() -> None:
+    body = (
+        "## Main Section\n\n"
+        "### Registration\n"
+        "Register at the Commune office [1].\n\n"
+        "### Code example\n"
+        "```json\n"
+        '{"internal_debug": true}\n\n'
+        "Lex."
+    )
+    gen = generation_result_from_response(make_answer_response(body_markdown=body))
+    result = run_model_pipeline(
+        FakeLlmAdapter(responses=[gen, gen]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+    out = result.response.body_markdown
+    assert "## Main Section" in out
+    assert "### Registration" in out
+    assert "### Code example" not in out
+    assert "internal_debug" not in out
+    assert "Commune office" in out
+
+
+def test_pipeline_language_drift_with_insufficient_stays_consistent() -> None:
+    drifted_insuff = generation_result_from_response(
+        make_answer_response(
+            language="es",
+            research_status="insufficient",
+            body_markdown=(
+                "Debe solicitar el certificado oficial de defunción ante la "
+                "oficina consular [1].\n\nLex."
+            ),
+        )
+    )
+    result = run_model_pipeline(
+        FakeLlmAdapter(responses=[drifted_insuff, drifted_insuff]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+        expected_language="en",
+    )
+    assert result.response.action == "answer"
+    assert result.response.research_status == "insufficient"
+    assert len(result.response.sources) == 1

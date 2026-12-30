@@ -206,16 +206,33 @@ def test_strip_markup_artifacts_and_fragment_cleanliness() -> None:
     dirty = (
         "Register at Commune office [1].\n"
         "<script>alert('x')</script>"
-        "<div>Extra</div>\n"
-        '```json\n{"a": 1}\n```\n'
+        '<a title="a > b" href="https://evil.example">Extra</a>\n'
+        "<di<div>v>Nested</div>\n"
+        '````json\n{"a": 1}\n````\n'
         "Bring ID & passport."
     )
     cleaned = strip_markup_artifacts(dirty)
     assert "<script" not in cleaned
     assert "alert(" not in cleaned
+    assert "evil.example" not in cleaned
     assert "<div>" not in cleaned
     assert "```" not in cleaned
+    assert '{"a": 1}' not in cleaned
+    assert "Extra" in cleaned
+    assert "Nested" in cleaned
     assert "Bring ID & passport." in cleaned
+
+    unclosed_fence = 'Safe step [1].\n```json\n{"internal_debug": true}'
+    assert "internal_debug" not in strip_markup_artifacts(unclosed_fence)
+    assert "Safe step [1]." in strip_markup_artifacts(unclosed_fence)
+
+    unclosed_script = "Safe step [1].\n<script>alert('xss')"
+    assert "alert(" not in strip_markup_artifacts(unclosed_script)
+    assert "Safe step [1]." in strip_markup_artifacts(unclosed_script)
+
+    fenced_with_inline_contact = '## Code\n```json\n{"a": 1}\n``` (Commune office) [1]'
+    assert '{"a": 1}' not in strip_markup_artifacts(fenced_with_inline_contact)
+
     assert is_body_fragment_clean("Register at Commune office [1].")
     assert not is_body_fragment_clean("We recommend Acme Funeral Home [2].")
     assert not is_body_fragment_clean("This is not legal advice.")

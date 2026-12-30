@@ -29,13 +29,20 @@ _HTML_TAG_NAMES = (
 )
 _HTML_TAG_RE = re.compile(rf"</?\s*(?:{_HTML_TAG_NAMES})\b", re.IGNORECASE)
 _HTML_BLOCK_ELEMENT_RE = re.compile(
-    r"<\s*(script|style)\b[^>]*>.*?</\s*\1\s*>",
+    r"<\s*(script|style)\b(?:\"[^\"]*\"|'[^']*'|[^<>\"'])*>.*?"
+    r"(?:</\s*\1\s*>|$)",
     re.IGNORECASE | re.DOTALL,
 )
-_HTML_TAG_FULL_RE = re.compile(rf"</?\s*(?:{_HTML_TAG_NAMES})\b[^>]*>", re.IGNORECASE)
-_FENCED_CODE_BLOCK_RE = re.compile(
-    r"(?ms)^[ \t]*(```|~~~)[^\n]*\n.*?^[ \t]*\1[ \t]*(?:\n|$)"
+_HTML_TAG_FULL_RE = re.compile(
+    rf"</?\s*(?:{_HTML_TAG_NAMES})\b(?:\s+(?:[^<>\"']|\"[^\"]*\"|'[^']*')*|\s*)/?>",
+    re.IGNORECASE,
 )
+_HTML_TAG_UNCLOSED_RE = re.compile(
+    rf"</?\s*(?:{_HTML_TAG_NAMES})\b[^<\n]*",
+    re.IGNORECASE,
+)
+_FENCE_OPEN_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})[^\n]*$")
+_FENCE_CLOSE_TRAIL_RE = re.compile(r"^[ \t]*(?:\([^)\n]+\)|\[\d+\]|[ \t])*$")
 
 _CONTINUATION_MARKERS = (
     "reply to this email for",
@@ -295,14 +302,45 @@ def _validate_search_evidence(
             contact.website = matched
 
 
+def _strip_fenced_code_blocks(body: str) -> str:
+    """Remove CommonMark fenced code blocks (3+ backticks/tildes, closed or EOF)."""
+    kept: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
+
+    for line in body.split("\n"):
+        if fence_char is None:
+            match = _FENCE_OPEN_RE.match(line)
+            if match is not None:
+                marker = match.group(1)
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+            kept.append(line)
+            continue
+
+        stripped = line.lstrip(" \t")
+        if stripped.startswith(fence_char * fence_len):
+            rest = stripped.lstrip(fence_char)
+            if _FENCE_CLOSE_TRAIL_RE.match(rest) is not None:
+                fence_char = None
+                fence_len = 0
+        # Drop both interior lines and the closing fence line.
+
+    return _CODE_FENCE_RE.sub("", "\n".join(kept))
+
+
 def strip_markup_artifacts(body: str) -> str:
     """Remove Markdown code fences and raw HTML tags while keeping plain prose."""
-    cleaned = _FENCED_CODE_BLOCK_RE.sub("\n", body)
-    cleaned = _CODE_FENCE_RE.sub("", cleaned)
-    cleaned = _HTML_BLOCK_ELEMENT_RE.sub("", cleaned)
-    cleaned = _HTML_TAG_FULL_RE.sub("", cleaned)
-    cleaned = _HTML_TAG_RE.sub("", cleaned)
-    return cleaned
+    cleaned = _strip_fenced_code_blocks(body)
+    for _ in range(5):
+        updated = _HTML_BLOCK_ELEMENT_RE.sub("", cleaned)
+        updated = _HTML_TAG_FULL_RE.sub("", updated)
+        if updated == cleaned:
+            break
+        cleaned = updated
+    cleaned = _HTML_TAG_UNCLOSED_RE.sub("", cleaned)
+    return _HTML_TAG_RE.sub("", cleaned)
 
 
 def is_body_fragment_clean(text: str) -> bool:
