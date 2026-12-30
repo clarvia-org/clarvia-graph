@@ -12,11 +12,16 @@ pnpm-lock.yaml~
 build/
 .clarvia-output/
 
-# Local AI IDE tooling (Cursor + Antigravity) — personal setup only
+# Local AI IDE tooling — personal setup only (keep out of Git)
 .cursor/
 .cursorrules
 .cursorignore
 .agent/
 .agents/
+.claude/
+CLAUDE.md
+**/CLAUDE.md
+.windsurfrules
+.clinerules
 **/AGENTS.md
 !/AGENTS.md
