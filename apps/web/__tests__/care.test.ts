@@ -223,6 +223,8 @@ describe("Clarvia Care domain rules", () => {
     expect(countryLabelFromGuideSlug("uae-us-bereavement-checklist")).toBe(
       "United Arab Emirates / United States",
     );
+    expect(countryLabelFromGuideSlug("lex")).toBe("");
+    expect(countryLabelFromGuideSlug("footer")).toBe("");
     expect(formatCalendarQuarter(new Date("2026-12-25T00:00:00Z"))).toBe("2026-Q4");
     expect(formatCalendarQuarter(new Date("2027-01-15T00:00:00Z"))).toBe("2027-Q1");
     expect(CARE_PRICING.eur.amountMajor).toBe(149);
@@ -866,7 +868,8 @@ describe("Clarvia Care PII-free analytics and SSR compliance", () => {
       trackPageView("/en/care?subscribed=true&session_id=cs_live_secret123");
       const serialized = JSON.stringify(gtagCalls);
       expect(serialized).toContain("page_view");
-      expect(serialized).toContain("/en/care?subscribed=true");
+      expect(serialized).toContain("https://clarvia.org/en/care?subscribed=true");
+      expect(serialized).not.toContain("page_path");
       expect(serialized).not.toContain("cs_live_secret123");
       expect(serialized).not.toContain("session_id");
     } finally {

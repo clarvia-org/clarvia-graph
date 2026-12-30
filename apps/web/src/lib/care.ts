@@ -239,7 +239,7 @@ export function countryLabelFromGuideSlug(slug: string): string {
   const trimmed = clean
     .replace(/^terminal-illness-admin-/, "")
     .replace(/-(?:bereavement|terminal-illness)-checklist$/, "");
-  if (!trimmed) return "";
+  if (!trimmed || trimmed === clean) return "";
   if (US_STATE_SLUGS[trimmed]) return US_STATE_SLUGS[trimmed];
 
   let normalized = trimmed;

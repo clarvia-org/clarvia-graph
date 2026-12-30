@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { classifyGuideOutboundAnchor } from "@/components/GuideOutboundTracker";
 import OfficialSourceLink, { isExternalOfficialUrl } from "@/components/OfficialSourceLink";
 import {
+  buildSanitizedPageLocation,
   CHECKOUT_BEACON_TIMEOUT_MS,
   DEFAULT_ADS_MEMBERSHIP_CHECKOUT_CONVERSION,
   DEFAULT_ADS_MEMBERSHIP_PAID_CONVERSION,
@@ -142,16 +143,19 @@ describe("Google Ads / GA4 helpers", () => {
     expect(win.__clarviaInitialPvPath).toBe(
       "/es/guide/peru-bereavement-checklist?utm_source=google",
     );
+    expect(win.__clarviaLastPvLocation).toBe(
+      "https://clarvia.org/es/guide/peru-bereavement-checklist?utm_source=google",
+    );
     const pvEvents = dataLayer
       .map((entry) => Array.from(entry as ArrayLike<unknown>))
       .filter((args) => args[0] === "event" && args[1] === "page_view");
     expect(pvEvents).toHaveLength(1);
     expect(pvEvents[0][2]).toEqual({
-      page_path: "/es/guide/peru-bereavement-checklist?utm_source=google",
       page_location:
         "https://clarvia.org/es/guide/peru-bereavement-checklist?utm_source=google",
       page_title: "Clarvia Guide",
     });
+    expect(pvEvents[0][2]).not.toHaveProperty("page_path");
 
     // If React already claimed the initial page_view before DOMContentLoaded, callback must not double-fire
     const dataLayer2: unknown[][] = [];
@@ -420,13 +424,43 @@ describe("Google Ads / GA4 helpers", () => {
       });
     });
 
-    it("records client route page views with the current URL", () => {
-      trackPageView("/en/ask/sent");
+    it("records client route page views using page_location without page_path duplication and scrubs page_referrer", () => {
+      const loc = trackPageView("/en/ask/sent?lang=en&token=secret_tok");
+      expect(loc).toBe("https://clarvia.org/en/ask/sent?lang=en");
       expect(gtag).toHaveBeenCalledWith("event", "page_view", {
-        page_path: "/en/ask/sent",
-        page_location: "https://clarvia.org/en",
+        page_location: "https://clarvia.org/en/ask/sent?lang=en",
         page_title: "Clarvia",
       });
+      const firstPayload = gtag.mock.calls[0][2] as Record<string, unknown>;
+      expect(firstPayload).not.toHaveProperty("page_path");
+
+      const loc2 = trackPageView(
+        "/en/care?from=us-bereavement-checklist&currency=usd",
+        "https://clarvia.org/en/guide/us-bereavement-checklist?gclid=abc&session_id=cs_123",
+      );
+      expect(loc2).toBe(
+        "https://clarvia.org/en/care?from=us-bereavement-checklist&currency=usd",
+      );
+      expect(gtag).toHaveBeenLastCalledWith("event", "page_view", {
+        page_location:
+          "https://clarvia.org/en/care?from=us-bereavement-checklist&currency=usd",
+        page_title: "Clarvia",
+        page_referrer:
+          "https://clarvia.org/en/guide/us-bereavement-checklist?gclid=abc",
+      });
+
+      expect(
+        buildSanitizedPageLocation(
+          "/en/contact?topic=services",
+          "https://clarvia.org/en/contact?topic=services#contact",
+        ),
+      ).toBe("https://clarvia.org/en/contact?topic=services#contact");
+      expect(
+        buildSanitizedPageLocation(
+          "//evil.example/phish",
+          "https://clarvia.org/en/care",
+        ),
+      ).toBe("https://clarvia.org/en/care");
     });
 
     it("records official source clicks on corridor guides without PII and fires optional Ads conversion", () => {

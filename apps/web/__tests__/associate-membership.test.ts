@@ -689,6 +689,8 @@ describe("/api/donate associate_membership branch", () => {
       "/en/resources/cross-border-estate-apostille-reference",
     );
     expect(footerSource).toContain("/en/resources/workplace-bereavement-kit");
+    expect(footerSource).toContain("PatronCtaLink");
+    expect(footerSource).toContain('link.href === `/${lang}/membership`');
 
     const pageSource = fs.readFileSync(
       path.join(
