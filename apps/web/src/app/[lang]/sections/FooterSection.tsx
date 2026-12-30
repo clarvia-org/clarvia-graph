@@ -1,6 +1,13 @@
 import { parseAskLocale, siteAskHref } from "@/lib/ask-entry";
-import { type GuidanceHubLang, type Lang, l, tr } from "@/lib/i18n";
+import {
+  type GuidanceHubLang,
+  type Lang,
+  adsLanguageCode,
+  l,
+  tr,
+} from "@/lib/i18n";
 import CareCtaLink from "@/components/CareCtaLink";
+import PatronCtaLink from "@/components/PatronCtaLink";
 import CookieSettingsTrigger from "@/components/CookieSettingsTrigger";
 import { LinkedInLogoLink } from "@/components/LinkedInLink";
 import Image from "next/image";
@@ -398,6 +405,16 @@ export default function FooterSection({
                     >
                       {link.label}
                     </CareCtaLink>
+                  ) : link.href === `/${lang}/membership` ? (
+                    <PatronCtaLink
+                      key={link.href}
+                      href={link.href}
+                      sourceSurface="footer"
+                      language={adsLanguageCode(lang)}
+                      className="text-sm text-calm-blue-600 hover:text-calm-blue-800 transition-colors"
+                    >
+                      {link.label}
+                    </PatronCtaLink>
                   ) : (
                     <FooterLink key={link.href} href={link.href}>
                       {link.label}

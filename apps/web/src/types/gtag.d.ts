@@ -3,4 +3,5 @@ interface Window {
   dataLayer?: unknown[];
   __clarviaInitialPvDone?: boolean;
   __clarviaInitialPvPath?: string;
+  __clarviaLastPvLocation?: string;
 }

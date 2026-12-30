@@ -98,7 +98,7 @@ _GITHUB_URL = "https://github.com/clarvia-org"
 _LINKEDIN_URL = "https://www.linkedin.com/company/clarvia-org"
 _LEX_ADDRESS = "lex@clarvia.org"
 _SITE_ORIGIN = "https://clarvia.org"
-_CARE_URL = f"{_SITE_ORIGIN}/en/care"
+_CARE_URL = f"{_SITE_ORIGIN}/en/care?from=lex"
 _CARE_FOOTER_EN_TEXT = (
     "Want hands-on help with the paperwork? Clarvia Care can handle the "
     "research and drafting with you (free evaluation first):"
