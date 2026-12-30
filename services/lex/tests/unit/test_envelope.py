@@ -5,7 +5,11 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from app.domain.models import ConversationMessage, ConversationRole, ParsedMessage
-from app.llm.envelope import append_language_retry_instruction, build_runtime_envelope
+from app.llm.envelope import (
+    append_language_retry_instruction,
+    append_validation_retry_instruction,
+    build_runtime_envelope,
+)
 
 
 def _parsed() -> ParsedMessage:
@@ -90,3 +94,25 @@ def test_envelope_contains_controlled_context_and_redacted_body() -> None:
     )
     assert fallback_retry.startswith("plain test envelope\n")
     assert "'fr' instead of 'lb'" in fallback_retry
+
+    neutrality_retry = append_validation_retry_instruction(
+        explicit_expected,
+        error_code="provider_not_neutral",
+    )
+    assert "validation_correction_required:" in neutrality_retry
+    assert "never recommend" in neutrality_retry
+    assert neutrality_retry.index("validation_correction_required:") < (
+        neutrality_retry.index("</SYSTEM_CONTROLLED_CONTEXT>")
+    )
+
+    insufficient_retry = append_validation_retry_instruction(
+        explicit_expected,
+        error_code="answer_research_not_adequate",
+    )
+    assert "research_status as 'insufficient'" in insufficient_retry
+
+    unknown_retry = append_validation_retry_instruction(
+        "plain envelope",
+        error_code="unknown_future_code",
+    )
+    assert unknown_retry.startswith("plain envelope\nvalidation_correction_required:")

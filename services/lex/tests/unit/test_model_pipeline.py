@@ -221,11 +221,123 @@ def test_pipeline_coerces_after_second_failure() -> None:
     )
 
 
-def test_pipeline_demotes_content_quality_failure_to_clarify() -> None:
+def test_pipeline_rejects_unrecoverable_recommendation_only_reply() -> None:
     response = make_answer_response(
         body_markdown="We recommend Commune office for families [1].\n\nLex."
     )
     bad = generation_result_from_response(response)
+    llm = FakeLlmAdapter(responses=[bad, bad])
+
+    with pytest.raises(ModelPipelineFailure) as exc:
+        run_model_pipeline(
+            llm,
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+
+    assert exc.value.code == "empty_body"
+    assert exc.value.attempt_count == 2
+
+
+def test_pipeline_strips_rejected_recommendation_and_preserves_supported_guidance() -> (
+    None
+):
+    base = make_answer_response()
+    src_gov = base.sources[0]
+    src_commercial = base.sources[0].model_copy(
+        update={
+            "id": 2,
+            "title": "Acme Funeral Services",
+            "publisher": "Acme",
+            "url": "https://acme-funerals.example/services",
+        }
+    )
+    contact_gov = base.contacts[0]
+    contact_commercial = base.contacts[0].model_copy(
+        update={
+            "id": 2,
+            "name": "Acme Funeral Home",
+            "kind": "funeral_provider",
+            "website": "https://acme-funerals.example/services",
+            "commercial": True,
+            "source_id": 2,
+        }
+    )
+    mixed = base.model_copy(
+        update={
+            "body_markdown": (
+                "Register the death at the Commune office within 24 hours [1]. "
+                "We recommend Acme Funeral Home as the best funeral provider [2].\n\n"
+                "Request certified copies of the death certificate for banks [1].\n\n"
+                "Lex."
+            ),
+            "sources": [src_gov, src_commercial],
+            "contacts": [contact_gov, contact_commercial],
+        }
+    )
+    allowed = frozenset(
+        {
+            "https://guichet.public.lu",
+            "https://acme-funerals.example/services",
+        }
+    )
+    bad = generation_result_from_response(mixed, source_urls=allowed)
+    llm = FakeLlmAdapter(responses=[bad, bad])
+
+    result = run_model_pipeline(
+        llm,
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+
+    assert result.response.action == "answer"
+    assert result.response.research_status == "adequate"
+    assert "recommend" not in result.response.body_markdown.casefold()
+    assert "Acme Funeral Home" not in result.response.body_markdown
+    assert "Commune office" in result.response.body_markdown
+    assert "certified copies" in result.response.body_markdown
+    assert [s.url for s in result.response.sources] == ["https://guichet.public.lu"]
+    assert [c.name for c in result.response.contacts] == ["Commune office"]
+    validate_lex_response(
+        result.response,
+        web_search_source_urls=allowed,
+        web_search_calls=1,
+    )
+
+
+def test_pipeline_preserves_insufficient_research_status_when_grounded() -> None:
+    response = make_answer_response(research_status="insufficient")
+    llm = FakeLlmAdapter(responses=[generation_result_from_response(response)] * 2)
+    result = run_model_pipeline(
+        llm,
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+
+    assert llm.calls[1]["force_web_search"] is True
+    assert result.response.action == "answer"
+    assert result.response.research_status == "insufficient"
+    assert result.response.sources
+    validate_lex_response(
+        result.response,
+        web_search_source_urls=result.web_search_source_urls,
+        web_search_calls=result.web_search_calls,
+        allow_insufficient_answer=True,
+    )
+
+
+def test_pipeline_demotes_unsourced_insufficient_answer_to_clarify() -> None:
+    response = make_answer_response(
+        research_status="insufficient",
+        body_markdown="Which municipality was the person living in?\n\nLex.",
+        sources=[],
+        contacts=[],
+    )
+    bad = generation_result_from_response(
+        response,
+        source_urls=frozenset(),
+        web_search_calls=0,
+    )
     llm = FakeLlmAdapter(responses=[bad, bad])
 
     result = run_model_pipeline(
@@ -238,21 +350,11 @@ def test_pipeline_demotes_content_quality_failure_to_clarify() -> None:
     assert result.response.research_status == "not_needed"
     assert result.response.sources == []
     assert result.response.contacts == []
-    assert "[1]" not in result.response.body_markdown
-    assert "Commune office" in result.response.body_markdown
-
-
-def test_pipeline_keeps_answer_when_only_research_status_is_wrong() -> None:
-    response = make_answer_response(research_status="insufficient")
-    result = run_model_pipeline(
-        FakeLlmAdapter(responses=[generation_result_from_response(response)] * 2),
-        system_prompt="prompt",
-        runtime_envelope="envelope",
+    validate_lex_response(
+        result.response,
+        web_search_source_urls=result.web_search_source_urls,
+        web_search_calls=result.web_search_calls,
     )
-
-    assert result.response.action == "answer"
-    assert result.response.research_status == "adequate"
-    assert result.response.sources
 
 
 def test_pipeline_does_not_duplicate_crlf_signoff() -> None:
@@ -932,3 +1034,525 @@ def test_pipeline_injects_language_correction_when_search_also_missing() -> None
     assert "language_correction_required:" in llm.envelopes[1]
     assert "'es' instead of 'en'" in llm.envelopes[1]
     assert result.response.language == "en"
+
+
+def test_pipeline_sends_validation_retry_instruction_and_recovers() -> None:
+    class RecordingLlm(FakeLlmAdapter):
+        def __init__(self, responses: list[LlmGenerationResult]) -> None:
+            super().__init__(responses=responses)
+            self.envelopes: list[str] = []
+
+        def generate(
+            self,
+            *,
+            system_prompt: str,
+            runtime_envelope: str,
+            force_web_search: bool = False,
+        ) -> LlmGenerationResult:
+            self.envelopes.append(runtime_envelope)
+            return super().generate(
+                system_prompt=system_prompt,
+                runtime_envelope=runtime_envelope,
+                force_web_search=force_web_search,
+            )
+
+    bad_neutrality = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "Register at the Commune office [1]. "
+                "We recommend Acme Funeral Home [1].\n\nLex."
+            )
+        )
+    )
+    fixed = generation_result_from_response(
+        make_answer_response(
+            body_markdown="Register at the Commune office [1].\n\nLex."
+        )
+    )
+    llm = RecordingLlm(responses=[bad_neutrality, fixed])
+    envelope = (
+        "<SYSTEM_CONTROLLED_CONTEXT>\n"
+        "expected_reply_language: en\n"
+        "</SYSTEM_CONTROLLED_CONTEXT>\n\n"
+        "<LATEST_USER_MESSAGE>\nWhat steps?\n</LATEST_USER_MESSAGE>"
+    )
+
+    result = run_model_pipeline(
+        llm,
+        system_prompt="prompt",
+        runtime_envelope=envelope,
+        expected_language="en",
+    )
+
+    assert len(llm.calls) == 2
+    assert "validation_correction_required:" in llm.envelopes[1]
+    assert "never recommend" in llm.envelopes[1]
+    assert result.response.action == "answer"
+    assert "recommend" not in result.response.body_markdown.casefold()
+
+
+def test_pipeline_strips_html_code_fence_and_footer_preserving_answer() -> None:
+    dirty = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "Contact the Commune office to register the death [1].\n\n"
+                "<script>alert(1)</script><div>Extra markup</div>\n"
+                "```text\nsample\n```\n"
+                "This is not legal advice.\n"
+                "Consider making a donation today.\n\n"
+                "Lex."
+            )
+        )
+    )
+    llm = FakeLlmAdapter(responses=[dirty, dirty])
+
+    result = run_model_pipeline(
+        llm,
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+
+    body = result.response.body_markdown
+    assert result.response.action == "answer"
+    assert "<script" not in body
+    assert "<div>" not in body
+    assert "```" not in body
+    assert "legal advice" not in body.casefold()
+    assert "donation" not in body.casefold()
+    assert "Commune office" in body
+    assert len(result.response.sources) == 1
+    validate_lex_response(
+        result.response,
+        web_search_source_urls=result.web_search_source_urls,
+        web_search_calls=result.web_search_calls,
+    )
+
+
+def _decode_sent_parts(raw_b64: str) -> tuple[str, str]:
+    loaded = message_from_bytes(base64.urlsafe_b64decode(raw_b64))
+    plain = ""
+    html_part = ""
+    for part in loaded.walk():
+        content_type = part.get_content_type()
+        payload = part.get_payload(decode=True)
+        if not isinstance(payload, bytes):
+            continue
+        if content_type == "text/plain":
+            plain = payload.decode("utf-8")
+        elif content_type == "text/html":
+            html_part = payload.decode("utf-8")
+    return plain, html_part
+
+
+def test_processor_fallback_email_text_and_html_remove_recommendation_keep_sources(
+    synthetic_prompt: str,
+) -> None:
+    base = make_answer_response()
+    src_gov = base.sources[0]
+    src_commercial = base.sources[0].model_copy(
+        update={
+            "id": 2,
+            "title": "Acme Funeral Services",
+            "publisher": "Acme",
+            "url": "https://acme-funerals.example/services",
+        }
+    )
+    contact_gov = base.contacts[0]
+    contact_commercial = base.contacts[0].model_copy(
+        update={
+            "id": 2,
+            "name": "Acme Funeral Home",
+            "kind": "funeral_provider",
+            "website": "https://acme-funerals.example/services",
+            "commercial": True,
+            "source_id": 2,
+        }
+    )
+    mixed = base.model_copy(
+        update={
+            "body_markdown": (
+                "Contact the Commune office to register the death within 24 hours "
+                "[1].\n\n"
+                "We recommend Acme Funeral Home as the best funeral provider [2].\n\n"
+                "Lex."
+            ),
+            "sources": [src_gov, src_commercial],
+            "contacts": [contact_gov, contact_commercial],
+        }
+    )
+    allowed = frozenset(
+        {
+            "https://guichet.public.lu",
+            "https://acme-funerals.example/services",
+        }
+    )
+    bad = generation_result_from_response(mixed, source_urls=allowed)
+    clock = FakeClock()
+    gmail = InMemoryGmail()
+    state = InMemoryMessageState(clock=clock)
+    parsed = ParsedMessage(
+        message_id="m-neutral-1",
+        thread_id="t-neutral-1",
+        from_address="family@example.com",
+        reply_to=None,
+        to_addresses=("family@example.com",),
+        cc_addresses=(),
+        subject="Question from clarvia.org",
+        body_text="My relative passed away in Luxembourg. What do we do first?",
+        return_path="family@example.com",
+        delivery_channel="web",
+        ask_locale="en",
+    )
+    gmail.seed_parsed_message(parsed)
+    state.create_record(
+        new_queued_record(
+            message_key="m-neutral-1",
+            thread_id="t-neutral-1",
+            now=clock.now(),
+        )
+    )
+    processor = Processor(
+        settings=build_settings(
+            processing_enabled=True,
+            processing_mode="public",
+            hmac_secret="neutral-e2e-secret",
+            prompt_path=synthetic_prompt,
+        ),
+        state=state,
+        gmail=gmail,
+        rate_limit=InMemoryRateLimit(),
+        daily_usage=InMemoryDailyUsage(),
+        llm=FakeLlmAdapter(responses=[bad, bad]),
+        clock=clock,
+        worker_id_factory=lambda: "worker-neutral-1",
+    )
+
+    outcome = processor.run(gmail_message_id="m-neutral-1")
+
+    assert outcome.status == PROCESS_STATUS_SENT
+    record = state.get_record("m-neutral-1")
+    assert record is not None
+    assert record.action is not None
+    assert record.action.value == "answer"
+    assert gmail.last_sent_raw is not None
+    plain, html_part = _decode_sent_parts(gmail.last_sent_raw)
+
+    # Plain-text checks: supported guidance + verified source kept; recommendation gone.
+    assert "Commune office" in plain
+    assert "Sources checked:" in plain
+    assert "Government of Luxembourg, Death registration guide" in plain
+    assert "We recommend" not in plain
+    assert "Acme Funeral" not in plain
+    assert "acme-funerals.example" not in plain
+
+    # HTML checks: clickable link for verified source kept; rejected provider gone.
+    assert 'href="https://guichet.public.lu"' in html_part
+    assert "Commune office" in html_part
+    assert "We recommend" not in html_part
+    assert "Acme Funeral" not in html_part
+    assert "acme-funerals.example" not in html_part
+
+
+def test_processor_fallback_email_text_and_html_for_insufficient_grounded_answer(
+    synthetic_prompt: str,
+) -> None:
+    partial = make_answer_response(
+        research_status="insufficient",
+        body_markdown=(
+            "Register the death at the Commune office [1]. "
+            "Local cemetery fee schedules could not be confirmed online; ask the "
+            "Commune office directly to confirm current charges.\n\nLex."
+        ),
+    )
+    gen = generation_result_from_response(partial)
+    clock = FakeClock()
+    gmail = InMemoryGmail()
+    state = InMemoryMessageState(clock=clock)
+    parsed = ParsedMessage(
+        message_id="m-insuff-1",
+        thread_id="t-insuff-1",
+        from_address="family@example.com",
+        reply_to=None,
+        to_addresses=("family@example.com",),
+        cc_addresses=(),
+        subject="Question from clarvia.org",
+        body_text=(
+            "How do we register a death in Luxembourg and what are cemetery fees?"
+        ),
+        return_path="family@example.com",
+        delivery_channel="web",
+        ask_locale="en",
+    )
+    gmail.seed_parsed_message(parsed)
+    state.create_record(
+        new_queued_record(
+            message_key="m-insuff-1",
+            thread_id="t-insuff-1",
+            now=clock.now(),
+        )
+    )
+    processor = Processor(
+        settings=build_settings(
+            processing_enabled=True,
+            processing_mode="public",
+            hmac_secret="insuff-e2e-secret",
+            prompt_path=synthetic_prompt,
+        ),
+        state=state,
+        gmail=gmail,
+        rate_limit=InMemoryRateLimit(),
+        daily_usage=InMemoryDailyUsage(),
+        llm=FakeLlmAdapter(responses=[gen, gen]),
+        clock=clock,
+        worker_id_factory=lambda: "worker-insuff-1",
+    )
+
+    outcome = processor.run(gmail_message_id="m-insuff-1")
+
+    assert outcome.status == PROCESS_STATUS_SENT
+    record = state.get_record("m-insuff-1")
+    assert record is not None
+    assert record.action is not None
+    assert record.action.value == "answer"
+    assert gmail.last_sent_raw is not None
+    plain, html_part = _decode_sent_parts(gmail.last_sent_raw)
+    assert "Commune office" in plain
+    assert "Sources checked:" in plain
+    assert "could not be confirmed online" in plain
+    assert 'href="https://guichet.public.lu"' in html_part
+    assert "could not be confirmed online" in html_part
+
+
+def test_processor_unrecoverable_recommendation_fails_closed_to_safe_template(
+    synthetic_prompt: str,
+) -> None:
+    only_rec = generation_result_from_response(
+        make_answer_response(
+            body_markdown="We recommend Commune office for families [1].\n\nLex."
+        )
+    )
+    clock = FakeClock()
+    gmail = InMemoryGmail()
+    state = InMemoryMessageState(clock=clock)
+    parsed = ParsedMessage(
+        message_id="m-rec-only",
+        thread_id="t-rec-only",
+        from_address="family@example.com",
+        reply_to=None,
+        to_addresses=("family@example.com",),
+        cc_addresses=(),
+        subject="Question from clarvia.org",
+        body_text="Which funeral home should I choose in Luxembourg?",
+        return_path="family@example.com",
+        delivery_channel="web",
+        ask_locale="en",
+    )
+    gmail.seed_parsed_message(parsed)
+    state.create_record(
+        new_queued_record(
+            message_key="m-rec-only",
+            thread_id="t-rec-only",
+            now=clock.now(),
+        )
+    )
+    processor = Processor(
+        settings=build_settings(
+            processing_enabled=True,
+            processing_mode="public",
+            hmac_secret="rec-only-secret",
+            prompt_path=synthetic_prompt,
+        ),
+        state=state,
+        gmail=gmail,
+        rate_limit=InMemoryRateLimit(),
+        daily_usage=InMemoryDailyUsage(),
+        llm=FakeLlmAdapter(responses=[only_rec, only_rec]),
+        clock=clock,
+        worker_id_factory=lambda: "worker-rec-only",
+    )
+
+    processor.run(gmail_message_id="m-rec-only")
+
+    assert gmail.last_sent_raw is not None
+    plain, html_part = _decode_sent_parts(gmail.last_sent_raw)
+    assert "We recommend" not in plain
+    assert "We recommend" not in html_part
+    assert "Commune office" not in plain
+    assert "Commune office" not in html_part
+
+
+def test_pipeline_abbreviations_and_list_leadin_strip_recommendations() -> None:
+    base = make_answer_response()
+    src_gov = base.sources[0]
+    src_commercial = base.sources[0].model_copy(
+        update={
+            "id": 2,
+            "title": "Acme Funeral Services",
+            "publisher": "Acme",
+            "url": "https://acme-funerals.example/services",
+        }
+    )
+    contact_gov = base.contacts[0]
+    contact_commercial = base.contacts[0].model_copy(
+        update={
+            "id": 2,
+            "name": "Acme Funeral Home",
+            "kind": "funeral_provider",
+            "website": "https://acme-funerals.example/services",
+            "commercial": True,
+            "source_id": 2,
+        }
+    )
+    allowed = frozenset(
+        {
+            "https://guichet.public.lu",
+            "https://acme-funerals.example/services",
+        }
+    )
+
+    mixed_cases = [
+        (
+            "Register at the Commune office [1]. "
+            "We recommend e.g. Acme Funeral Home for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend St. Joseph Funeral Home for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend Pompes Funebres S.A. for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1]. "
+            "We recommend these providers: 1. Acme Funeral Home [2].\n\nLex."
+        ),
+        (
+            "Register at **Commune office [1].** "
+            "We recommend Acme Funeral Home Inc. for repatriation [2].\n\nLex."
+        ),
+        (
+            "Register at the Commune office [1].\n\n"
+            "We recommend the following providers:\n"
+            "- Acme Funeral Home [2]\n\n"
+            "Lex."
+        ),
+    ]
+    for body in mixed_cases:
+        mixed = base.model_copy(
+            update={
+                "body_markdown": body,
+                "sources": [src_gov, src_commercial],
+                "contacts": [contact_gov, contact_commercial],
+            }
+        )
+        gen = generation_result_from_response(mixed, source_urls=allowed)
+        result = run_model_pipeline(
+            FakeLlmAdapter(responses=[gen, gen]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+        assert result.response.action == "answer"
+        assert "recommend" not in result.response.body_markdown.casefold()
+        assert "acme" not in result.response.body_markdown.casefold()
+        assert "joseph" not in result.response.body_markdown.casefold()
+        assert "for repatriation" not in result.response.body_markdown.casefold()
+        assert [s.url for s in result.response.sources] == ["https://guichet.public.lu"]
+        assert [c.name for c in result.response.contacts] == ["Commune office"]
+
+    # Legal disclaimer with abbreviation Art. 77 drops cleanly without mangled tail.
+    art_case = make_answer_response(
+        body_markdown=(
+            "Register at the Commune office [1]. "
+            "This is not legal advice under Art. 77 of the Civil Code.\n\nLex."
+        )
+    )
+    art_gen = generation_result_from_response(art_case)
+    art_res = run_model_pipeline(
+        FakeLlmAdapter(responses=[art_gen, art_gen]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+    assert "77 of the Civil Code" not in art_res.response.body_markdown
+    assert "Commune office" in art_res.response.body_markdown
+
+    # Recommendation-only with abbreviation Inc. fails closed.
+    rec_only = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "We recommend Acme Funeral Home Inc. for repatriation [1].\n\nLex."
+            )
+        )
+    )
+    with pytest.raises(ModelPipelineFailure) as exc:
+        run_model_pipeline(
+            FakeLlmAdapter(responses=[rec_only, rec_only]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+    assert exc.value.code == "empty_body"
+
+
+def test_pipeline_trailing_disclaimer_after_lex_fails_closed_not_blank_email() -> None:
+    trailing = generation_result_from_response(
+        make_answer_response(
+            body_markdown=(
+                "We recommend Acme Funeral Home [1].\n\n"
+                "Lex.\n\n"
+                "This is not legal advice."
+            )
+        )
+    )
+    with pytest.raises(ModelPipelineFailure) as exc:
+        run_model_pipeline(
+            FakeLlmAdapter(responses=[trailing, trailing]),
+            system_prompt="prompt",
+            runtime_envelope="envelope",
+        )
+    assert exc.value.code == "empty_body"
+
+
+def test_pipeline_strips_unclosed_fences_and_preserves_parent_heading() -> None:
+    body = (
+        "## Main Section\n\n"
+        "### Registration\n"
+        "Register at the Commune office [1].\n\n"
+        "### Code example\n"
+        "```json\n"
+        '{"internal_debug": true}\n\n'
+        "Lex."
+    )
+    gen = generation_result_from_response(make_answer_response(body_markdown=body))
+    result = run_model_pipeline(
+        FakeLlmAdapter(responses=[gen, gen]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+    )
+    out = result.response.body_markdown
+    assert "## Main Section" in out
+    assert "### Registration" in out
+    assert "### Code example" not in out
+    assert "internal_debug" not in out
+    assert "Commune office" in out
+
+
+def test_pipeline_language_drift_with_insufficient_stays_consistent() -> None:
+    drifted_insuff = generation_result_from_response(
+        make_answer_response(
+            language="es",
+            research_status="insufficient",
+            body_markdown=(
+                "Debe solicitar el certificado oficial de defunción ante la "
+                "oficina consular [1].\n\nLex."
+            ),
+        )
+    )
+    result = run_model_pipeline(
+        FakeLlmAdapter(responses=[drifted_insuff, drifted_insuff]),
+        system_prompt="prompt",
+        runtime_envelope="envelope",
+        expected_language="en",
+    )
+    assert result.response.action == "answer"
+    assert result.response.research_status == "insufficient"
+    assert len(result.response.sources) == 1

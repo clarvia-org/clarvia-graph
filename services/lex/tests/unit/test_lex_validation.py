@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import pytest
 from app.llm.schema import LexContact, LexSource
-from app.llm.validation import LexValidationError, validate_lex_response
+from app.llm.validation import (
+    LexValidationError,
+    is_body_fragment_clean,
+    strip_markup_artifacts,
+    validate_lex_response,
+)
 
 from .conftest import make_answer_response, make_decline_response
 
@@ -193,6 +198,45 @@ def test_answer_research_not_adequate() -> None:
     with pytest.raises(LexValidationError) as exc:
         validate_lex_response(resp)
     _assert_code(exc, "answer_research_not_adequate")
+    # Post-retry fallback revalidation permits honest insufficient status when grounded.
+    validate_lex_response(resp, allow_insufficient_answer=True)
+
+
+def test_strip_markup_artifacts_and_fragment_cleanliness() -> None:
+    dirty = (
+        "Register at Commune office [1].\n"
+        "<script>alert('x')</script>"
+        '<a title="a > b" href="https://evil.example">Extra</a>\n'
+        "<di<div>v>Nested</div>\n"
+        '````json\n{"a": 1}\n````\n'
+        "Bring ID & passport."
+    )
+    cleaned = strip_markup_artifacts(dirty)
+    assert "<script" not in cleaned
+    assert "alert(" not in cleaned
+    assert "evil.example" not in cleaned
+    assert "<div>" not in cleaned
+    assert "```" not in cleaned
+    assert '{"a": 1}' not in cleaned
+    assert "Extra" in cleaned
+    assert "Nested" in cleaned
+    assert "Bring ID & passport." in cleaned
+
+    unclosed_fence = 'Safe step [1].\n```json\n{"internal_debug": true}'
+    assert "internal_debug" not in strip_markup_artifacts(unclosed_fence)
+    assert "Safe step [1]." in strip_markup_artifacts(unclosed_fence)
+
+    unclosed_script = "Safe step [1].\n<script>alert('xss')"
+    assert "alert(" not in strip_markup_artifacts(unclosed_script)
+    assert "Safe step [1]." in strip_markup_artifacts(unclosed_script)
+
+    fenced_with_inline_contact = '## Code\n```json\n{"a": 1}\n``` (Commune office) [1]'
+    assert '{"a": 1}' not in strip_markup_artifacts(fenced_with_inline_contact)
+
+    assert is_body_fragment_clean("Register at Commune office [1].")
+    assert not is_body_fragment_clean("We recommend Acme Funeral Home [2].")
+    assert not is_body_fragment_clean("This is not legal advice.")
+    assert not is_body_fragment_clean("Consider making a donation today.")
 
 
 def test_answer_without_source() -> None:
