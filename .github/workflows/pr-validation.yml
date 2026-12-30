@@ -37,11 +37,11 @@ jobs:
         id: classify
         run: |
           set -euo pipefail
-          if ! git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
-            echo "ERROR: Expected PR merge commit with parent HEAD^1." >&2
+          if ! git rev-parse --verify HEAD^1 >/dev/null 2>&1 || ! git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            echo "ERROR: Expected PR merge commit with parents HEAD^1 and HEAD^2." >&2
             exit 1
           fi
-          git -c core.quotepath=false diff --name-only -z HEAD^1 HEAD \
+          git -c core.quotepath=false diff --no-renames --name-only -z HEAD^1 HEAD \
             | node .github/scripts/classify-pr-paths.mjs --classify --nul
 
   graph:
@@ -49,7 +49,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.graph == 'true'
     uses: ./.github/workflows/ci.yml
-    secrets: inherit
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   web:
     name: Web

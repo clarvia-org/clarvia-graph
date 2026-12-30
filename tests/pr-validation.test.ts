@@ -65,9 +65,14 @@ describe("Clarvia PR validation path routing", () => {
       expected: { graph: true, web: false, lex_email: false, lex: false, n8n: false },
     },
     {
-      name: "orchestrator self-edit runs all validation suites",
-      paths: [".github/workflows/pr-validation.yml"],
+      name: "orchestrator self-edit and helper scripts run all validation suites",
+      paths: [".github/workflows/pr-validation.yml", ".github/scripts/helper.mjs"],
       expected: { graph: true, web: true, lex_email: true, lex: true, n8n: true },
+    },
+    {
+      name: "whitespace-padded ./ prefix normalizes before classification",
+      paths: [" ./services/lex/app/main.py "],
+      expected: { graph: false, web: false, lex_email: true, lex: false, n8n: false },
     },
     {
       name: "unknown root file fails safe to graph CI",
@@ -153,5 +158,37 @@ describe("Clarvia PR validation gate evaluation", () => {
     );
     expect(gate.ok).toBe(false);
     expect(gate.errors[0]).toContain("Path classification");
+  });
+
+  it("fails closed when a requirement flag is missing or invalid", () => {
+    const gate = evaluateGateResults(
+      "success",
+      { graph: "", web: "false", lex_email: "false", lex: "false", n8n: "false" },
+      {
+        graph: "skipped",
+        web: "skipped",
+        lex_email: "skipped",
+        lex: "skipped",
+        n8n: "skipped",
+      }
+    );
+    expect(gate.ok).toBe(false);
+    expect(gate.errors[0]).toContain("missing or invalid");
+  });
+
+  it("fails closed when a non-required job result is missing", () => {
+    const gate = evaluateGateResults(
+      "success",
+      { graph: false, web: false, lex_email: false, lex: false, n8n: false },
+      {
+        graph: "",
+        web: "skipped",
+        lex_email: "skipped",
+        lex: "skipped",
+        n8n: "skipped",
+      }
+    );
+    expect(gate.ok).toBe(false);
+    expect(gate.errors[0]).toContain("ended unexpectedly with 'missing'");
   });
 });

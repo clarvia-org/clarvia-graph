@@ -3,6 +3,9 @@ name: CI
 # Path-filtered on main pushes; invoked on PRs via pr-validation.yml.
 on:
   workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
   push:
     branches: [main]
     paths-ignore:

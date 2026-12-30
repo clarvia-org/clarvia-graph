@@ -16,7 +16,6 @@ const SHARED_JS_ROOT_FILES = new Set([
 
 const ORCHESTRATOR_FILES = new Set([
   ".github/workflows/pr-validation.yml",
-  ".github/scripts/classify-pr-paths.mjs",
 ]);
 
 const DOCS_AND_METADATA_FILES = new Set([
@@ -48,7 +47,7 @@ const COMPONENTS = ["graph", "web", "lex_email", "lex", "n8n"];
  * @returns {string}
  */
 export function normalizeRepoPath(rawPath) {
-  return rawPath.replace(/\\/g, "/").replace(/^\.\//, "").trim();
+  return rawPath.trim().replace(/\\/g, "/").replace(/^(\.\/)+/, "");
 }
 
 /**
@@ -72,7 +71,7 @@ export function classifyChangedPaths(rawPaths) {
       continue;
     }
 
-    if (ORCHESTRATOR_FILES.has(file)) {
+    if (ORCHESTRATOR_FILES.has(file) || file.startsWith(".github/scripts/")) {
       for (const key of COMPONENTS) {
         result[key] = true;
       }
@@ -140,11 +139,12 @@ export function classifyChangedPaths(rawPaths) {
 
 /**
  * Evaluate the final PR merge gate from job requirements and outcomes.
- * Fails if path classification failed or if any applicable job failed,
- * was cancelled, was skipped, or never reported success.
+ * Fails closed if path classification failed, if any requirement flag is
+ * missing/malformed, or if any applicable job failed, was cancelled, was
+ * skipped, or never reported success.
  * @param {string} changesResult
- * @param {Record<string, boolean>} needed
- * @param {Record<string, string>} results
+ * @param {Record<string, boolean | string | undefined>} needed
+ * @param {Record<string, string | undefined>} results
  * @returns {{ ok: boolean, errors: string[], summary: string[] }}
  */
 export function evaluateGateResults(changesResult, needed, results) {
@@ -158,7 +158,26 @@ export function evaluateGateResults(changesResult, needed, results) {
   }
 
   for (const key of COMPONENTS) {
-    const isRequired = Boolean(needed[key]);
+    const rawNeed = needed[key];
+    let isRequired;
+    if (typeof rawNeed === "boolean") {
+      isRequired = rawNeed;
+    } else if (rawNeed === "true") {
+      isRequired = true;
+    } else if (rawNeed === "false") {
+      isRequired = false;
+    } else {
+      if (changesResult === "success") {
+        summary.push(`${key}: invalid requirement '${rawNeed ?? ""}' (FAIL)`);
+        errors.push(
+          `Path classification output for '${key}' is missing or invalid ('${rawNeed ?? ""}').`
+        );
+      } else {
+        summary.push(`${key}: unknown requirement -> ${results[key] || "missing"}`);
+      }
+      continue;
+    }
+
     const outcome = results[key] || "missing";
     if (isRequired) {
       if (outcome === "success") {
@@ -169,13 +188,13 @@ export function evaluateGateResults(changesResult, needed, results) {
           `Applicable validation '${key}' did not succeed (result: ${outcome}).`
         );
       }
-    } else if (outcome === "failure" || outcome === "cancelled") {
+    } else if (outcome === "skipped" || outcome === "success") {
+      summary.push(`${key}: not required -> ${outcome}`);
+    } else {
       summary.push(`${key}: not required -> ${outcome} (FAIL)`);
       errors.push(
         `Validation '${key}' ended unexpectedly with '${outcome}'.`
       );
-    } else {
-      summary.push(`${key}: not required -> ${outcome}`);
     }
   }
 
@@ -210,11 +229,11 @@ function runClassifyCli(argv) {
 function runGateCli() {
   const changesResult = (process.env.CHANGES_RESULT || "").trim();
   const needed = {
-    graph: process.env.NEED_GRAPH === "true",
-    web: process.env.NEED_WEB === "true",
-    lex_email: process.env.NEED_LEX_EMAIL === "true",
-    lex: process.env.NEED_LEX === "true",
-    n8n: process.env.NEED_N8N === "true",
+    graph: (process.env.NEED_GRAPH || "").trim(),
+    web: (process.env.NEED_WEB || "").trim(),
+    lex_email: (process.env.NEED_LEX_EMAIL || "").trim(),
+    lex: (process.env.NEED_LEX || "").trim(),
+    n8n: (process.env.NEED_N8N || "").trim(),
   };
   const results = {
     graph: (process.env.RES_GRAPH || "").trim(),
