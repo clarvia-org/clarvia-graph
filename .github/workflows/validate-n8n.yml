@@ -1,16 +1,16 @@
 name: Validate n8n workflows
 
 on:
-  pull_request:
-    paths:
-      - "apps/web/automation/workflows/**"
-      - "apps/web/automation/scripts/validate-workflows.ts"
-      - ".github/workflows/validate-n8n.yml"
+  workflow_call:
   push:
     branches: [main]
     paths:
       - "apps/web/automation/workflows/**"
       - "apps/web/automation/scripts/validate-workflows.ts"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".node-version"
       - ".github/workflows/validate-n8n.yml"
 
 permissions:
