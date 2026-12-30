@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -249,6 +249,18 @@ export default function Header({
   const copy = getHeaderCopy(lang, resolvedDisplayLang);
   const pathname = usePathname() || `/${resolvedDisplayLang}`;
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const parsedAskLocale = askLocale ? parseAskLocale(askLocale) : null;
   const askHref = parsedAskLocale
@@ -323,6 +335,7 @@ export default function Header({
         )}
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-calm-blue-200 bg-white text-calm-blue-700"
           aria-expanded={open}

@@ -32,6 +32,14 @@ export default function DonationAmountSelector({
   const activeAmount = isCustom ? (Number(customAmount) || 0) : selectedAmount;
   const isValidAmount = activeAmount >= 1 && activeAmount <= 100000;
 
+  const customHelperText = l(
+    lang,
+    "Choose your own amount",
+    "Choisissez votre propre montant",
+    "Wählen Sie Ihren eigenen Betrag",
+    "Wielt Ären eegene Betrag",
+  );
+
   // Sync back to parent when states change
   useEffect(() => {
     onChange(tab, activeAmount, isValidAmount);
@@ -43,6 +51,7 @@ export default function DonationAmountSelector({
       <div className="flex gap-1 p-1 rounded-full bg-calm-blue-100/60 mb-4 w-full">
         <button
           type="button"
+          aria-pressed={tab === "monthly"}
           onClick={() => {
             setTab("monthly");
             // Pick default amount from monthly tiers if available, else first
@@ -61,6 +70,7 @@ export default function DonationAmountSelector({
         </button>
         <button
           type="button"
+          aria-pressed={tab === "onetime"}
           onClick={() => {
             setTab("onetime");
             // Pick default amount from onetime tiers if available, else first
@@ -85,6 +95,7 @@ export default function DonationAmountSelector({
           <button
             type="button"
             key={tier.amount}
+            aria-pressed={!isCustom && selectedAmount === tier.amount}
             onClick={() => {
               setSelectedAmount(tier.amount);
               setIsCustom(false);
@@ -111,18 +122,10 @@ export default function DonationAmountSelector({
           </button>
         ))}
 
-        {/* Custom amount */}
-        <button
-          type="button"
-          onClick={() => setIsCustom(true)}
-          className={`glass-panel p-3 text-left cursor-pointer transition-all col-span-2 ${
-            isCustom
-              ? "ring-2 ring-calm-lilac-400 border-calm-lilac-300 bg-white"
-              : "hover:ring-1 hover:ring-calm-blue-200"
-          }`}
-        >
-          {isCustom ? (
-            <div className="flex items-center gap-2">
+        {/* Custom amount: a button until chosen, then a label wrapping the input */}
+        {isCustom ? (
+          <label className="glass-panel p-3 text-left cursor-pointer transition-all col-span-2 ring-2 ring-calm-lilac-400 border-calm-lilac-300 bg-white">
+            <span className="flex items-center gap-2">
               <span className="text-xl font-semibold text-calm-blue-800">&euro;</span>
               <input
                 type="number"
@@ -132,7 +135,6 @@ export default function DonationAmountSelector({
                 autoFocus
                 value={customAmount}
                 onChange={(e) => setCustomAmount(e.target.value)}
-                onClick={(e) => e.stopPropagation()}
                 placeholder={l(lang, "Enter amount", "Saisir un montant", "Betrag eingeben", "Betrag aginn")}
                 className="w-full text-xl font-semibold text-calm-blue-800 bg-transparent outline-none placeholder:text-calm-blue-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
@@ -141,16 +143,21 @@ export default function DonationAmountSelector({
                   {l(lang, "/mo", "/mois", "/Monat", "/Mount")}
                 </span>
               )}
-            </div>
-          ) : (
+            </span>
+            <span className="block text-xs text-calm-blue-500 mt-1">{customHelperText}</span>
+          </label>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsCustom(true)}
+            className="glass-panel p-3 text-left cursor-pointer transition-all col-span-2 hover:ring-1 hover:ring-calm-blue-200"
+          >
             <p className="text-xl font-semibold text-calm-blue-800">
               {l(lang, "Custom amount", "Montant libre", "Freier Betrag", "Fräie Betrag")}
             </p>
-          )}
-          <p className="text-xs text-calm-blue-500 mt-1">
-            {l(lang, "Choose your own amount", "Choisissez votre propre montant", "Wählen Sie Ihren eigenen Betrag", "Wielt Ären eegene Betrag")}
-          </p>
-        </button>
+            <p className="text-xs text-calm-blue-500 mt-1">{customHelperText}</p>
+          </button>
+        )}
       </div>
     </div>
   );

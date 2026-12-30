@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   ASK_LOCALES,
   ASK_LOCALE_NAMES,
@@ -37,6 +37,8 @@ function CopyField({
   label: string;
   value: string;
 }) {
+  const baseId = useId();
+  const textareaId = `${baseId}-textarea`;
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -52,7 +54,9 @@ function CopyField({
   return (
     <div className="mb-4">
       <div className="flex items-center justify-between gap-3 mb-1.5">
-        <label className="text-sm font-semibold text-calm-blue-800">{label}</label>
+        <label htmlFor={textareaId} className="text-sm font-semibold text-calm-blue-800">
+          {label}
+        </label>
         <button
           type="button"
           onClick={copy}
@@ -62,6 +66,7 @@ function CopyField({
         </button>
       </div>
       <textarea
+        id={textareaId}
         readOnly
         value={value}
         rows={label === "HTML" ? 4 : 3}
