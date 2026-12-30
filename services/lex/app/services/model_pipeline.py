@@ -9,7 +9,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.domain.ports import LlmGenerationResult, LlmPort, StructuredLlmResult
-from app.llm.envelope import append_language_retry_instruction
+from app.llm.envelope import (
+    append_language_retry_instruction,
+    append_validation_retry_instruction,
+)
 from app.llm.language import detect_prose_language, normalize_language_code
 from app.llm.schema import LexContact, LexResponse, LexSource
 from app.llm.url_liveness import strip_dead_urls
@@ -20,7 +23,9 @@ from app.llm.url_normalize import (
 )
 from app.llm.validation import (
     LexValidationError,
+    is_body_fragment_clean,
     response_entity_phrases,
+    strip_markup_artifacts,
     validate_lex_response,
     validate_response_language,
 )
@@ -30,28 +35,11 @@ _CITATION_RE = re.compile(r"\[(\d+)\]")
 _SIGN_OFF_RE = re.compile(r"(?:\n|^)Lex\.\s*$")
 _PAREN_SPAN_RE = re.compile(r"([ \t]+)\(([^()\n]{2,120})\)")
 _WORD_TOKEN_RE = re.compile(r"\S+")
-# Schema/URL failures we can still send as a sourced answer after repair.
-# Any other validation code (neutrality, HTML, donation, unknown future
-# content-quality codes) is demoted to clarify so we do not stamp "adequate".
-_KEEP_SOURCED_ANSWER_CODES = frozenset(
-    {
-        "answer_without_search",
-        "unsupported_source_url",
-        "unsupported_contact_website",
-        "answer_without_source",
-        "answer_research_not_adequate",
-        "citation_without_source",
-        "uncited_source",
-        "contact_without_source",
-        "contact_not_in_body",
-        "non_contiguous_source_ids",
-        "non_contiguous_contact_ids",
-        "missing_sign_off",
-        "duplicate_source_url",
-        "contact_email_domain_typo",
-        "response_language_mismatch",
-    }
+_SENTENCE_RE = re.compile(
+    r".+?(?:[.!?]+[\"')\u201d\u2019\u00bb]*(?:\s*\[\d+\])*(?=\s|$)|$)"
 )
+_BULLET_PREFIX_RE = re.compile(r"^([ \t]*(?:[-*]|\d+[.)])[ \t]+)(.*)$")
+_HEADING_LINE_RE = re.compile(r"^[ \t]*#{1,6}[ \t]+\S")
 _DASH_CHARS = (
     "\u2010",  # hyphen
     "\u2011",  # non-breaking hyphen
@@ -81,7 +69,7 @@ def _should_force_search_on_retry(
     error: LexValidationError,
     result: LlmGenerationResult,
 ) -> bool:
-    if error.code == "answer_without_search":
+    if error.code in {"answer_without_search", "answer_research_not_adequate"}:
         return True
     return (
         result.response.action == "answer"
@@ -242,6 +230,11 @@ def run_model_pipeline(
         force_search = _should_force_search_on_retry(first_error, first)
 
     retry_envelope = runtime_envelope
+    if first_error_code != "response_language_mismatch":
+        retry_envelope = append_validation_retry_instruction(
+            retry_envelope,
+            error_code=first_error_code,
+        )
     if expected_language is not None and (
         first_error_code == "response_language_mismatch"
         or _has_language_mismatch(
@@ -259,7 +252,7 @@ def run_model_pipeline(
             observed,
         )
         retry_envelope = append_language_retry_instruction(
-            runtime_envelope,
+            retry_envelope,
             expected_language=expected_language,
             observed_language=observed,
         )
@@ -281,7 +274,11 @@ def run_model_pipeline(
         return candidate
     except LexValidationError as error:
         _LOG.info("lex_response_coerced code=%s", error.code)
-        return _coerce_sendable(candidate, reason=error.code)
+        return _coerce_sendable(
+            candidate,
+            reason=error.code,
+            expected_language=expected_language,
+        )
 
 
 def _normalize_newlines(text: str) -> str:
@@ -297,6 +294,7 @@ def _ensure_lex_signoff(body: str) -> str:
 
 def _strip_answer_grounding(body: str) -> str:
     body = _CITATION_RE.sub("", body)
+    body = re.sub(r"[ \t]+([.,;:!?])", r"\1", body)
     body = re.sub(r"[ \t]+\n", "\n", body)
     return re.sub(r" {2,}", " ", body)
 
@@ -433,43 +431,209 @@ def _ensure_all_sources_cited(
     return body
 
 
+def _strip_lex_signoff(body: str) -> str:
+    stripped = body.rstrip()
+    match = _SIGN_OFF_RE.search(stripped)
+    if match is None:
+        return stripped
+    return stripped[: match.start()].rstrip()
+
+
+def _filter_disallowed_line(line: str) -> str | None:
+    if not line.strip():
+        return ""
+    if is_body_fragment_clean(line):
+        return line
+    if _HEADING_LINE_RE.match(line):
+        return None
+
+    prefix = ""
+    content = line
+    bullet_match = _BULLET_PREFIX_RE.match(line)
+    if bullet_match is not None:
+        prefix = bullet_match.group(1)
+        content = bullet_match.group(2)
+
+    kept_sentences = [
+        segment.strip()
+        for match in _SENTENCE_RE.finditer(content)
+        if (segment := match.group(0).strip()) and is_body_fragment_clean(segment)
+    ]
+    if not kept_sentences:
+        return None
+    rebuilt = f"{prefix}{' '.join(kept_sentences)}"
+    return rebuilt if is_body_fragment_clean(rebuilt) else None
+
+
+def _strip_disallowed_prose(body: str) -> str:
+    """Remove markup artifacts and sentences violating neutrality/body rules."""
+    cleaned = strip_markup_artifacts(body)
+    kept_lines: list[str] = []
+    removed_any = False
+
+    for line in cleaned.split("\n"):
+        filtered = _filter_disallowed_line(line)
+        if filtered is None:
+            removed_any = True
+            continue
+        kept_lines.append(filtered)
+
+    if removed_any:
+        # Drop any Markdown heading left without following content.
+        pruned_headings: list[str] = []
+        for idx, line in enumerate(kept_lines):
+            if _HEADING_LINE_RE.match(line):
+                next_non_empty = next(
+                    (nxt for nxt in kept_lines[idx + 1 :] if nxt.strip()),
+                    None,
+                )
+                if next_non_empty is None or _HEADING_LINE_RE.match(next_non_empty):
+                    continue
+            pruned_headings.append(line)
+        kept_lines = pruned_headings
+
+    rebuilt = "\n".join(kept_lines)
+    rebuilt = re.sub(r"[ \t]+\n", "\n", rebuilt)
+    rebuilt = re.sub(r"\n{3,}", "\n\n", rebuilt).strip()
+
+    if rebuilt and not is_body_fragment_clean(rebuilt):
+        # Defense-in-depth fallback for multi-line violations.
+        safe_lines = [
+            line
+            for line in rebuilt.split("\n")
+            if not line.strip() or is_body_fragment_clean(line)
+        ]
+        rebuilt = re.sub(r"\n{3,}", "\n\n", "\n".join(safe_lines)).strip()
+    return rebuilt
+
+
+def _prune_and_renumber_grounding(
+    body: str,
+    sources: Sequence[LexSource],
+    contacts: Sequence[LexContact],
+    *,
+    search_urls: Sequence[str],
+) -> tuple[str, list[LexSource], list[LexContact]]:
+    """Keep only cited, search-grounded sources and in-body contacts."""
+    cited_ids = {int(match) for match in _CITATION_RE.findall(body)}
+    search_list = list(search_urls)
+
+    kept_sources: list[LexSource] = []
+    old_to_new: dict[int, int] = {}
+    seen_dedup: dict[str, int] = {}
+    for source in sources:
+        if source.id not in cited_ids:
+            continue
+        matched = match_search_url(source.url, search_list)
+        if matched is None:
+            continue
+        dedup_key = source_dedup_key(matched)
+        existing_id = seen_dedup.get(dedup_key)
+        if existing_id is not None:
+            old_to_new[source.id] = existing_id
+            continue
+        new_id = len(kept_sources) + 1
+        seen_dedup[dedup_key] = new_id
+        old_to_new[source.id] = new_id
+        kept_sources.append(source.model_copy(update={"id": new_id, "url": matched}))
+
+    def _rewrite_marker(match: re.Match[str]) -> str:
+        new_id = old_to_new.get(int(match.group(1)))
+        return f"[{new_id}]" if new_id is not None else ""
+
+    body = _CITATION_RE.sub(_rewrite_marker, body)
+    body = re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", body)
+    body = re.sub(r"[ \t]+([.,;:!?])", r"\1", body)
+    body = re.sub(r"[ \t]+\n", "\n", body)
+    body = re.sub(r" {2,}", " ", body)
+
+    source_by_new = {source.id: source for source in kept_sources}
+    body_folded = body.casefold()
+    kept_contacts: list[LexContact] = []
+    for contact in contacts:
+        new_source_id = old_to_new.get(contact.source_id)
+        if new_source_id is None:
+            continue
+        if not contact.name.strip() or contact.name.casefold() not in body_folded:
+            continue
+        website = match_search_url(contact.website, search_list)
+        if website is None:
+            website = source_by_new[new_source_id].url
+        if match_search_url(website, search_list) is None:
+            continue
+        kept_contacts.append(
+            contact.model_copy(
+                update={
+                    "id": len(kept_contacts) + 1,
+                    "source_id": new_source_id,
+                    "website": website,
+                }
+            )
+        )
+
+    return body, kept_sources, kept_contacts
+
+
 def _coerce_sendable(
-    result: LlmGenerationResult, *, reason: str
+    result: LlmGenerationResult,
+    *,
+    reason: str,
+    expected_language: str | None = None,
 ) -> LlmGenerationResult:
-    """Drop ungrounded extras so a parsed body can still be mailed."""
+    """Repair and revalidate a failed response without mailing unsupported claims."""
     response = result.response
     body = _normalize_dashes(_normalize_newlines(response.body_markdown))
+    body = _strip_disallowed_prose(_strip_lex_signoff(body))
     sources = list(response.sources)
     contacts = list(response.contacts)
     action = response.action
     research_status = response.research_status
 
-    keep_sourced_answer = (
+    if (
         action == "answer"
-        and reason in _KEEP_SOURCED_ANSWER_CODES
+        and result.web_search_calls >= 1
+        and result.web_search_source_urls
+    ):
+        body, sources, contacts = _prune_and_renumber_grounding(
+            body,
+            sources,
+            contacts,
+            search_urls=list(result.web_search_source_urls),
+        )
+    else:
+        sources = []
+        contacts = []
+
+    has_grounded_answer = (
+        action == "answer"
         and result.web_search_calls >= 1
         and bool(result.web_search_source_urls)
         and bool(sources)
     )
-    if action == "answer" and not keep_sourced_answer:
+    if action == "answer" and not has_grounded_answer:
         action = "clarify"
         research_status = "not_needed"
         sources = []
         contacts = []
         body = _strip_answer_grounding(body)
     elif action == "answer":
-        research_status = "adequate"
-    if action == "clarify":
+        if research_status != "adequate":
+            research_status = "insufficient"
+    elif action == "clarify":
         research_status = "not_needed"
-    if action == "decline":
+        sources = []
+        contacts = []
+        body = _strip_answer_grounding(body)
+    elif action == "decline":
         sources = []
         contacts = []
         research_status = "not_needed"
+        body = _strip_answer_grounding(body)
 
-    body = _ensure_lex_signoff(body)
-    if not body.replace("Lex.", "").strip():
+    if not body.strip():
         raise ModelPipelineFailure("empty_body", attempt_count=2)
 
+    body = _ensure_lex_signoff(body)
     repaired = response.model_copy(
         update={
             "action": action,
@@ -479,6 +643,29 @@ def _coerce_sendable(
             "contacts": contacts,
         }
     )
+
+    revalidate_language = (
+        None if reason == "response_language_mismatch" else expected_language
+    )
+    try:
+        validate_lex_response(
+            repaired,
+            web_search_source_urls=result.web_search_source_urls,
+            web_search_calls=result.web_search_calls,
+            expected_language=revalidate_language,
+            allow_insufficient_answer=True,
+        )
+    except LexValidationError as reval_error:
+        _LOG.warning(
+            "lex_coerced_revalidation_failed initial_code=%s final_code=%s",
+            reason,
+            reval_error.code,
+        )
+        raise ModelPipelineFailure(
+            f"coercion_failed_{reval_error.code}",
+            attempt_count=2,
+        ) from reval_error
+
     return LlmGenerationResult(
         response=repaired,
         openai_response_id=result.openai_response_id,
@@ -654,6 +841,7 @@ def _repair_search_evidence(
 
     body = _CITATION_RE.sub(_rewrite_marker, body)
     body = re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", body)
+    body = re.sub(r"[ \t]+([.,;:!?])", r"\1", body)
     body = re.sub(r"[ \t]+\n", "\n", body)
     body = re.sub(r" {2,}", " ", body)
 

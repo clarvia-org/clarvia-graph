@@ -22,11 +22,19 @@ from app.llm.url_normalize import (
 _SIGN_OFF_RE = re.compile(r"(?:^|\n|\r)Lex\.\s*$")
 _CITATION_RE = re.compile(r"\[(\d+)\]")
 _CODE_FENCE_RE = re.compile(r"```|~~~")
-_HTML_TAG_RE = re.compile(
-    r"</?\s*(?:script|style|div|span|table|thead|tbody|tr|td|th|img|iframe|"
+_HTML_TAG_NAMES = (
+    r"script|style|div|span|table|thead|tbody|tr|td|th|img|iframe|"
     r"object|embed|link|meta|form|input|button|svg|p|br|hr|a|h[1-6]|ul|ol|li|"
-    r"strong|em|b|i|u|blockquote|pre|code)\b",
-    re.IGNORECASE,
+    r"strong|em|b|i|u|blockquote|pre|code"
+)
+_HTML_TAG_RE = re.compile(rf"</?\s*(?:{_HTML_TAG_NAMES})\b", re.IGNORECASE)
+_HTML_BLOCK_ELEMENT_RE = re.compile(
+    r"<\s*(script|style)\b[^>]*>.*?</\s*\1\s*>",
+    re.IGNORECASE | re.DOTALL,
+)
+_HTML_TAG_FULL_RE = re.compile(rf"</?\s*(?:{_HTML_TAG_NAMES})\b[^>]*>", re.IGNORECASE)
+_FENCED_CODE_BLOCK_RE = re.compile(
+    r"(?ms)^[ \t]*(```|~~~)[^\n]*\n.*?^[ \t]*\1[ \t]*(?:\n|$)"
 )
 
 _CONTINUATION_MARKERS = (
@@ -287,10 +295,45 @@ def _validate_search_evidence(
             contact.website = matched
 
 
-def _validate_action_rules(response: LexResponse) -> None:
+def strip_markup_artifacts(body: str) -> str:
+    """Remove Markdown code fences and raw HTML tags while keeping plain prose."""
+    cleaned = _FENCED_CODE_BLOCK_RE.sub("\n", body)
+    cleaned = _CODE_FENCE_RE.sub("", cleaned)
+    cleaned = _HTML_BLOCK_ELEMENT_RE.sub("", cleaned)
+    cleaned = _HTML_TAG_FULL_RE.sub("", cleaned)
+    cleaned = _HTML_TAG_RE.sub("", cleaned)
+    return cleaned
+
+
+def is_body_fragment_clean(text: str) -> bool:
+    """True when a prose fragment violates no content-quality or neutrality rule."""
+    if (
+        _CODE_FENCE_RE.search(text) is not None
+        or _HTML_TAG_RE.search(text) is not None
+        or _contains_any(text, _CONTINUATION_MARKERS)
+        or _contains_any(text, _FOOTER_MARKERS)
+        or _contains_any(text, _DONATION_MARKERS)
+        or _contains_any(text, _DISCLAIMER_MARKERS)
+    ):
+        return False
+    try:
+        _validate_provider_neutrality(text)
+    except LexValidationError:
+        return False
+    return True
+
+
+def _validate_action_rules(
+    response: LexResponse,
+    *,
+    allow_insufficient_answer: bool = False,
+) -> None:
     if response.action == "answer":
+        allowed_statuses = (
+            ("adequate", "insufficient") if allow_insufficient_answer else ("adequate",)
+        )
         _require(
-            response.research_status == "adequate",
+            response.research_status in allowed_statuses,
             "answer_research_not_adequate",
             "An answer requires research_status 'adequate'.",
         )
@@ -371,6 +414,7 @@ def validate_lex_response(
     web_search_source_urls: Collection[str] | None = None,
     web_search_calls: int | None = None,
     expected_language: str | None = None,
+    allow_insufficient_answer: bool = False,
 ) -> None:
     """Validate a parsed response, raising :class:`LexValidationError`.
 
@@ -378,7 +422,10 @@ def validate_lex_response(
     answer responses must show evidence of a completed web search and every
     source or contact website must appear in that set. When
     ``expected_language`` is supplied, the declared language and detected prose
-    language must match it.
+    language must match it. When ``allow_insufficient_answer`` is True (used
+    during post-retry fallback revalidation), a grounded answer may preserve
+    ``research_status == "insufficient"`` rather than falsely stamping
+    ``"adequate"``.
     """
     _validate_body_text(response.body_markdown)
     _validate_ids_contiguous(
@@ -391,7 +438,10 @@ def validate_lex_response(
         "non_contiguous_contact_ids",
         "contact",
     )
-    _validate_action_rules(response)
+    _validate_action_rules(
+        response,
+        allow_insufficient_answer=allow_insufficient_answer,
+    )
     _validate_citations(response)
     _validate_contacts(response, web_search_source_urls=web_search_source_urls)
     _validate_provider_neutrality(response.body_markdown)
@@ -408,7 +458,9 @@ def validate_lex_response(
 
 __all__ = [
     "LexValidationError",
+    "is_body_fragment_clean",
     "response_entity_phrases",
+    "strip_markup_artifacts",
     "validate_lex_response",
     "validate_response_language",
 ]
