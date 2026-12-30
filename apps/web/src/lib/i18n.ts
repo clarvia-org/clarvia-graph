@@ -182,6 +182,10 @@ export const SERVICES_REDIRECTS = [
   { source: "/services", destination: "/en/services", permanent: true },
 ] as const;
 
+export const MEMBERSHIP_REDIRECTS = [
+  { source: "/membership", destination: "/en/membership", permanent: true },
+] as const;
+
 /**
  * Clarvia Care Wave 1 launches in English under `/en/care*`.
  * Redirect bare `/care*` permanently and non-EN `/:lang/care*` temporarily to `/en/care*`.

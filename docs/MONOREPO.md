@@ -20,13 +20,16 @@ This document is the map for humans, contributors, and agents. The consequence g
 
 ## CI (path-filtered)
 
+On pull requests targeting `main`, `pr-validation.yml` (`Clarvia PR validation`) classifies changed paths, runs the applicable component workflows below via `workflow_call`, and acts as the single merge gate. On pushes to `main`, each component workflow runs directly on its own paths.
+
 | Workflow | Paths |
 |---|---|
-| `ci.yml` | Graph / packages (ignores pure web/lex/email-only changes) |
-| `validate-web.yml` | `apps/web/**` |
+| `pr-validation.yml` | All PRs to `main` (routes to applicable workflows below) |
+| `ci.yml` | Graph / packages / shared root config |
+| `validate-web.yml` | `apps/web/**`, shared JS root files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.node-version`) |
 | `validate-lex.yml` | `lex/**` |
 | `validate-lex-email.yml` | `services/lex/**` |
-| `validate-n8n.yml` | `apps/web/automation/**` |
+| `validate-n8n.yml` | `apps/web/automation/workflows/**`, `apps/web/automation/scripts/validate-workflows.ts`, shared JS root files |
 
 ## Deploy boundaries
 

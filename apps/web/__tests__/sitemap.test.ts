@@ -17,6 +17,7 @@ import {
   LANGUAGES,
   LANGUAGE_REDIRECTS,
   LEGACY_GUIDANCE_REDIRECTS,
+  MEMBERSHIP_REDIRECTS,
   RESEARCH_REDIRECTS,
   RESOURCES_REDIRECTS,
   SERVICES_REDIRECTS,
@@ -215,6 +216,9 @@ describe("sitemap", () => {
   it("redirects bare /services permanently to /en/services and renders /[lang]/services across all 4 locales", async () => {
     expect(SERVICES_REDIRECTS).toEqual([
       { source: "/services", destination: "/en/services", permanent: true },
+    ]);
+    expect(MEMBERSHIP_REDIRECTS).toEqual([
+      { source: "/membership", destination: "/en/membership", permanent: true },
     ]);
     expect(CARE_REDIRECTS).toContainEqual({
       source: "/care",

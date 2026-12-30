@@ -20,7 +20,7 @@ def _format_history_message(
     if message_date is not None:
         date_attr = f' date="{message_date.date().isoformat()}"'
     sanitised = redact_sensitive_text(message.text)
-    return f'<message role="{role_label}"{date_attr}>\n' f"{sanitised}\n" "</message>"
+    return f'<message role="{role_label}"{date_attr}>\n{sanitised}\n</message>'
 
 
 def build_runtime_envelope(
@@ -77,6 +77,80 @@ def build_runtime_envelope(
     )
 
 
+_VALIDATION_RETRY_GUIDANCE: dict[str, str] = {
+    "provider_not_neutral": (
+        "Previous attempt used non-neutral recommendation or endorsement wording. "
+        "Rewrite using strictly neutral, factual phrasing: never recommend, "
+        "endorse, rank, or call any provider best, top-rated, or preferred. "
+        "Preserve verified steps and citations, and if listing example "
+        "organisations state that Clarvia does not endorse, recommend, or rank them."
+    ),
+    "answer_research_not_adequate": (
+        "Previous attempt marked research_status as 'insufficient' for an answer. "
+        "Run targeted web search to verify the remaining gap if official guidance "
+        "exists. If only part of the question can be verified, keep only "
+        "supported, cited guidance, state clearly what remains unconfirmed and "
+        "which responsible authority can confirm it, and remove unsupported claims. "
+        "Use action 'clarify' only if missing user facts prevent reliable guidance."
+    ),
+    "raw_html": (
+        "Previous attempt included raw HTML in body_markdown. Rewrite using plain "
+        "prose, short paragraphs, and simple bullets only, with no HTML tags."
+    ),
+    "code_fence": (
+        "Previous attempt included a Markdown code fence in body_markdown. Rewrite "
+        "using plain prose and simple bullets only, with no code fences."
+    ),
+    "continuation_in_body": (
+        "Previous attempt included continuation text inside body_markdown. Remove "
+        "it (the host adds it) and keep only the guidance ending with 'Lex.'."
+    ),
+    "footer_in_body": (
+        "Previous attempt included footer text inside body_markdown. Remove it "
+        "(the host adds it) and keep only the guidance ending with 'Lex.'."
+    ),
+    "donation_in_body": (
+        "Previous attempt included a donation appeal inside body_markdown. Remove "
+        "it (the host adds it) and keep only the guidance ending with 'Lex.'."
+    ),
+    "disclaimer_in_body": (
+        "Previous attempt included a disclaimer inside body_markdown. Remove it "
+        "(the host adds it) and keep only the guidance ending with 'Lex.'."
+    ),
+    "answer_without_search": (
+        "Previous attempt answered without completing web search. Run web search "
+        "for the relevant jurisdiction and cite exact retrieved official URLs."
+    ),
+    "answer_without_source": (
+        "Previous attempt answered without verified sources. Run web search, "
+        "include retrieved official sources, and cite them as [1], [2], etc."
+    ),
+    "unsupported_source_url": (
+        "Previous attempt included a source URL not returned by web search. "
+        "Include only exact URLs retrieved in this turn's web search and remove "
+        "any claim that lacks search-backed support."
+    ),
+    "unsupported_contact_website": (
+        "Previous attempt included a contact website not returned by web search. "
+        "Use only exact websites retrieved in this turn's web search."
+    ),
+}
+
+_DEFAULT_VALIDATION_RETRY_GUIDANCE = (
+    "Previous attempt failed schema or citation validation. Use contiguous "
+    "source and contact IDs starting at 1, cite every source as [id], name "
+    "every contact verbatim in body_markdown, and end with 'Lex.' on its own line."
+)
+
+
+def _insert_context_instruction(runtime_envelope: str, instruction: str) -> str:
+    marker = "</SYSTEM_CONTROLLED_CONTEXT>"
+    if marker in runtime_envelope:
+        return runtime_envelope.replace(marker, f"{instruction}{marker}", 1)
+    separator = "" if not runtime_envelope or runtime_envelope.endswith("\n") else "\n"
+    return f"{runtime_envelope}{separator}{instruction}"
+
+
 def append_language_retry_instruction(
     runtime_envelope: str,
     *,
@@ -92,11 +166,24 @@ def append_language_retry_instruction(
         f"set language strictly to '{expected}', translating facts from any "
         f"foreign-language sources into '{expected}'.\n"
     )
-    marker = "</SYSTEM_CONTROLLED_CONTEXT>"
-    if marker in runtime_envelope:
-        return runtime_envelope.replace(marker, f"{instruction}{marker}", 1)
-    separator = "" if not runtime_envelope or runtime_envelope.endswith("\n") else "\n"
-    return f"{runtime_envelope}{separator}{instruction}"
+    return _insert_context_instruction(runtime_envelope, instruction)
 
 
-__all__ = ["append_language_retry_instruction", "build_runtime_envelope"]
+def append_validation_retry_instruction(
+    runtime_envelope: str,
+    *,
+    error_code: str,
+) -> str:
+    """Return a retry envelope explaining the validation failure to correct."""
+    guidance = _VALIDATION_RETRY_GUIDANCE.get(
+        error_code, _DEFAULT_VALIDATION_RETRY_GUIDANCE
+    )
+    instruction = f"validation_correction_required: {guidance}\n"
+    return _insert_context_instruction(runtime_envelope, instruction)
+
+
+__all__ = [
+    "append_language_retry_instruction",
+    "append_validation_retry_instruction",
+    "build_runtime_envelope",
+]

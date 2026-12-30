@@ -112,13 +112,42 @@ export function sanitizeAnalyticsLocation(rawHref: string): string {
   }
 }
 
-export function trackPageView(path: string): void {
-  if (typeof window === "undefined") return;
+export function buildSanitizedPageLocation(
+  path: string,
+  currentHref?: string,
+): string {
+  const cleanPath = sanitizeAnalyticsPath(path);
+  if (!currentHref) return cleanPath;
+  try {
+    const current = new URL(currentHref);
+    if (cleanPath.startsWith("/") && !cleanPath.startsWith("//")) {
+      const resolved = new URL(cleanPath, current.origin);
+      if (resolved.pathname === current.pathname && current.hash && !resolved.hash) {
+        resolved.hash = current.hash;
+      }
+      return sanitizeAnalyticsLocation(resolved.toString());
+    }
+    return sanitizeAnalyticsLocation(currentHref);
+  } catch {
+    return sanitizeAnalyticsLocation(currentHref);
+  }
+}
+
+export function trackPageView(
+  path: string,
+  pageReferrer?: string,
+): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const pageLocation = buildSanitizedPageLocation(path, window.location.href);
+  const cleanReferrer = pageReferrer
+    ? sanitizeAnalyticsLocation(pageReferrer)
+    : undefined;
   trackEvent("page_view", {
-    page_path: sanitizeAnalyticsPath(path),
-    page_location: sanitizeAnalyticsLocation(window.location.href),
+    page_location: pageLocation,
     page_title: document.title,
+    ...(cleanReferrer ? { page_referrer: cleanReferrer } : {}),
   });
+  return pageLocation;
 }
 
 export function trackAskSubmitted(params: {
@@ -467,9 +496,11 @@ if(typeof document!=='undefined'&&window.location&&window.location.pathname){
       for(var i=0;i<keys.length;i++){if(drop.indexOf(keys[i].toLowerCase())!==-1){u.searchParams.delete(keys[i]);}}
       var qs=u.searchParams.toString();
       var p=qs?(u.pathname+'?'+qs):u.pathname;
+      var loc=u.toString();
       window.__clarviaInitialPvDone=true;
       window.__clarviaInitialPvPath=p;
-      gtag('event','page_view',{page_path:p,page_location:u.toString(),page_title:document.title||''});
+      window.__clarviaLastPvLocation=loc;
+      gtag('event','page_view',{page_location:loc,page_title:document.title||''});
     }catch(e){}
   };
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',emitInitialPv,{once:true});}

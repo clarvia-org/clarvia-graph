@@ -1,10 +1,7 @@
 name: Validate lex email service
 
 on:
-  pull_request:
-    paths:
-      - "services/lex/**"
-      - ".github/workflows/validate-lex-email.yml"
+  workflow_call:
   push:
     branches: [main]
     paths:

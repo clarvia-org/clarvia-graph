@@ -254,9 +254,9 @@ def test_italian_apostrophe_is_html_escaped_but_still_verifies() -> None:
 def test_english_footer_includes_clarvia_care_bridge_and_non_en_excludes_it() -> None:
     en_text = footer_text("en")
     en_html = footer_html("en")
-    assert "https://clarvia.org/en/care" in en_text
+    assert "https://clarvia.org/en/care?from=lex" in en_text
     assert "Clarvia Care" in en_text
-    assert 'href="https://clarvia.org/en/care"' in en_html
+    assert 'href="https://clarvia.org/en/care?from=lex"' in en_html
     assert ">Clarvia Care</a>" in en_html
     assert "care@clarvia.org" not in en_text.lower()
     assert "care@clarvia.org" not in en_html.lower()
