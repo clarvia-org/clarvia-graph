@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2025-2026 CLARVIA ASBL, Luxembourg
+# SPDX-License-Identifier: EUPL-1.2
+
+name: Clarvia PR validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changed components
+    runs-on: ubuntu-latest
+    outputs:
+      graph: ${{ steps.classify.outputs.graph }}
+      web: ${{ steps.classify.outputs.web }}
+      lex_email: ${{ steps.classify.outputs.lex_email }}
+      lex: ${{ steps.classify.outputs.lex }}
+      n8n: ${{ steps.classify.outputs.n8n }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version-file: ".node-version"
+
+      - name: Classify changed paths
+        id: classify
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            echo "ERROR: Expected PR merge commit with parent HEAD^1." >&2
+            exit 1
+          fi
+          git -c core.quotepath=false diff --name-only -z HEAD^1 HEAD \
+            | node .github/scripts/classify-pr-paths.mjs --classify --nul
+
+  graph:
+    name: Graph
+    needs: changes
+    if: needs.changes.outputs.graph == 'true'
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  web:
+    name: Web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/validate-web.yml
+
+  lex-email:
+    name: Lex email
+    needs: changes
+    if: needs.changes.outputs.lex_email == 'true'
+    uses: ./.github/workflows/validate-lex-email.yml
+
+  lex:
+    name: Lex legislation
+    needs: changes
+    if: needs.changes.outputs.lex == 'true'
+    uses: ./.github/workflows/validate-lex.yml
+
+  n8n:
+    name: n8n workflows
+    needs: changes
+    if: needs.changes.outputs.n8n == 'true'
+    uses: ./.github/workflows/validate-n8n.yml
+
+  clarvia-pr-validation:
+    name: Clarvia PR validation
+    if: always()
+    needs: [changes, graph, web, lex-email, lex, n8n]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/scripts
+            .node-version
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version-file: ".node-version"
+
+      - name: Evaluate required validation results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          NEED_GRAPH: ${{ needs.changes.outputs.graph }}
+          RES_GRAPH: ${{ needs.graph.result }}
+          NEED_WEB: ${{ needs.changes.outputs.web }}
+          RES_WEB: ${{ needs.web.result }}
+          NEED_LEX_EMAIL: ${{ needs.changes.outputs.lex_email }}
+          RES_LEX_EMAIL: ${{ needs.lex-email.result }}
+          NEED_LEX: ${{ needs.changes.outputs.lex }}
+          RES_LEX: ${{ needs.lex.result }}
+          NEED_N8N: ${{ needs.changes.outputs.n8n }}
+          RES_N8N: ${{ needs.n8n.result }}
+        run: node .github/scripts/classify-pr-paths.mjs --gate

@@ -1,21 +1,16 @@
 name: CI
 
-# Add path filters so graph CI does not always run when only lex/web changes
+# Path-filtered on main pushes; invoked on PRs via pr-validation.yml.
 on:
+  workflow_call:
   push:
     branches: [main]
     paths-ignore:
       - "lex/**"
       - "services/lex/**"
       - "apps/web/**"
-      - "docs/MONOREPO.md"
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - "lex/**"
-      - "services/lex/**"
-      - "apps/web/**"
-      - "docs/MONOREPO.md"
+      - "docs/**"
+      - "AGENTS.md"
 
 permissions:
   contents: read

@@ -1,14 +1,8 @@
 name: Validate web
 
-# Path-filtered; include this file in paths so edits re-run the suite.
+# Path-filtered on main pushes; invoked on PRs via pr-validation.yml.
 on:
-  pull_request:
-    paths:
-      - "apps/web/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "package.json"
-      - ".github/workflows/validate-web.yml"
+  workflow_call:
   push:
     branches: [main]
     paths:

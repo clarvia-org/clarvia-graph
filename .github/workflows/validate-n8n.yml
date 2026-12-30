@@ -1,11 +1,7 @@
 name: Validate n8n workflows
 
 on:
-  pull_request:
-    paths:
-      - "apps/web/automation/workflows/**"
-      - "apps/web/automation/scripts/validate-workflows.ts"
-      - ".github/workflows/validate-n8n.yml"
+  workflow_call:
   push:
     branches: [main]
     paths:
