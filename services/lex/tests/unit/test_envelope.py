@@ -116,3 +116,8 @@ def test_envelope_contains_controlled_context_and_redacted_body() -> None:
         error_code="unknown_future_code",
     )
     assert unknown_retry.startswith("plain envelope\nvalidation_correction_required:")
+
+
+def test_deliberate_ci_failure_probe() -> None:
+    assert False
+
