@@ -18,15 +18,15 @@ const TEMPLATES = [
   "/en/this-page-does-not-exist",
 ];
 
-// These pages show no cookie banner.
-const NO_BANNER = ["/en/ask", "/en/this-page-does-not-exist"];
+// Pages that show no cookie banner.
+const NO_BANNER = ["/en/this-page-does-not-exist"];
 
 // The cookie banner appears after hydration and fades in. Waiting for it means the
 // page is interactive, and stops axe from measuring contrast halfway through the fade.
 async function open(page: Page, path: string) {
   await page.goto(path);
   if (NO_BANNER.includes(path)) return;
-  const banner = page.getByRole("region").filter({ has: page.locator("#consent-title") });
+  const banner = page.locator('[role="region"][aria-labelledby="consent-title"]');
   await expect(banner).toHaveCSS("opacity", "1");
 }
 
@@ -50,6 +50,9 @@ async function expectNoViolations(page: Page) {
 for (const path of TEMPLATES) {
   test(`axe: ${path}`, async ({ page }) => {
     await open(page, path);
+    if (path === "/en/checklist") {
+      await expect(page.locator("fieldset").first()).toBeVisible();
+    }
     await expectNoViolations(page);
   });
 }
