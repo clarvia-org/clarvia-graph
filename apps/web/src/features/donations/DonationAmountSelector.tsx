@@ -100,16 +100,16 @@ export default function DonationAmountSelector({
               setSelectedAmount(tier.amount);
               setIsCustom(false);
             }}
-            className={`glass-panel p-3 text-left cursor-pointer transition-all ${
+            className={`p-3 text-left cursor-pointer transition-all ${
               !isCustom && selectedAmount === tier.amount
-                ? "ring-2 ring-calm-lilac-400 border-calm-lilac-300 bg-white"
-                : "hover:ring-1 hover:ring-calm-blue-200"
+                ? "rounded-3xl border border-calm-lilac-300 bg-white ring-2 ring-calm-lilac-500"
+                : "glass-panel hover:ring-1 hover:ring-calm-blue-200"
             }`}
           >
             <p className="text-xl font-semibold text-calm-blue-800">
               &euro;{tier.amount.toLocaleString()}
               {tab === "monthly" && (
-                <span className="text-xs font-normal text-calm-blue-400">
+                <span className="text-xs font-normal text-calm-blue-500">
                   {l(lang, "/mo", "/mois", "/Monat", "/Mount")}
                 </span>
               )}
@@ -124,7 +124,7 @@ export default function DonationAmountSelector({
 
         {/* Custom amount: a button until chosen, then a label wrapping the input */}
         {isCustom ? (
-          <label className="glass-panel p-3 text-left cursor-pointer transition-all col-span-2 ring-2 ring-calm-lilac-400 border-calm-lilac-300 bg-white">
+          <label className="p-3 text-left cursor-pointer transition-all col-span-2 rounded-3xl border border-calm-lilac-300 bg-white ring-2 ring-calm-lilac-500">
             <span className="flex items-center gap-2">
               <span className="text-xl font-semibold text-calm-blue-800">&euro;</span>
               <input
@@ -139,7 +139,7 @@ export default function DonationAmountSelector({
                 className="w-full text-xl font-semibold text-calm-blue-800 bg-transparent outline-none placeholder:text-calm-blue-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               {tab === "monthly" && customAmount && (
-                <span className="text-xs font-normal text-calm-blue-400 whitespace-nowrap">
+                <span className="text-xs font-normal text-calm-blue-500 whitespace-nowrap">
                   {l(lang, "/mo", "/mois", "/Monat", "/Mount")}
                 </span>
               )}
