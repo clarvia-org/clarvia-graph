@@ -6,8 +6,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { toPosixRel, resolveRootDir } from "../shared/utils.js";
-import { globSync } from "glob";
+import { toPosixRel, resolveRootDir, globSyncSorted } from "../shared/utils.js";
 import { parse as parseYaml } from "yaml";
 
 // ── ID grammar rules per object type ─────────────────────────────────
@@ -228,7 +227,7 @@ export function runLintIds(
     "sources/assertions/**/*.{yml,yaml}",
   ];
   const files = patterns.flatMap((p) =>
-    globSync(p, { cwd: rootDir, absolute: true }),
+    globSyncSorted(p, rootDir),
   );
 
   const dataFiles = files.filter((f) => {

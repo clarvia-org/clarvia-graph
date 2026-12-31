@@ -10,8 +10,8 @@
 
 import { readFileSync } from "node:fs";
 import { resolve, relative } from "node:path";
-import { globSync } from "glob";
 import { parse as parseYaml } from "yaml";
+import { globSyncSorted } from "../shared/utils.js";
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -84,10 +84,7 @@ interface AssertionBatch {
 
 /** Glob + parse snapshot YAML files into a Map keyed by snapshot id. */
 function loadSnapshotRecords(rootDir: string): Map<string, SnapshotRecord> {
-  const snapshotFiles = globSync("sources/snapshots/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const snapshotFiles = globSyncSorted("sources/snapshots/*.{yml,yaml}", rootDir);
 
   const snapshots = new Map<string, SnapshotRecord>();
   for (const file of snapshotFiles) {
@@ -194,10 +191,7 @@ export async function runCheckAnchors(
   const snapshots = loadSnapshotRecords(rootDir);
 
   // ── 2. Load assertion batch files ──────────────────────────────────
-  const assertionFiles = globSync("sources/assertions/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const assertionFiles = globSyncSorted("sources/assertions/**/*.{yml,yaml}", rootDir);
 
   const results: AnchorResult[] = [];
   let errors = 0;

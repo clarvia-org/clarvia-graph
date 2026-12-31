@@ -42,4 +42,11 @@ describe("loadGraph", () => {
     expect(condition!.expression).toBeDefined();
     expect(typeof condition!.expression).toBe("object");
   });
+
+  it("loads intake fact types in deterministic sorted order", () => {
+    const graph = loadGraph(ROOT_DIR);
+    const ids = [...graph.intakeFactTypes.keys()];
+    const sorted = [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    expect(ids).toEqual(sorted);
+  });
 });

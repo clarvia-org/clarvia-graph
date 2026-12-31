@@ -7,8 +7,7 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { toPosixRel, resolveRootDir, mergeErrors } from "../shared/utils.js";
-import { globSync } from "glob";
+import { toPosixRel, resolveRootDir, mergeErrors, globSyncSorted } from "../shared/utils.js";
 import { parse as parseYaml } from "yaml";
 import type { ErrorObject } from "ajv";
 import { createHash } from "node:crypto";
@@ -81,7 +80,7 @@ export async function runValidate(
     "sources/snapshots/*.{yml,yaml}",
   ];
   const files = patterns.flatMap((p: string) =>
-    globSync(p, { cwd: rootDir, absolute: true }),
+    globSyncSorted(p, rootDir),
   );
 
   // Filter out skippable files
@@ -108,10 +107,7 @@ export async function runValidate(
 
   // Register shared $defs schemas
   if (existsSync(defsDir)) {
-    for (const defFile of globSync("*.schema.json", {
-      cwd: defsDir,
-      absolute: true,
-    })) {
+    for (const defFile of globSyncSorted("*.schema.json", defsDir)) {
       const defSchema = JSON.parse(readFileSync(defFile, "utf-8")) as Record<string, unknown>;
       ajv.addSchema(defSchema);
     }
@@ -419,15 +415,9 @@ function validateSnapshotsAndAnchors(
   rootDir: string,
   results: ValidateResult[],
 ): void {
-  const snapshotFiles = globSync("sources/snapshots/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const snapshotFiles = globSyncSorted("sources/snapshots/*.{yml,yaml}", rootDir);
 
-  const assertionFiles = globSync("sources/assertions/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const assertionFiles = globSyncSorted("sources/assertions/**/*.{yml,yaml}", rootDir);
 
   const snapshotMap = new Map<string, SnapshotEntry>();
 
@@ -459,10 +449,7 @@ function validateSnapshotsAndAnchors(
   }
 
   // 3. Validate provenance on task templates
-  const templateFiles = globSync("graph/task_templates/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const templateFiles = globSyncSorted("graph/task_templates/**/*.{yml,yaml}", rootDir);
 
   for (const file of templateFiles) {
     const result = validateTemplateProvenance(file, snapshotMap, rootDir);
@@ -557,15 +544,9 @@ function validateConditionsAndIntake(
   rootDir: string,
   results: ValidateResult[],
 ): void {
-  const conditionFiles = globSync("graph/conditions/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const conditionFiles = globSyncSorted("graph/conditions/**/*.{yml,yaml}", rootDir);
 
-  const intakeFiles = globSync("graph/intake_fact_types/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const intakeFiles = globSyncSorted("graph/intake_fact_types/**/*.{yml,yaml}", rootDir);
 
   const intakeIdToPath = new Map<string, string>();
   const intakePathToId = new Map<string, string>();

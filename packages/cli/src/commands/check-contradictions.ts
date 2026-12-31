@@ -14,8 +14,8 @@
 
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { globSync } from "glob";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { globSyncSorted } from "../shared/utils.js";
 
 // ── public result types ──────────────────────────────────────────────
 
@@ -58,10 +58,7 @@ interface LoadedAssertion {
  * Skips unparseable files and assertions without an id.
  */
 function loadAllAssertions(rootDir: string): LoadedAssertion[] {
-  const assertionFiles = globSync("sources/assertions/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const assertionFiles = globSyncSorted("sources/assertions/**/*.{yml,yaml}", rootDir);
 
   const allAssertions: LoadedAssertion[] = [];
 

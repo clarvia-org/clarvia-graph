@@ -141,12 +141,24 @@ export interface LoadedGraph {
 
 // ── Loader ───────────────────────────────────────────────────────────
 
+function comparePosixPaths(a: string, b: string): number {
+  const pa = a.replaceAll("\\", "/");
+  const pb = b.replaceAll("\\", "/");
+  if (pa < pb) return -1;
+  if (pa > pb) return 1;
+  return 0;
+}
+
+function globSyncSorted(pattern: string, cwd: string): string[] {
+  return globSync(pattern, { cwd, absolute: true }).sort(comparePosixPaths);
+}
+
 function loadDir<T extends GraphRecord>(
   rootDir: string,
   globPattern: string,
 ): Map<string, T> {
   const map = new Map<string, T>();
-  const files = globSync(globPattern, { cwd: rootDir, absolute: true });
+  const files = globSyncSorted(globPattern, rootDir);
 
   for (const file of files) {
     const base = file.split(/[\\/]/).pop() ?? "";
@@ -171,7 +183,7 @@ function loadDir<T extends GraphRecord>(
 /** Load and index assertion records from batch files. */
 function loadAssertions(rootDir: string): Map<string, SourceAssertion> {
   const assertions = new Map<string, SourceAssertion>();
-  const assertionFiles = globSync("sources/assertions/**/*.{yml,yaml}", { cwd: rootDir, absolute: true });
+  const assertionFiles = globSyncSorted("sources/assertions/**/*.{yml,yaml}", rootDir);
 
   for (const file of assertionFiles) {
     try {

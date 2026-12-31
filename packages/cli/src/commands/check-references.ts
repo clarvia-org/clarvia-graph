@@ -10,9 +10,8 @@
  */
 
 import { readFileSync } from "node:fs";
-import { globSync } from "glob";
 import { parse as parseYaml } from "yaml";
-import { toPosixRel, resolveRootDir } from "../shared/utils.js";
+import { toPosixRel, resolveRootDir, globSyncSorted } from "../shared/utils.js";
 
 // Files to skip
 const SKIP_FILES = new Set([".gitkeep"]);
@@ -141,7 +140,7 @@ function loadAndParseFiles(
     "sources/snapshots/**/*.{yml,yaml}",
   ];
   const files = patterns.flatMap((p: string) =>
-    globSync(p, { cwd: rootDir, absolute: true }),
+    globSyncSorted(p, rootDir),
   );
 
   const dataFiles = files.filter((f: string) => {

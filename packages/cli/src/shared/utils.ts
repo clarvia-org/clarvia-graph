@@ -5,6 +5,7 @@
  */
 
 import { resolve, relative } from "node:path";
+import { globSync } from "glob";
 
 /**
  * Convert an absolute path to a POSIX-style relative path from the given root.
@@ -72,4 +73,24 @@ export function getOrCreate<K, V>(
     map.set(key, value);
   }
   return value;
+}
+
+/**
+ * Deterministic POSIX-path comparator (code-unit order on forward-slash paths).
+ * Independent of OS path separators, filesystem traversal order, and system locale.
+ */
+export function comparePosixPaths(a: string, b: string): number {
+  const pa = a.replaceAll("\\", "/");
+  const pb = b.replaceAll("\\", "/");
+  if (pa < pb) return -1;
+  if (pa > pb) return 1;
+  return 0;
+}
+
+/**
+ * Run `globSync` with `{ cwd, absolute: true }` and return matches sorted
+ * deterministically by normalized POSIX path.
+ */
+export function globSyncSorted(pattern: string, cwd: string): string[] {
+  return globSync(pattern, { cwd, absolute: true }).sort(comparePosixPaths);
 }
