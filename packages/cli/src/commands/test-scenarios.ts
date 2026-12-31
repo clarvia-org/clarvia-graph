@@ -12,7 +12,6 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { globSync } from "glob";
 import { parse as parseYaml } from "yaml";
 import {
   loadGraph,
@@ -22,7 +21,7 @@ import {
   type Consequence,
   type ChecklistItem,
 } from "@clarvia/generator";
-import { toPosixRel } from "../shared/utils.js";
+import { toPosixRel, globSyncSorted } from "../shared/utils.js";
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -222,10 +221,7 @@ export async function runTestScenarios(
   const graph = loadGraph(rootDir);
 
   // ── 2. Glob scenario files ─────────────────────────────────────────
-  const scenarioFiles = globSync("tests/scenarios/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const scenarioFiles = globSyncSorted("tests/scenarios/**/*.{yml,yaml}", rootDir);
 
   if (scenarioFiles.length === 0) {
     return { results: [], failed: 0 };

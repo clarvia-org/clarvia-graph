@@ -11,8 +11,8 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, relative } from "node:path";
-import { globSync } from "glob";
 import { parse as parseYaml, stringify } from "yaml";
+import { globSyncSorted } from "../shared/utils.js";
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -61,10 +61,7 @@ export async function runExtract(opts: ExtractOptions): Promise<ExtractResult> {
   const { rootDir, snapshotId, now = new Date() } = opts;
 
   // ── 1. Find the snapshot YAML ────────────────────────────────────
-  const snapshotFiles = globSync("sources/snapshots/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const snapshotFiles = globSyncSorted("sources/snapshots/*.{yml,yaml}", rootDir);
 
   let snapshotData: SnapshotData | undefined;
   for (const file of snapshotFiles) {

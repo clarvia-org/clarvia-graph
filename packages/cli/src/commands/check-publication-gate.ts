@@ -16,8 +16,8 @@
 
 import { readFileSync } from "node:fs";
 import { resolve, relative } from "node:path";
-import { globSync } from "glob";
 import { parse as parseYaml } from "yaml";
+import { globSyncSorted } from "../shared/utils.js";
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -71,10 +71,7 @@ function loadAssertionsWithInheritance(
   rootDir: string,
 ): Map<string, LoadedAssertion> {
   const assertions = new Map<string, LoadedAssertion>();
-  const assertionFiles = globSync("sources/assertions/**/*.{yml,yaml}", {
-    cwd: rootDir,
-    absolute: true,
-  });
+  const assertionFiles = globSyncSorted("sources/assertions/**/*.{yml,yaml}", rootDir);
 
   for (const file of assertionFiles) {
     try {
@@ -114,7 +111,7 @@ function loadGateRecords(rootDir: string): GateFileEntry[] {
   ];
 
   for (const pattern of patterns) {
-    const files = globSync(pattern, { cwd: rootDir, absolute: true });
+    const files = globSyncSorted(pattern, rootDir);
     for (const file of files) {
       const base = file.split(/[\\/]/).pop()!;
       if (base === ".gitkeep") continue;

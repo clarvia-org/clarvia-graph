@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toPosixRel, resolveRootDir, mergeErrors, getOrCreate } from "./utils.js";
+import { toPosixRel, resolveRootDir, mergeErrors, getOrCreate, comparePosixPaths, globSyncSorted } from "./utils.js";
 import { resolve } from "node:path";
 
 describe("toPosixRel", () => {
@@ -72,5 +72,37 @@ describe("getOrCreate", () => {
     const result = getOrCreate(map, "a", () => [99]);
     expect(result).toEqual([99]);
     expect(map.get("a")).toEqual([99]);
+  });
+});
+
+describe("comparePosixPaths", () => {
+  it("compares paths deterministically in ascending POSIX order", () => {
+    const paths = [
+      "tests\\scenarios\\xborder\\lu_resident_de_death.yml",
+      "tests\\scenarios\\lu\\self_employed_property_not_married.yml",
+      "tests\\scenarios\\lu\\self_employed_property.yml",
+      "tests\\scenarios\\lu\\core_bereavement.yml",
+    ];
+    expect([...paths].sort(comparePosixPaths)).toEqual([
+      "tests\\scenarios\\lu\\core_bereavement.yml",
+      "tests\\scenarios\\lu\\self_employed_property.yml",
+      "tests\\scenarios\\lu\\self_employed_property_not_married.yml",
+      "tests\\scenarios\\xborder\\lu_resident_de_death.yml",
+    ]);
+  });
+
+  it("returns 0 for identical paths across separator styles", () => {
+    expect(comparePosixPaths("a\\b\\c.yml", "a/b/c.yml")).toBe(0);
+  });
+});
+
+describe("globSyncSorted", () => {
+  it("returns matched files in deterministic ascending POSIX-path order", () => {
+    const rootDir = resolve(import.meta.dirname!, "..", "..", "..", "..");
+    const matches = globSyncSorted("graph/conditions/**/*.{yml,yaml}", rootDir);
+    const posix = matches.map((p) => toPosixRel(p, rootDir));
+    const expected = [...posix].sort(comparePosixPaths);
+    expect(posix.length).toBeGreaterThan(0);
+    expect(posix).toEqual(expected);
   });
 });
