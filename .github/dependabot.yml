@@ -11,9 +11,9 @@ updates:
       all-npm:
         patterns: ["*"]
     ignore:
-      # typescript-eslint does not support TS 7.0; remove when TS 7.1 lands
+      # typescript-eslint and eslint-config-next still require typescript <6.1.0 and throw on TS >=7
       - dependency-name: "typescript"
-        versions: [">=7.0.0 <7.1.0"]
+        versions: [">=7.0.0"]
 
   - package-ecosystem: "pip"
     directory: "/services/lex"
