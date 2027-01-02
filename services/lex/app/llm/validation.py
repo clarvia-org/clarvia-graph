@@ -282,6 +282,7 @@ def _validate_search_evidence(
     )
 
     search_list = list(web_search_source_urls)
+    seen_dedup_keys: set[str] = set()
     for source in response.sources:
         matched = match_search_url(source.url, search_list)
         _require(
@@ -291,6 +292,13 @@ def _validate_search_evidence(
         )
         if matched is not None and matched != source.url:
             source.url = matched
+        dedup_key = source_dedup_key(source.url)
+        _require(
+            dedup_key not in seen_dedup_keys,
+            "duplicate_source_url",
+            "Duplicate source URLs are not allowed.",
+        )
+        seen_dedup_keys.add(dedup_key)
     for contact in response.contacts:
         matched = match_search_url(contact.website, search_list)
         _require(
