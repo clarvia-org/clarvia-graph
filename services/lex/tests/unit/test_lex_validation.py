@@ -301,6 +301,34 @@ def test_unsupported_source_url_when_not_in_search_set() -> None:
     _assert_code(exc, "unsupported_source_url")
 
 
+def test_duplicate_source_url_after_search_canonicalization() -> None:
+    resp = make_answer_response(
+        sources=[
+            LexSource(
+                id=1,
+                title="Root",
+                publisher="Gov",
+                url="https://example.gov/",
+            ),
+            LexSource(
+                id=2,
+                title="Guide",
+                publisher="Gov",
+                url="https://example.gov/guide",
+            ),
+        ],
+        contacts=[],
+        body_markdown="Details [1] and [2].\n\nLex.",
+    )
+    with pytest.raises(LexValidationError) as exc:
+        validate_lex_response(
+            resp,
+            web_search_source_urls=frozenset({"https://example.gov/guide"}),
+            web_search_calls=1,
+        )
+    _assert_code(exc, "duplicate_source_url")
+
+
 def test_provider_neutrality_rejected() -> None:
     resp = make_answer_response(
         body_markdown="We recommend Commune office for families [1].\n\nLex."
